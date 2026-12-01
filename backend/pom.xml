@@ -11,21 +11,8 @@
 	<groupId>com.despreocupate</groupId>
 	<artifactId>despreocupate</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
-	<url/>
-	<licenses>
-		<license/>
-	</licenses>
-	<developers>
-		<developer/>
-	</developers>
-	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
-	</scm>
+	<name>despreocupate</name>
+	<description>Plataforma multidisciplinar que conecta pacientes con profesionales de la salud y el bienestar</description>
 	<properties>
 		<java.version>25</java.version>
 	</properties>

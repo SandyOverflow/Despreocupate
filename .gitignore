@@ -32,3 +32,10 @@ build/
 ### VS Code ###
 .vscode/
 .github/modernize/
+
+### Variables de entorno ###
+.env
+
+### Logs de errores de la JVM ###
+hs_err_pid*.log
+replay_pid*.log
