@@ -46,9 +46,18 @@ function registrarPaciente(evento) {
     window.location.href = "login.html";
 }
 
-// Registro de profesional. De momento no hay servidor: vuelve al inicio de sesión.
+// Registro de profesional: comprueba que las contraseñas coinciden y vuelve al inicio de sesión.
 // TODO: enviar los datos y el documento acreditativo al servidor.
 function registrarProfesional(evento) {
     evento.preventDefault();
+
+    const password = document.getElementById("contrasena").value;
+    const confirmacion = document.getElementById("confirmar-contrasena").value;
+
+    if (password !== confirmacion) {
+        alert("Las contraseñas no coinciden");
+        return;
+    }
+
     window.location.href = "../login.html";
 }
