@@ -104,7 +104,7 @@ CREATE TABLE VALORACION (
     id_valoracion INT AUTO_INCREMENT PRIMARY KEY,
     id_paciente INT NOT NULL,
     id_profesional INT NOT NULL,
-    puntuacion INT CHECK (puntuación BETWEEN 1 AND 5),
+    puntuacion INT CHECK (puntuacion BETWEEN 1 AND 5),
     comentario TEXT,
     fecha DATE,
     FOREIGN KEY (id_paciente) REFERENCES PACIENTE(id_paciente),
