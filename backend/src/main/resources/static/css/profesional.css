@@ -219,3 +219,92 @@
     margin: 0;
     font-size: var(--texto-sm);
 }
+
+/* ---------- Inicio del profesional ---------- */
+.saludo-pro {
+    margin: 0;
+    font-size: var(--texto-xl);
+    text-align: center;
+}
+
+.tarjeta-blanca h2 {
+    margin: 0 0 10px;
+    font-size: var(--texto-base);
+}
+
+.dato-resumen {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+    font-size: var(--texto-base);
+}
+
+.dato-resumen + .dato-resumen {
+    margin-top: 10px;
+}
+
+.dato-resumen svg {
+    width: 28px;
+    height: 28px;
+    color: var(--texto-suave);
+    flex-shrink: 0;
+}
+
+.siguiente-paciente {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.siguiente-paciente .avatar {
+    width: 64px;
+    height: 64px;
+    font-size: var(--texto-lg);
+}
+
+.siguiente-paciente h3 {
+    margin: 0;
+    font-size: var(--texto-lg);
+}
+
+.siguiente-paciente p {
+    margin: 2px 0 10px;
+    font-size: var(--texto-sm);
+}
+
+.boton-turquesa-pro {
+    display: inline-block;
+    background-color: var(--turquesa-claro);
+    color: var(--texto);
+    border-radius: 18px;
+    padding: 8px 18px;
+    font-size: var(--texto-sm);
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.boton-turquesa-pro:hover {
+    background-color: #45c4b0;
+}
+
+/* Tarjetas que llevan a otra pantalla */
+.acceso-pro {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--texto);
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.acceso-pro::after {
+    content: "›";
+    color: var(--texto-suave);
+    font-size: var(--texto-xl);
+    line-height: 1;
+}
+
+.acceso-pro:hover {
+    background-color: #f0fffd;
+}

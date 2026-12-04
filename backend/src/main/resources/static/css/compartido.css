@@ -1,0 +1,405 @@
+/* Pantallas que tienen tanto el paciente como el profesional:
+   bandeja de mensajes, chat y "Mi perfil".
+   Se usa junto con estilos.css (letra, tamaños, colores y menú inferior). */
+
+/* ---------- Bandeja de mensajes ---------- */
+.aviso-nuevos {
+    align-self: center;
+    margin: 0;
+    background-color: #fff;
+    border-radius: 20px;
+    padding: 6px 18px;
+    font-size: var(--texto-sm);
+}
+
+.aviso-nuevos strong {
+    color: var(--rojo);
+}
+
+.lista-conversaciones {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.conversacion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background-color: #fff;
+    border-radius: 18px;
+    padding: 12px 14px;
+    color: var(--texto);
+    text-decoration: none;
+}
+
+.conversacion:hover {
+    background-color: #f0fffd;
+}
+
+/* Iniciales en lugar de foto, como en el resto de la app */
+.avatar-chat {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #d9e6f5, #7fa6cf);
+    color: #26465f;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.texto-conversacion {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.cabecera-conversacion {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.cabecera-conversacion strong {
+    font-size: var(--texto-base);
+}
+
+.cuando {
+    font-size: var(--texto-xs);
+    color: var(--texto-suave);
+    flex-shrink: 0;
+}
+
+/* El último mensaje se corta a dos líneas */
+.ultimo-mensaje {
+    margin: 2px 0 0;
+    font-size: var(--texto-sm);
+    color: var(--texto-suave);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.conversacion.sin-leer .ultimo-mensaje {
+    color: var(--texto);
+    font-weight: bold;
+}
+
+.conversacion.sin-leer .cuando {
+    color: var(--verde-oscuro);
+    font-weight: bold;
+}
+
+/* ---------- Chat ---------- */
+.contenido-chat {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.cabecera-chat {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px 12px 44px;
+    text-align: left;
+}
+
+.cabecera-chat .avatar-chat {
+    width: 46px;
+    height: 46px;
+    background: #fff;
+}
+
+.cabecera-chat .datos-chat {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.cabecera-chat h1 {
+    font-size: var(--texto-lg);
+}
+
+.cabecera-chat .datos-chat span {
+    font-size: var(--texto-sm);
+    color: var(--azul-oscuro-hover);
+}
+
+.boton-video {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 40px;
+    border-radius: 20px;
+    background-color: #fff;
+    color: var(--verde-oscuro);
+    flex-shrink: 0;
+}
+
+.boton-video svg {
+    width: 24px;
+    height: 24px;
+}
+
+.mensajes-chat {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px 16px;
+}
+
+.burbuja {
+    max-width: 80%;
+    align-self: flex-start;
+    background-color: #f3f3f3;
+    border-radius: 18px;
+    padding: 10px 14px 6px;
+}
+
+.burbuja p {
+    margin: 0;
+    font-size: var(--texto-base);
+    line-height: 1.4;
+}
+
+.burbuja .hora-mensaje {
+    display: block;
+    text-align: right;
+    font-size: var(--texto-xs);
+    color: var(--texto-suave);
+    margin-top: 4px;
+}
+
+/* Mensajes enviados por el usuario */
+.burbuja.mia {
+    align-self: flex-end;
+    background-color: var(--turquesa-claro);
+}
+
+.burbuja.mia .hora-mensaje {
+    color: #24524a;
+}
+
+.formulario-chat {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background-color: rgba(255, 255, 255, 0.6);
+}
+
+.formulario-chat input {
+    flex-grow: 1;
+    min-width: 0;
+    padding: 10px 16px;
+    border: 1px solid var(--borde);
+    border-radius: 22px;
+    background-color: #fff;
+    color: var(--texto);
+    outline: none;
+}
+
+.formulario-chat input:focus {
+    border-color: var(--azul);
+    box-shadow: 0 0 0 2px rgba(47, 111, 159, 0.25);
+}
+
+.boton-enviar {
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--azul-oscuro);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.boton-enviar:hover {
+    background-color: var(--azul-oscuro-hover);
+}
+
+.boton-enviar svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* ---------- Mi perfil ---------- */
+.cabecera-perfil {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+}
+
+.cabecera-perfil h2 {
+    margin: 0;
+    font-size: var(--texto-xl);
+}
+
+.cabecera-perfil .estrellas {
+    color: #e0a800;
+    font-size: var(--texto-lg);
+    letter-spacing: 2px;
+}
+
+.nota-perfil {
+    font-size: var(--texto-sm);
+    color: var(--texto-suave);
+}
+
+.foto-perfil {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    border: 4px solid #fff;
+    background: linear-gradient(135deg, #d9e6f5, #7fa6cf);
+    background-size: cover;
+    background-position: center;
+    color: #26465f;
+    font-size: 2rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* El input de archivo está oculto: se pulsa la etiqueta "Editar foto" */
+.archivo-oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.boton-foto {
+    background-color: var(--turquesa-claro);
+    color: var(--texto);
+    border-radius: 20px;
+    padding: 8px 24px;
+    font-size: var(--texto-base);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.boton-foto:hover {
+    background-color: #45c4b0;
+}
+
+.archivo-oculto:focus-visible + .boton-foto {
+    outline: 3px solid var(--azul);
+    outline-offset: 2px;
+}
+
+.aviso-perfil {
+    margin: 0;
+    min-height: 20px;
+    font-size: var(--texto-sm);
+    font-weight: bold;
+    color: var(--verde-oscuro);
+    text-align: center;
+}
+
+/* Bloques desplegables (Datos personales y Ajustes de cuenta) */
+.bloque-perfil {
+    background-color: #fff;
+    border-radius: 16px;
+    padding: 0 16px;
+}
+
+.bloque-perfil summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    font-size: var(--texto-base);
+    font-weight: bold;
+    cursor: pointer;
+    list-style: none;
+}
+
+.bloque-perfil summary::-webkit-details-marker {
+    display: none;
+}
+
+.bloque-perfil summary::after {
+    content: "▾";
+    color: var(--texto-suave);
+    transition: transform 0.2s;
+}
+
+.bloque-perfil[open] summary::after {
+    transform: rotate(180deg);
+}
+
+.bloque-perfil dl {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    row-gap: 8px;
+    margin: 0 0 14px;
+    font-size: var(--texto-sm);
+}
+
+.bloque-perfil dt {
+    font-weight: bold;
+}
+
+.bloque-perfil dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.ajustes {
+    list-style: none;
+    margin: 0 0 8px;
+    padding: 0;
+}
+
+.ajustes li + li {
+    border-top: 1px solid #eee;
+}
+
+.ajustes button,
+.ajustes label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 12px 0;
+    border: none;
+    background: none;
+    color: var(--texto);
+    font-size: var(--texto-sm);
+    text-align: left;
+    cursor: pointer;
+}
+
+.ajustes button::after {
+    content: "›";
+    color: var(--texto-suave);
+    font-size: var(--texto-lg);
+}
+
+.ajustes input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--verde-oscuro);
+}
+
+.cerrar-sesion {
+    align-self: center;
+    color: var(--rojo);
+    font-size: var(--texto-base);
+    font-weight: bold;
+}
