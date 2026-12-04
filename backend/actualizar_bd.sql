@@ -1,0 +1,81 @@
+-- =====================================================================
+-- DesPreocúpate+ · Actualización de una base de datos existente
+--
+-- Lleva una base creada con la versión anterior de Base_de_datos.sql
+-- al esquema actual SIN borrar datos. Para cada columna nueva se mira
+-- primero si ya existe y solo se añade si falta, así que el script se
+-- puede ejecutar varias veces sin problema.
+--
+-- Uso: conectado a la base de datos (defaultdb en Aiven), ejecutar el
+-- script completo. En DBeaver: Alt + X ("Ejecutar script").
+-- Funciona tanto si las tablas se crearon en mayúsculas (USUARIO) como
+-- en minúsculas (usuario).
+-- =====================================================================
+
+
+-- ---------- PACIENTE ----------
+SET @tabla = (SELECT table_name FROM information_schema.tables
+               WHERE table_schema = DATABASE() AND LOWER(table_name) = 'paciente');
+
+SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
+                      CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN tarjeta_sanitaria VARCHAR(30) NULL'))
+              FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'tarjeta_sanitaria');
+PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
+
+SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
+                      CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN codigo_postal VARCHAR(5) NULL'))
+              FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'codigo_postal');
+PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
+
+
+-- ---------- PROFESIONAL ----------
+SET @tabla = (SELECT table_name FROM information_schema.tables
+               WHERE table_schema = DATABASE() AND LOWER(table_name) = 'profesional');
+
+SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
+                      CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN anyos_experiencia INT DEFAULT 0'))
+              FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'anyos_experiencia');
+PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
+
+SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
+                      CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN ciudad VARCHAR(100) NULL'))
+              FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'ciudad');
+PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
+
+SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
+                      CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN precio_hora DECIMAL(6,2) NOT NULL DEFAULT 50.00'))
+              FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'precio_hora');
+PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
+
+SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
+                      CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN documento_acreditativo VARCHAR(255) NULL'))
+              FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'documento_acreditativo');
+PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
+
+
+-- ---------- CITA: modalidad de la sesión ----------
+SET @tabla = (SELECT table_name FROM information_schema.tables
+               WHERE table_schema = DATABASE() AND LOWER(table_name) = 'cita');
+
+SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
+                      CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN tipo ENUM(''online'', ''presencial'') NOT NULL DEFAULT ''online'''))
+              FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'tipo');
+PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
+
+
+-- ---------- MENSAJE: quién envía cada mensaje ----------
+SET @tabla = (SELECT table_name FROM information_schema.tables
+               WHERE table_schema = DATABASE() AND LOWER(table_name) = 'mensaje');
+
+SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
+                      CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN emisor ENUM(''paciente'', ''profesional'') NOT NULL DEFAULT ''paciente'''))
+              FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'emisor');
+PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;

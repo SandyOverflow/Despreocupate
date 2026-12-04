@@ -1,5 +1,45 @@
+/* Estilos comunes de DesPreocúpate+.
+   Todas las páginas cargan este archivo primero. Aquí están la letra,
+   los tamaños de texto y los colores, para que sean iguales en toda la app. */
+
+:root {
+    /* Una sola familia de letra para toda la aplicación */
+    --fuente: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    /* Escala de tamaños de texto (no usar nada por debajo de --texto-xs) */
+    --texto-xs: 0.75rem;     /* 12px: menú inferior y etiquetas pequeñas */
+    --texto-sm: 0.875rem;    /* 14px: textos secundarios */
+    --texto-base: 1rem;      /* 16px: texto normal, botones e inputs */
+    --texto-lg: 1.125rem;    /* 18px: títulos de sección */
+    --texto-xl: 1.375rem;    /* 22px: título de cada pantalla */
+
+    /* Colores de la marca */
+    --turquesa: #4ac7b6;
+    --turquesa-claro: #53d0bc;
+    --turquesa-suave: #afecf3;
+    --azul-oscuro: #2b5f75;
+    --azul-oscuro-hover: #1f4556;
+    --azul: #2f6f9f;
+    --azul-hover: #255a82;
+    --azul-claro: #99c5e9;
+    --verde-oscuro: #1f7a6c;
+    --rojo: #b3261e;
+
+    /* Colores de texto */
+    --texto: #1a1a1a;
+    --texto-suave: #555;
+    --borde: #a3a3a3;
+}
+
+* {
+    box-sizing: border-box;
+}
+
 body {
-    font-family: Arial, sans-serif;
+    font-family: var(--fuente);
+    font-size: var(--texto-base);
+    line-height: 1.45;
+    color: var(--texto);
     background-color: #2c2c2c;
     display: flex;
     justify-content: center;
@@ -8,30 +48,69 @@ body {
     margin: 0;
 }
 
+/* Los botones e inputs no heredan la letra por defecto */
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+    font-size: var(--texto-base);
+}
+
+/* ---------- Estructura de todas las pantallas ---------- */
 .contenedor-app {
-    width: 360px;
-    min-height: 640px;
+    width: 100%;
+    max-width: 400px;
+    min-height: 700px;
     background: linear-gradient(to bottom, #e6ebf8 0%, #c4f0ec 100%);
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
     display: flex;
     flex-direction: column;
-    box-sizing: border-box;
     position: relative;
     overflow: hidden;
 }
 
-.cabecera {
-    background-color: #4ac7b6;
-    padding: 20px 0;
-    text-align: center;
-    width: 100%;
+/* En el móvil la app ocupa toda la pantalla */
+@media (max-width: 480px) {
+    body {
+        align-items: stretch;
+        background-color: #e6ebf8;
+    }
+
+    .contenedor-app {
+        min-height: 100vh;
+        box-shadow: none;
+    }
 }
 
+.cabecera {
+    background-color: var(--turquesa);
+    padding: 18px 48px;
+    text-align: center;
+    width: 100%;
+    position: relative;
+}
+
+/* Texto oscuro sobre el turquesa: el blanco no tenía contraste suficiente */
 .cabecera h1 {
-    color: white;
-    font-size: 18px;
+    color: var(--azul-oscuro-hover);
+    font-size: var(--texto-xl);
+    line-height: 1.2;
     margin: 0;
     font-weight: bold;
+}
+
+/* Flecha para volver atrás */
+.cabecera .atras {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-right: 12px solid var(--azul-oscuro-hover);
 }
 
 .contenido {
@@ -43,12 +122,85 @@ body {
 }
 
 .contenido h2 {
-    font-size: 18px;
-    color: #000;
+    font-size: var(--texto-lg);
+    color: var(--texto);
     margin-top: 0;
-    margin-bottom: 30px;
+    margin-bottom: 24px;
 }
 
+/* Contenido de las pantallas de paciente y profesional */
+.contenido-panel {
+    flex-grow: 1;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    color: var(--texto);
+}
+
+.titulo-seccion {
+    font-size: var(--texto-lg);
+    font-weight: bold;
+    margin: 4px 0 0;
+}
+
+.tarjeta-blanca {
+    background-color: #fff;
+    border-radius: 16px;
+    padding: 14px;
+}
+
+/* ---------- Menú inferior (paciente y profesional) ---------- */
+.menu-inferior {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-around;
+    background-color: #fff;
+    padding: 6px 4px;
+    box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.menu-inferior a {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 0 4px;
+    border-radius: 12px;
+    color: #26658f;
+    font-size: var(--texto-xs);
+    text-decoration: none;
+}
+
+.menu-inferior a.activo {
+    background-color: #ddf7f9;
+    font-weight: bold;
+}
+
+.menu-inferior svg {
+    width: 24px;
+    height: 24px;
+}
+
+.insignia {
+    position: absolute;
+    top: 0;
+    right: calc(50% - 22px);
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    background-color: #c0392b;
+    color: #fff;
+    font-size: var(--texto-xs);
+    font-style: normal;
+    font-weight: bold;
+    line-height: 18px;
+    text-align: center;
+}
+
+/* ---------- Formularios ---------- */
 form {
     width: 100%;
     display: flex;
@@ -60,36 +212,47 @@ form {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
 }
 
 .grupo-formulario label {
     font-weight: bold;
-    font-size: 13px;
-    color: #000;
+    font-size: var(--texto-sm);
+    color: var(--texto);
     width: 35%;
     text-align: center;
-    line-height: 1.2;
+    line-height: 1.25;
 }
 
 .contenedor-input {
-    width: 60%;
+    width: 62%;
     position: relative;
 }
 
 .grupo-formulario input,
 .grupo-formulario select {
     width: 100%;
-    padding: 8px 12px;
-    border: 1px solid #a3a3a3;
+    padding: 9px 12px;
+    border: 1px solid var(--borde);
     border-radius: 20px;
     background-color: #fafafa;
-    box-sizing: border-box;
-    font-size: 14px;
+    color: var(--texto);
     outline: none;
 }
 
+.grupo-formulario input[type="file"] {
+    font-size: var(--texto-sm);
+    padding: 7px 10px;
+}
+
+.grupo-formulario input:focus,
+.grupo-formulario select:focus {
+    border-color: var(--azul);
+    box-shadow: 0 0 0 2px rgba(47, 111, 159, 0.25);
+}
+
 .input-con-icono input {
-    padding-right: 35px;
+    padding-right: 38px;
 }
 
 .icono-toggle {
@@ -98,7 +261,7 @@ form {
     top: 50%;
     transform: translateY(-50%);
     cursor: pointer;
-    color: #666;
+    color: var(--texto-suave);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -108,24 +271,49 @@ form {
     color: #000;
 }
 
+.terminos {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: var(--texto-sm);
+    line-height: 1.4;
+}
+
+.terminos input {
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
 .boton-continuar {
-    margin-top: 25px;
-    background-color: #2b5f75;
+    margin-top: 20px;
+    background-color: var(--azul-oscuro);
     color: white;
     border: none;
     padding: 12px 40px;
     border-radius: 25px;
-    font-size: 14px;
+    font-size: var(--texto-base);
     font-weight: bold;
     cursor: pointer;
     align-self: center;
 }
 
 .boton-continuar:hover {
-    background-color: #1f4556;
+    background-color: var(--azul-oscuro-hover);
 }
 
+.texto-pie {
+    margin-top: 20px;
+    font-size: var(--texto-sm);
+    font-weight: bold;
+    text-align: center;
+    color: var(--texto);
+}
 
+.texto-pie a {
+    color: var(--azul-oscuro);
+}
+
+/* ---------- Portada (index.html) ---------- */
 .contenido-inicio {
     flex-grow: 1;
     display: flex;
@@ -144,18 +332,23 @@ form {
 .boton-inicio {
     display: block;
     width: 80%;
-    padding: 20px 10px;
-    background-color: #2b5f75;
+    padding: 18px 10px;
+    background-color: var(--azul-oscuro);
     color: white;
     border: 1px solid #000;
     border-radius: 18px;
     text-align: center;
     text-decoration: none;
-    font-size: 15px;
+    font-size: var(--texto-lg);
     font-weight: bold;
-    line-height: 1.8;
+    line-height: 1.6;
 }
 
 .boton-inicio:hover {
-    background-color: #1f4556;
+    background-color: var(--azul-oscuro-hover);
+}
+
+/* Títulos dentro de un formulario largo (registro de profesional) */
+.contenido form h2 {
+    margin: 10px 0 0;
 }
