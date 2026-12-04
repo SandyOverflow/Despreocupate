@@ -44,10 +44,29 @@ mvnw.cmd spring-boot:run
 
 La aplicación arranca en http://localhost:8080.
 
+## Despliegue (Northflank)
+
+La aplicación se publica en [Northflank](https://northflank.com) con el plan gratuito (Sandbox), usando el `Dockerfile` de esta carpeta. Northflank da una dirección pública con HTTPS automáticamente y el servicio no se duerme.
+
+Configuración del servicio (*Create new → Service → Combined service*, conectado al repositorio de GitHub):
+
+| Campo | Valor |
+|---|---|
+| Repositorio y rama | `SandyOverflow/Despreocupate`, `main` |
+| Build type | Dockerfile |
+| Dockerfile location | `/backend/Dockerfile` |
+| Build context | `/backend` |
+| Puerto | `8080`, HTTP, público |
+| Variables de entorno | `DB_PASSWORD` = contraseña de Aiven |
+| Recursos | un plan gratuito con al menos 512 MB de memoria |
+
+Cada vez que se hace push a `main`, Northflank vuelve a compilar y publicar la aplicación.
+
 ## Estructura
 
 ```
 backend/
+├── Dockerfile                   Imagen para el despliegue en Northflank
 ├── Base_de_datos.sql            Esquema de la base de datos
 ├── actualizar_bd.sql            Actualización de una base existente
 ├── pom.xml
