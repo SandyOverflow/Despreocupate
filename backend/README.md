@@ -36,9 +36,22 @@ El script `usuarios_prueba.sql` crea un usuario por rol (se puede ejecutar varia
 |---|---|---|---|
 | Paciente | `paciente.prueba@despreocupate.es` | `Paciente2026` | `paciente/inicio.html` |
 | Profesional | `profesional.prueba@despreocupate.es` | `Profesional2026` | `profesional/agenda.html` |
+| Profesional (sin verificar) | `nutricion.prueba@despreocupate.es` | `Profesional2026` | `profesional/agenda.html` |
 | Administrador | `admin@despreocupate.es` | `Admin2026` | `admin/inicio.html` |
 
-También crea una cita entre el paciente y el profesional (15/01/2027) y el historial del paciente. El profesional empieza pendiente de verificar para poder probar el panel del administrador.
+También crea una cita entre el paciente y el profesional (15/01/2027) y el historial del paciente. El profesional de Psicología queda verificado (es con el que se puede reservar) y el de Nutrición queda pendiente para probar el panel del administrador.
+
+## Reserva y pago
+
+1. `reserva.html` carga los profesionales verificados de la especialidad (`GET /api/profesionales?especialidad=...`) y las horas que ya tienen ocupadas (`GET /api/profesionales/{id}/horas-ocupadas?fecha=...`). El paciente elige profesional, día, hora libre y modalidad.
+2. `pago.html` pide los datos de la tarjeta y los comprueba en el navegador. **El pago es simulado**: los datos de la tarjeta no se envían ni se guardan. Al servidor solo se manda la reserva (`POST /api/pagos`).
+3. `PagoService` comprueba que el profesional está verificado, que la fecha es posterior a hoy y que la hora sigue libre, y guarda la cita como *confirmada* y el pago como *pagado* con la tarifa del profesional.
+
+Conectar una pasarela de pago real (por ejemplo, Stripe) queda como mejora futura. Las pruebas de la reserva están en `PagoServiceTest`:
+
+```bash
+mvnw.cmd test -Dtest=PagoServiceTest
+```
 
 ## Roles y sesión
 
@@ -47,6 +60,7 @@ Al iniciar sesión (`POST /api/auth/login`) el servidor devuelve un token que `j
 - **Paciente** (`/api/paciente/**`): su perfil, sus citas y su historial.
 - **Profesional** (`/api/profesional/**`): su perfil, su agenda, sus pacientes y el historial de los pacientes que tienen cita con él (el de otros pacientes devuelve 403).
 - **Administrador** (`/api/admin/**`): lista de profesionales y verificación (`PATCH /api/admin/profesionales/{id}/verificacion` con `{"verificado": true}`).
+- **Público** (`/api/profesionales/**`): profesionales verificados y horas ocupadas, sin datos personales. La reserva con pago (`/api/pagos`) pide la sesión del paciente.
 
 ## Asistente de la zona del paciente
 

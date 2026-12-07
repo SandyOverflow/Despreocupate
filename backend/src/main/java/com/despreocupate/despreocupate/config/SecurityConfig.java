@@ -29,6 +29,8 @@ public class SecurityConfig {
 				.requestMatchers("/api/auth/**", "/api/paciente/**", "/api/profesional/**", "/api/admin/**").permitAll()
 				// Asistente de preguntas frecuentes (no usa datos del usuario)
 				.requestMatchers("/api/chatbot", "/api/chatbot/**").permitAll()
+				// Catálogo público de profesionales y reserva con pago (la reserva comprueba el token en PagoService)
+				.requestMatchers("/api/profesionales", "/api/profesionales/**", "/api/pagos/**").permitAll()
 				// Pantallas de paciente, profesional y administración (cada una comprueba el rol con sesion.js)
 				.requestMatchers("/paciente/**", "/profesional/**", "/admin/**").permitAll()
 				// Cualquier otra ruta requiere autenticación

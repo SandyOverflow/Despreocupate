@@ -778,3 +778,19 @@
 .aviso-historial:empty {
     display: none;
 }
+
+/* ---------- Reserva y pago ---------- */
+.lista-horas {
+    flex-wrap: wrap;
+}
+
+.total-pago {
+    margin: 6px 0 0;
+    font-size: var(--texto-base);
+}
+
+.texto-vacio {
+    margin: 0;
+    font-size: var(--texto-sm);
+    color: var(--texto-suave);
+}

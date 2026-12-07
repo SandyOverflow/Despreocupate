@@ -1,8 +1,11 @@
 // Cada página indica cuál es con <body data-pagina="...">.
 
 //  Datos de ejemplo  
+// Los profesionales de aquí solo se usan si no se puede conectar con el servidor
+// (por ejemplo, abriendo el HTML con Live Server). Con el backend se cargan los reales.
 var CATEGORIAS = {
     entrenadores: {
+        especialidadApi: "Entrenamiento",
         titulo: "Entrenadores",
         especialidad: "Entrenamiento",
         servicio: "Sesión de entrenamiento",
@@ -14,6 +17,7 @@ var CATEGORIAS = {
         ]
     },
     nutricionistas: {
+        especialidadApi: "Nutrición",
         titulo: "Nutricionistas",
         especialidad: "Nutrición",
         servicio: "Consulta de nutrición",
@@ -25,6 +29,7 @@ var CATEGORIAS = {
         ]
     },
     psicologos: {
+        especialidadApi: "Psicología",
         titulo: "Psicólogos",
         especialidad: "Psicoterapia",
         servicio: "Sesión psicoterapéutica",
@@ -36,6 +41,7 @@ var CATEGORIAS = {
         ]
     },
     fisioterapeutas: {
+        especialidadApi: "Fisioterapia",
         titulo: "Fisioterapeutas",
         especialidad: "Fisioterapia",
         servicio: "Sesión de fisioterapia",
@@ -52,13 +58,6 @@ var NOMBRES_DIA = ["domingo", "lunes", "martes", "miércoles", "jueves", "vierne
 var ABREV_DIA = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 var NOMBRES_MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
     "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-
-// Franjas de ejemplo; "ocupada" simula una hora que ya no está libre.
-var HORAS = [
-    { texto: "5:00 PM", ocupada: true },
-    { texto: "10:00 PM", ocupada: false },
-    { texto: "11:30 PM", ocupada: false }
-];
 
 // Cita que se enseña si el paciente todavía no ha reservado ninguna (es la del Figma).
 var CITA_DEMO = {
@@ -196,8 +195,12 @@ function tarjetaProfesional(p, esBoton) {
 
     var puntos = crear("div", "puntos");
     var nota = crear("span");
-    nota.appendChild(crear("span", "estrella", "★ "));
-    nota.appendChild(document.createTextNode(p.nota));
+    if (p.nota) {
+        nota.appendChild(crear("span", "estrella", "★ "));
+        nota.appendChild(document.createTextNode(p.nota));
+    } else if (p.anyosExperiencia !== undefined && p.anyosExperiencia !== null) {
+        nota.textContent = p.anyosExperiencia + " años de exp.";
+    }
     puntos.appendChild(nota);
     puntos.appendChild(crear("span", "", p.precio + " €/h"));
     info.appendChild(puntos);
@@ -259,6 +262,9 @@ function paginaInicio() {
 }
 
 //  Reserva (profesional, día y hora) 
+// Horas de consulta que se ofrecen cada día
+var HORAS_CONSULTA = ["09:00", "10:00", "11:30", "13:00", "16:00", "17:30", "19:00"];
+
 function paginaReserva() {
     var clave = new URLSearchParams(window.location.search).get("categoria");
     var categoria = CATEGORIAS[clave];
@@ -270,87 +276,159 @@ function paginaReserva() {
     document.title = categoria.titulo;
     ponerTexto("titulo-pagina", categoria.titulo);
 
-    var elegido = { profesional: null, dia: null, hora: null };
+    var elegido = { profesional: null, fecha: null, hora: null, tipo: "online" };
+    var modoReal = false;   // true si los profesionales vienen de la base de datos
+    var aviso = document.getElementById("aviso");
 
     // 1. Profesionales
     var rejilla = document.getElementById("lista-profesionales");
-    categoria.profesionales.forEach(function (p) {
-        var tarjeta = tarjetaProfesional(p, true);
-        tarjeta.addEventListener("click", function () {
-            rejilla.querySelectorAll(".profesional").forEach(function (t) { t.classList.remove("seleccionado"); });
-            tarjeta.classList.add("seleccionado");
-            elegido.profesional = p;
-        });
-        rejilla.appendChild(tarjeta);
-    });
 
-    // 2. Días (octubre de 2026, el miércoles 7 está ocupado como en el diseño)
+    function pintarProfesionales(lista) {
+        rejilla.textContent = "";
+        lista.forEach(function (p) {
+            var tarjeta = tarjetaProfesional(p, true);
+            tarjeta.addEventListener("click", function () {
+                rejilla.querySelectorAll(".profesional").forEach(function (t) { t.classList.remove("seleccionado"); });
+                tarjeta.classList.add("seleccionado");
+                elegido.profesional = p;
+                cargarHorasOcupadas();
+            });
+            rejilla.appendChild(tarjeta);
+        });
+    }
+
+    fetch("/api/profesionales?especialidad=" + encodeURIComponent(categoria.especialidadApi))
+        .then(function (respuesta) {
+            if (!respuesta.ok) { throw new Error("Error " + respuesta.status); }
+            return respuesta.json();
+        })
+        .then(function (lista) {
+            modoReal = true;
+            if (lista.length === 0) {
+                rejilla.appendChild(crear("p", "texto-vacio",
+                    "Todavía no hay profesionales verificados en esta especialidad."));
+                return;
+            }
+            pintarProfesionales(lista.map(function (p) {
+                return {
+                    idProfesional: p.idProfesional,
+                    nombre: p.nombre,
+                    detalle: p.descripcion || p.titulacion || p.especialidad,
+                    anyosExperiencia: p.anyosExperiencia,
+                    precio: Number(p.precioHora)
+                };
+            }));
+        })
+        .catch(function () {
+            // Sin servidor: se enseñan los profesionales de ejemplo
+            pintarProfesionales(categoria.profesionales);
+        });
+
+    // 2. Días: las dos próximas semanas a partir de mañana (los domingos no hay consulta)
     var listaDias = document.getElementById("lista-dias");
-    for (var n = 5; n <= 11; n++) {
-        (function (numero) {
-            var fecha = new Date(2026, 9, numero);
+    var hoy = new Date();
+    for (var n = 1; n <= 14; n++) {
+        (function (fecha) {
             var boton = crear("button", "dia");
             boton.type = "button";
             boton.appendChild(document.createTextNode(ABREV_DIA[fecha.getDay()]));
             boton.appendChild(document.createElement("br"));
-            boton.appendChild(document.createTextNode(String(numero)));
+            boton.appendChild(document.createTextNode(String(fecha.getDate())));
             boton.appendChild(document.createElement("br"));
-            boton.appendChild(document.createTextNode("oct"));
-            if (numero === 7) { boton.disabled = true; }
+            boton.appendChild(document.createTextNode(NOMBRES_MES[fecha.getMonth()].slice(0, 3)));
+            if (fecha.getDay() === 0) { boton.disabled = true; }
             boton.addEventListener("click", function () {
                 listaDias.querySelectorAll(".dia").forEach(function (d) { d.classList.remove("seleccionado"); });
                 boton.classList.add("seleccionado");
-                elegido.dia = numero;
+                elegido.fecha = fecha;
+                cargarHorasOcupadas();
             });
             listaDias.appendChild(boton);
-        })(n);
+        })(new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + n));
     }
 
     document.getElementById("dias-izq").addEventListener("click", function () { listaDias.scrollLeft -= 120; });
     document.getElementById("dias-der").addEventListener("click", function () { listaDias.scrollLeft += 120; });
 
-    // 3. Horas
+    // 3. Horas: se marcan como ocupadas las que ya tiene reservadas el profesional ese día
     var listaHoras = document.getElementById("lista-horas");
-    HORAS.forEach(function (h) {
-        var boton = crear("button", "hora", h.ocupada ? h.texto + " ocupado" : h.texto);
-        boton.type = "button";
-        if (h.ocupada) { boton.disabled = true; }
-        boton.addEventListener("click", function () {
-            listaHoras.querySelectorAll(".hora").forEach(function (x) { x.classList.remove("seleccionado"); });
-            boton.classList.add("seleccionado");
-            elegido.hora = h.texto;
+
+    function pintarHoras(ocupadas) {
+        listaHoras.textContent = "";
+        HORAS_CONSULTA.forEach(function (hora) {
+            var ocupada = ocupadas.indexOf(hora) !== -1;
+            var boton = crear("button", "hora", ocupada ? hora + " ocupado" : hora);
+            boton.type = "button";
+            boton.disabled = ocupada;
+            if (hora === elegido.hora && !ocupada) { boton.classList.add("seleccionado"); }
+            boton.addEventListener("click", function () {
+                listaHoras.querySelectorAll(".hora").forEach(function (x) { x.classList.remove("seleccionado"); });
+                boton.classList.add("seleccionado");
+                elegido.hora = hora;
+            });
+            listaHoras.appendChild(boton);
         });
-        listaHoras.appendChild(boton);
-    });
+        if (ocupadas.indexOf(elegido.hora) !== -1) { elegido.hora = null; }
+    }
+
+    function cargarHorasOcupadas() {
+        if (!modoReal || !elegido.profesional || !elegido.fecha) {
+            pintarHoras([]);
+            return;
+        }
+        var fechaISO = fechaAFormatoISO(elegido.fecha.getFullYear(), elegido.fecha.getMonth(), elegido.fecha.getDate());
+        fetch("/api/profesionales/" + elegido.profesional.idProfesional + "/horas-ocupadas?fecha=" + fechaISO)
+            .then(function (respuesta) { return respuesta.ok ? respuesta.json() : []; })
+            .then(pintarHoras)
+            .catch(function () { pintarHoras([]); });
+    }
+
+    pintarHoras([]);
+
+    // 4. Modalidad
+    var listaModalidad = document.getElementById("lista-modalidad");
+    if (listaModalidad) {
+        listaModalidad.querySelectorAll(".hora").forEach(function (boton) {
+            boton.addEventListener("click", function () {
+                listaModalidad.querySelectorAll(".hora").forEach(function (x) { x.classList.remove("seleccionado"); });
+                boton.classList.add("seleccionado");
+                elegido.tipo = boton.getAttribute("data-tipo");
+            });
+        });
+    }
 
     // Continuar
     document.getElementById("continuar").addEventListener("click", function () {
-        var aviso = document.getElementById("aviso");
-        if (!elegido.profesional || !elegido.dia || !elegido.hora) {
+        if (!elegido.profesional || !elegido.fecha || !elegido.hora) {
             aviso.textContent = "Selecciona un profesional, un día y una hora.";
             return;
         }
         aviso.textContent = "";
+        var f = elegido.fecha;
         guardar(sessionStorage, "despreocupate_reserva", {
-            idProfesional: elegido.profesional.idProfesional || 1,
+            modoReal: modoReal,
+            idProfesional: elegido.profesional.idProfesional,
             nombre: elegido.profesional.nombre,
             detalle: elegido.profesional.detalle,
             nota: elegido.profesional.nota,
+            anyosExperiencia: elegido.profesional.anyosExperiencia,
             precio: elegido.profesional.precio,
             servicio: categoria.servicio,
             especialidad: categoria.especialidad,
-            tipo: "online",
-            anio: 2026, mes: 9, dia: elegido.dia,
-            fechaISO: fechaAFormatoISO(2026, 9, elegido.dia),
+            tipo: elegido.tipo,
+            anio: f.getFullYear(), mes: f.getMonth(), dia: f.getDate(),
+            fechaISO: fechaAFormatoISO(f.getFullYear(), f.getMonth(), f.getDate()),
             hora: elegido.hora,
-            horaSQL: horaAFormatoSQL(elegido.hora),
-            estado: "Confirmada"
+            horaSQL: elegido.hora + ":00",
+            estado: "Pendiente"
         });
         window.location.href = "pago.html";
     });
 }
 
-//  Pago 
+//  Pago (simulado) 
+// No hay pasarela de pago real: los datos de la tarjeta solo se comprueban aquí y no se envían
+// al servidor. Al servidor solo se manda la reserva, que se guarda como cita confirmada y pagada.
 function paginaPago() {
     var reserva = leer(sessionStorage, "despreocupate_reserva");
     if (!reserva) {
@@ -360,7 +438,8 @@ function paginaPago() {
 
     ponerTexto("pago-servicio", "Servicio: " + reserva.servicio);
     ponerTexto("pago-fecha", "Fecha: " + fechaLarga(reserva.anio, reserva.mes, reserva.dia));
-    ponerTexto("pago-hora", "Hora: " + reserva.hora);
+    ponerTexto("pago-hora", "Hora: " + reserva.hora + " · " + conMayuscula(reserva.tipo || "online"));
+    ponerTexto("pago-total", reserva.precio + " €");
     document.getElementById("pago-profesional").appendChild(tarjetaProfesional(reserva, false));
 
     // Formato cómodo de la tarjeta: grupos de 4 dígitos y MM/AA
@@ -383,46 +462,57 @@ function paginaPago() {
 
         if (document.getElementById("titular").value.trim().length < 3) {
             aviso.textContent = "Escribe el nombre del titular.";
+            return;
         } else if (numero.value.replace(/\s/g, "").length !== 16) {
             aviso.textContent = "El número de tarjeta debe tener 16 dígitos.";
+            return;
         } else if (!/^\d{2}\/\d{2}$/.test(caducidad.value) || mesTarjeta < 1 || mesTarjeta > 12) {
             aviso.textContent = "La caducidad debe tener el formato MM/AA.";
+            return;
         } else if (!/^\d{3}$/.test(document.getElementById("cvc").value)) {
             aviso.textContent = "El CVC debe tener 3 dígitos.";
-        } else {
-            var botonSubmit = document.querySelector("#formulario-pago button[type='submit']");
-            if (botonSubmit) { botonSubmit.disabled = true; }
-            aviso.textContent = "";
+            return;
+        }
+        aviso.textContent = "";
 
-            var cuerpoCita = {
-                idProfesional: Number(reserva.idProfesional || 1),
-                fecha: reserva.fechaISO || fechaAFormatoISO(reserva.anio, reserva.mes, reserva.dia),
-                hora: reserva.horaSQL || horaAFormatoSQL(reserva.hora),
-                tipo: (reserva.tipo || "online").toLowerCase(),
-                observaciones: reserva.servicio + " con " + reserva.nombre
-            };
+        // Sin servidor (profesionales de ejemplo): la reserva se guarda solo en el navegador
+        if (!reserva.modoReal) {
+            guardar(localStorage, "despreocupate_cita", reserva);
+            borrar(sessionStorage, "despreocupate_reserva");
+            window.location.href = "pago-exitoso.html";
+            return;
+        }
 
-            if (typeof apiFetch === "function") {
-                apiFetch("/api/paciente/citas", {
-                    method: "POST",
-                    body: JSON.stringify(cuerpoCita)
-                }).then(function (citaGuardada) {
-                    guardar(localStorage, "despreocupate_cita", Object.assign({}, reserva, {
-                        idCita: citaGuardada.idCita,
-                        estado: citaGuardada.estado || "Pendiente"
-                    }));
-                    borrar(sessionStorage, "despreocupate_reserva");
-                    window.location.href = "pago-exitoso.html";
-                }).catch(function (err) {
-                    if (botonSubmit) { botonSubmit.disabled = false; }
-                    aviso.textContent = err.message || "No se pudo registrar la cita en el servidor.";
-                });
-            } else {
-                guardar(localStorage, "despreocupate_cita", reserva);
+        if (!(typeof obtenerToken === "function" && obtenerToken())) {
+            aviso.textContent = "Inicia sesión para poder reservar la cita.";
+            return;
+        }
+
+        var botonSubmit = document.querySelector("button[form='formulario-pago']");
+        if (botonSubmit) { botonSubmit.disabled = true; }
+
+        apiFetch("/api/pagos", {
+            method: "POST",
+            body: JSON.stringify({
+                idProfesional: reserva.idProfesional,
+                fecha: reserva.fechaISO,
+                hora: reserva.horaSQL,
+                tipo: reserva.tipo
+            })
+        })
+            .then(function (pago) {
+                guardar(localStorage, "despreocupate_cita", Object.assign({}, reserva, {
+                    idCita: pago.idCita,
+                    tipo: conMayuscula(pago.tipo || reserva.tipo || "online"),
+                    estado: conMayuscula(pago.estadoCita || "confirmada")
+                }));
                 borrar(sessionStorage, "despreocupate_reserva");
                 window.location.href = "pago-exitoso.html";
-            }
-        }
+            })
+            .catch(function (error) {
+                if (botonSubmit) { botonSubmit.disabled = false; }
+                aviso.textContent = error.message || "No se ha podido completar la reserva.";
+            });
     });
 }
 
