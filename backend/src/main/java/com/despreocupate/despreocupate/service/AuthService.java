@@ -12,6 +12,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -76,6 +77,7 @@ public class AuthService {
             String descripcion,
             Integer anyosExperiencia,
             String ciudad,
+            BigDecimal precioHora,
             String documentoAcreditativo
     ) {
         Usuario usuario = crearUsuarioBase(nombre, apellidos, email, contrasenyaPlana, telefono, "profesional");
@@ -89,6 +91,10 @@ public class AuthService {
         profesional.setVerificado(false);
         profesional.setAnyosExperiencia(anyosExperiencia != null ? anyosExperiencia : 0);
         profesional.setCiudad(ciudad);
+        // Si no indica tarifa (o no es válida) se queda la de por defecto: 50 €
+        if (precioHora != null && precioHora.compareTo(BigDecimal.ZERO) > 0) {
+            profesional.setPrecioHora(precioHora);
+        }
         profesional.setDocumentoAcreditativo(documentoAcreditativo);
         profesionalRepository.save(profesional);
 

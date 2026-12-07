@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registro de profesional</title>
     <link rel="stylesheet" href="../css/estilos.css">
+    <!-- sesion.js primero: scripts.js usa apiFetch -->
+    <script src="../js/sesion.js" defer></script>
     <script src="../js/scripts.js" defer></script>
 </head>
 <body>
@@ -117,12 +119,12 @@
                     </div>
                 </div>
 
-                <div id="mensaje-registro" role="alert" aria-live="polite"></div>
-
                 <label class="terminos">
                     <input type="checkbox" id="terminos" required>
                     Acepto los términos y condiciones y la política de privacidad
                 </label>
+
+                <p id="mensaje-registro" class="mensaje-formulario" role="alert"></p>
 
                 <button type="submit" class="boton-continuar">Crear cuenta</button>
             </form>

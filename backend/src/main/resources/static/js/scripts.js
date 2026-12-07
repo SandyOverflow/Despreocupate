@@ -23,41 +23,143 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 
-// Inicio de sesión. De momento no hay servidor: entra directamente a la zona de paciente.
-// TODO: enviar el correo y la contraseña al servidor y redirigir según el rol (paciente o profesional).
-function iniciarSesion(evento) {
-    evento.preventDefault();
-    window.location.href = "paciente/inicio.html";
-}
+// ---------- Mensajes de los formularios de acceso ----------
 
-// Comprueba que las contraseñas coinciden y pasa a la pantalla de inicio de sesión
-function registrarPaciente(evento) {
-    evento.preventDefault();
-
-    const password = document.getElementById("contrasena").value;
-    const confirmacion = document.getElementById("confirmar-contrasena").value;
-
-    if (password !== confirmacion) {
-        alert("Las contraseñas no coinciden");
+// Muestra un aviso debajo del formulario (en rojo si es un error)
+function mostrarMensaje(idElemento, texto, esError) {
+    const elemento = document.getElementById(idElemento);
+    if (!elemento) {
         return;
     }
-
-    // TODO: enviar los datos al servidor para crear el paciente
-    window.location.href = "login.html";
+    elemento.textContent = texto || "";
+    elemento.classList.toggle("error", Boolean(esError));
 }
 
-// Registro de profesional: comprueba que las contraseñas coinciden y vuelve al inicio de sesión.
-// TODO: enviar los datos y el documento acreditativo al servidor.
-function registrarProfesional(evento) {
-    evento.preventDefault();
-
+function contrasenasIguales(idMensaje) {
     const password = document.getElementById("contrasena").value;
     const confirmacion = document.getElementById("confirmar-contrasena").value;
-
     if (password !== confirmacion) {
-        alert("Las contraseñas no coinciden");
+        mostrarMensaje(idMensaje, "Las contraseñas no coinciden.", true);
+        return false;
+    }
+    return true;
+}
+
+// Las tres funciones siguientes usan apiFetch y guardarSesion de sesion.js,
+// así que las páginas que las usan cargan sesion.js antes que este archivo.
+
+// Inicio de sesión: si es correcto, guarda el token y lleva a cada rol a su zona
+async function iniciarSesion(evento) {
+    evento.preventDefault();
+    const boton = evento.target.querySelector("button[type='submit']");
+    mostrarMensaje("mensaje-acceso", "");
+    boton.disabled = true;
+
+    try {
+        const datos = await apiFetch("/api/auth/login", {
+            method: "POST",
+            body: JSON.stringify({
+                email: document.getElementById("correo").value.trim(),
+                contrasenya: document.getElementById("contrasena").value
+            })
+        });
+        guardarSesion(datos);
+
+        const rol = (datos.usuario && datos.usuario.rol ? datos.usuario.rol : "").toLowerCase();
+        if (rol === "profesional") {
+            window.location.href = "/profesional/agenda.html";
+        } else if (rol === "admin") {
+            window.location.href = "/admin/inicio.html";
+        } else {
+            window.location.href = "/paciente/inicio.html";
+        }
+    } catch (error) {
+        mostrarMensaje("mensaje-acceso", error.message || "No se ha podido iniciar sesión.", true);
+        boton.disabled = false;
+    }
+}
+
+// Devuelve el valor de un campo sin espacios, o null si está vacío
+function valorCampo(id) {
+    const campo = document.getElementById(id);
+    const valor = campo ? campo.value.trim() : "";
+    return valor === "" ? null : valor;
+}
+
+// Registro de paciente: crea el usuario y su ficha de paciente en la base de datos
+async function registrarPaciente(evento) {
+    evento.preventDefault();
+    if (!contrasenasIguales("mensaje-registro")) {
         return;
     }
+    const boton = evento.target.querySelector("button[type='submit']");
+    boton.disabled = true;
 
-    window.location.href = "../login.html";
+    try {
+        const datos = await apiFetch("/api/auth/registro/paciente", {
+            method: "POST",
+            body: JSON.stringify({
+                nombre: valorCampo("nombre"),
+                apellidos: valorCampo("apellidos"),
+                email: valorCampo("correo"),
+                contrasenya: document.getElementById("contrasena").value,
+                telefono: valorCampo("telefono"),
+                fechaNacimiento: valorCampo("nacimiento"),
+                genero: valorCampo("genero"),
+                objetivosBienestar: valorCampo("objetivos"),
+                tarjetaSanitaria: valorCampo("tarjeta"),
+                codigoPostal: valorCampo("codigo-postal")
+            })
+        });
+        mostrarMensaje("mensaje-registro", (datos && datos.mensaje ? datos.mensaje : "Cuenta creada") + ". Ya puedes iniciar sesión.");
+        setTimeout(function () {
+            window.location.href = "login.html";
+        }, 1200);
+    } catch (error) {
+        mostrarMensaje("mensaje-registro", error.message || "No se ha podido crear la cuenta.", true);
+        boton.disabled = false;
+    }
+}
+
+// Registro de profesional: crea el usuario y su ficha de profesional (pendiente de verificar)
+async function registrarProfesional(evento) {
+    evento.preventDefault();
+    if (!contrasenasIguales("mensaje-registro")) {
+        return;
+    }
+    const boton = evento.target.querySelector("button[type='submit']");
+    boton.disabled = true;
+
+    // De momento solo se guarda el nombre del documento; subir el archivo queda pendiente
+    const documento = document.getElementById("documento");
+    const nombreDocumento = documento && documento.files.length > 0 ? documento.files[0].name : null;
+
+    try {
+        await apiFetch("/api/auth/registro/profesional", {
+            method: "POST",
+            body: JSON.stringify({
+                nombre: valorCampo("nombre"),
+                apellidos: valorCampo("apellidos"),
+                email: valorCampo("correo"),
+                contrasenya: document.getElementById("contrasena").value,
+                telefono: valorCampo("telefono"),
+                especialidad: valorCampo("especialidad"),
+                numeroColegiado: valorCampo("colegiado"),
+                titulacion: valorCampo("titulacion"),
+                descripcion: valorCampo("descripcion"),
+                anyosExperiencia: Number(valorCampo("experiencia") || 0),
+                ciudad: valorCampo("ciudad"),
+                precioHora: Number(valorCampo("precio-hora") || 50),
+                documentoAcreditativo: nombreDocumento
+            })
+        });
+        mostrarMensaje("mensaje-registro",
+            "Cuenta creada. Revisaremos tu titulación y colegiación para verificar tu perfil. Ya puedes iniciar sesión.");
+        setTimeout(function () {
+            window.location.href = "../login.html";
+        }, 1800);
+    } catch (error) {
+        mostrarMensaje("mensaje-registro", error.message || "No se ha podido crear la cuenta.", true);
+        boton.disabled = false;
+    }
 }

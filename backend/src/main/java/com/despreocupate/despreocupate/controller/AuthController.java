@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -62,6 +63,7 @@ public class AuthController {
                     req.descripcion(),
                     req.anyosExperiencia(),
                     req.ciudad(),
+                    req.precioHora(),
                     req.documentoAcreditativo()
             );
 
@@ -161,6 +163,7 @@ public class AuthController {
             String descripcion,
             Integer anyosExperiencia,
             String ciudad,
+            BigDecimal precioHora,
             String documentoAcreditativo
     ) {}
 
