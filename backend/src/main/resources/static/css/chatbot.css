@@ -1,0 +1,229 @@
+/* ==========================================================
+   Asistente de la zona del paciente (js/chatbot.js)
+   El botón y el panel van fijos en la pantalla, alineados con
+   el contenedor de la app (400px de ancho como máximo).
+   ========================================================== */
+
+/* Texto solo para lectores de pantalla (la etiqueta del campo) */
+.solo-lectores {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+/* ---------- Botón flotante ---------- */
+.boton-asistente {
+    /* bottom y right los calcula chatbot.js para que quede encima del menú */
+    position: fixed;
+    bottom: 84px;
+    right: 16px;
+    z-index: 20;
+    width: 56px;
+    height: 56px;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--azul-oscuro);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+}
+
+.boton-asistente:hover {
+    background-color: var(--azul-oscuro-hover);
+}
+
+.boton-asistente:focus-visible,
+.panel-asistente button:focus-visible {
+    outline: 3px solid var(--azul-claro);
+    outline-offset: 2px;
+}
+
+.boton-asistente svg {
+    width: 28px;
+    height: 28px;
+}
+
+/* ---------- Panel ---------- */
+.panel-asistente {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    width: 100%;
+    max-width: 400px;
+    /* chatbot.js ajusta bottom y height al tamaño de la caja de la app */
+    height: min(600px, 100vh);
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(to bottom, #e6ebf8 0%, #c4f0ec 100%);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+}
+
+/* El atributo hidden tiene que ganar al display: flex */
+.panel-asistente[hidden],
+.boton-asistente[hidden] {
+    display: none;
+}
+
+.cabecera-asistente {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    background-color: var(--turquesa);
+}
+
+.cabecera-asistente h2 {
+    margin: 0;
+    font-size: var(--texto-lg);
+    color: var(--azul-oscuro-hover);
+}
+
+.cabecera-asistente span {
+    font-size: var(--texto-sm);
+    color: var(--azul-oscuro-hover);
+}
+
+.cerrar-asistente {
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background-color: #fff;
+    color: var(--azul-oscuro-hover);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+/* ---------- Mensajes ---------- */
+.mensajes-asistente {
+    flex-grow: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+}
+
+.panel-asistente .burbuja {
+    max-width: 85%;
+    align-self: flex-start;
+    background-color: #fff;
+    border-radius: 18px;
+    padding: 10px 14px;
+}
+
+.panel-asistente .burbuja p {
+    margin: 0;
+    font-size: var(--texto-base);
+    line-height: 1.4;
+    /* Respeta los saltos de línea de las respuestas con listas */
+    white-space: pre-line;
+}
+
+.panel-asistente .burbuja.mia {
+    align-self: flex-end;
+    background-color: var(--turquesa-claro);
+}
+
+.panel-asistente .burbuja.urgente {
+    background-color: #fdecea;
+    border: 2px solid var(--rojo);
+}
+
+.panel-asistente .burbuja.escribiendo p {
+    color: var(--texto-suave);
+    font-style: italic;
+}
+
+/* ---------- Sugerencias ---------- */
+.sugerencias-asistente {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 16px 10px;
+}
+
+.sugerencias-asistente:empty {
+    display: none;
+}
+
+.sugerencia {
+    border: 1px solid var(--azul);
+    border-radius: 16px;
+    background-color: #fff;
+    color: var(--azul-hover);
+    font-size: var(--texto-sm);
+    padding: 6px 12px;
+    cursor: pointer;
+}
+
+.sugerencia:hover {
+    background-color: #eaf3fb;
+}
+
+/* ---------- Formulario ---------- */
+.formulario-asistente {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background-color: rgba(255, 255, 255, 0.6);
+}
+
+.panel-asistente input {
+    flex-grow: 1;
+    min-width: 0;
+    padding: 10px 16px;
+    border: 1px solid var(--borde);
+    border-radius: 22px;
+    background-color: #fff;
+    color: var(--texto);
+    outline: none;
+}
+
+.panel-asistente input:focus {
+    border-color: var(--azul);
+    box-shadow: 0 0 0 2px rgba(47, 111, 159, 0.25);
+}
+
+.enviar-asistente {
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--azul-oscuro);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.enviar-asistente svg {
+    width: 20px;
+    height: 20px;
+}
+
+.aviso-asistente {
+    margin: 0;
+    padding: 0 12px 10px;
+    background-color: rgba(255, 255, 255, 0.6);
+    font-size: var(--texto-xs);
+    color: var(--texto-suave);
+    text-align: center;
+}

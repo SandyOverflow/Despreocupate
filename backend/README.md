@@ -30,6 +30,22 @@ De momento son públicas las páginas de inicio, login y registro, los recursos 
 
 Al arrancar sale en la consola una contraseña generada (`Using generated security password`). Es el usuario de prueba que crea Spring por defecto y no se usa; desaparecerá cuando hagamos el login con los usuarios de la base de datos.
 
+## Asistente de la zona del paciente
+
+En las pantallas del paciente hay un botón flotante que abre un asistente de dudas frecuentes (citas, pagos, profesionales, historial, cuenta...). No usa ningún servicio externo: responde por palabras clave.
+
+- `service/ChatbotService.java`: los temas, sus palabras clave y las respuestas. Para añadir una pregunta nueva basta con añadir un `Tema` a la lista.
+- `controller/ChatbotController.java`: la API. `GET /api/chatbot` devuelve el saludo y `POST /api/chatbot` con `{"texto": "..."}` devuelve `{"texto", "sugerencias", "urgente"}`.
+- `static/js/chatbot.js` y `static/css/chatbot.css`: el botón y el panel del chat.
+
+Si en la pregunta aparecen palabras de urgencia (por ejemplo "dolor en el pecho" o "hacerme daño"), siempre se responde con los teléfonos 112 y 024.
+
+Las pruebas unitarias están en `src/test/.../service/ChatbotServiceTest.java` y se pueden lanzar solas, sin base de datos:
+
+```bash
+mvnw.cmd test -Dtest=ChatbotServiceTest
+```
+
 ## Ejecución
 
 Desde la carpeta `backend`:
@@ -72,6 +88,10 @@ backend/
 ├── pom.xml
 └── src/main/
     ├── java/com/despreocupate/  Código Java (Spring Boot)
+    │   ├── config/              Seguridad
+    │   ├── controller/          API REST
+    │   ├── dto/                 Objetos que viajan en la API
+    │   └── service/             Lógica (asistente)
     └── resources/
         ├── application.properties
         └── static/              Frontend (HTML, CSS, JS)

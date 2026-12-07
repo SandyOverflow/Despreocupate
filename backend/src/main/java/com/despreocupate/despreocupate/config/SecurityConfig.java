@@ -25,6 +25,8 @@ public class SecurityConfig {
 				.requestMatchers("/error").permitAll()
 				// Endpoints de autenticación y API del proyecto
 				.requestMatchers("/api/auth/**", "/api/paciente/**", "/api/profesional/**").permitAll()
+				// Asistente de preguntas frecuentes (no usa datos del usuario)
+				.requestMatchers("/api/chatbot", "/api/chatbot/**").permitAll()
 				// Pantallas de paciente y profesional
 				.requestMatchers("/paciente/**", "/profesional/**").permitAll()
 				// Cualquier otra ruta requiere autenticación
