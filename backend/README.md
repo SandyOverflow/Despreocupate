@@ -39,7 +39,18 @@ El script `usuarios_prueba.sql` crea un usuario por rol (se puede ejecutar varia
 | Profesional (sin verificar) | `nutricion.prueba@despreocupate.es` | `Profesional2026` | `profesional/agenda.html` |
 | Administrador | `admin@despreocupate.es` | `Admin2026` | `admin/inicio.html` |
 
-También crea una cita entre el paciente y el profesional (15/01/2027) y el historial del paciente. El profesional de Psicología queda verificado (es con el que se puede reservar) y el de Nutrición queda pendiente para probar el panel del administrador.
+También crea una cita entre el paciente y el profesional (15/01/2027) y el historial del paciente. El profesional de Psicología queda verificado y el de Nutrición (Andrés Molina) queda pendiente para probar el panel del administrador.
+
+Para que el paciente pueda elegir al reservar, hay dos profesionales verificados de cada especialidad (todos con la contraseña `Profesional2026`):
+
+| Especialidad | Profesionales |
+|---|---|
+| Psicología | Alejandro Agud (`profesional.prueba@`) y Lucía Ferrer (`psicologia.prueba@`) |
+| Nutrición | Marta Ortega (`nutricion1.prueba@`) y Javier Romero (`nutricion2.prueba@`) |
+| Fisioterapia | Sergio Navarro (`fisioterapia1.prueba@`) y Elena Castro (`fisioterapia2.prueba@`) |
+| Entrenamiento | Daniel Iglesias (`entrenamiento1.prueba@`) y Sara Méndez (`entrenamiento2.prueba@`) |
+
+Todos los correos terminan en `despreocupate.es`.
 
 ## Reserva y pago
 
