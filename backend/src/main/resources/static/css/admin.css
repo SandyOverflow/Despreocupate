@@ -1,0 +1,140 @@
+/* Panel de administración (admin/inicio.html) */
+
+.saludo-admin {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.saludo-admin p {
+    margin: 0;
+    font-size: var(--texto-lg);
+}
+
+.intro-admin {
+    margin: 0;
+    font-size: var(--texto-sm);
+    color: var(--texto-suave);
+}
+
+.aviso-admin {
+    margin: 0;
+    font-size: var(--texto-sm);
+    color: var(--verde-oscuro);
+    font-weight: bold;
+}
+
+.aviso-admin:empty {
+    display: none;
+}
+
+.contador-admin {
+    display: inline-block;
+    min-width: 24px;
+    padding: 0 8px;
+    border-radius: 12px;
+    background-color: var(--azul-oscuro);
+    color: #fff;
+    font-size: var(--texto-xs);
+    line-height: 22px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.lista-admin {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.vacio-admin {
+    margin: 0;
+    font-size: var(--texto-sm);
+    color: var(--texto-suave);
+}
+
+.tarjeta-admin {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cabecera-tarjeta-admin {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.cabecera-tarjeta-admin h3 {
+    margin: 0;
+    font-size: var(--texto-base);
+}
+
+.estado-admin {
+    flex-shrink: 0;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: var(--texto-xs);
+    font-weight: bold;
+}
+
+.estado-admin.pendiente {
+    background-color: #fdf1d8;
+    color: #7a4f00;
+}
+
+.estado-admin.verificado {
+    background-color: #dff3ee;
+    color: var(--verde-oscuro);
+}
+
+.tarjeta-admin dl {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 4px 10px;
+    margin: 0;
+    font-size: var(--texto-sm);
+}
+
+.tarjeta-admin dt {
+    color: var(--texto-suave);
+}
+
+.tarjeta-admin dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.boton-verificar,
+.boton-secundario-admin {
+    border-radius: 20px;
+    padding: 9px 16px;
+    font-size: var(--texto-sm);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.boton-verificar {
+    border: none;
+    background-color: var(--azul-oscuro);
+    color: #fff;
+}
+
+.boton-verificar:hover {
+    background-color: var(--azul-oscuro-hover);
+}
+
+.boton-secundario-admin {
+    border: 1px solid var(--azul-oscuro);
+    background-color: #fff;
+    color: var(--azul-oscuro);
+}
+
+.boton-verificar:disabled,
+.boton-secundario-admin:disabled {
+    opacity: 0.6;
+    cursor: default;
+}

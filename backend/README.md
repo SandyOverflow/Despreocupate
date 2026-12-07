@@ -26,9 +26,27 @@ El esquema de la base de datos está en `Base_de_datos.sql` (para crear las tabl
 
 Se usa Spring Security (configuración en `config/SecurityConfig.java`). Las contraseñas se guardan cifradas con BCrypt.
 
-De momento son públicas las páginas de inicio, login y registro, los recursos estáticos (CSS, JS e imágenes) y las pantallas de paciente y profesional, porque el login todavía no está conectado. Cualquier otra ruta, como la API, pide haber iniciado sesión.
+Para Spring Security son públicas las páginas, los recursos estáticos (CSS, JS e imágenes) y las rutas de la API. La protección de la API se hace con el token de sesión: cada servicio comprueba que el token es válido y que el usuario tiene el rol correcto (ver "Roles y sesión"). En el navegador, `sesion.js` manda al inicio de sesión a quien entra en una zona sin sesión o con otro rol.
 
-Al arrancar sale en la consola una contraseña generada (`Using generated security password`). Es el usuario de prueba que crea Spring por defecto y no se usa; desaparecerá cuando hagamos el login con los usuarios de la base de datos.
+## Usuarios de prueba
+
+El script `usuarios_prueba.sql` crea un usuario por rol (se puede ejecutar varias veces sin duplicar nada). En DBeaver: abrirlo sobre `defaultdb` y ejecutarlo entero con Alt+X.
+
+| Rol | Correo | Contraseña | Entra en |
+|---|---|---|---|
+| Paciente | `paciente.prueba@despreocupate.es` | `Paciente2026` | `paciente/inicio.html` |
+| Profesional | `profesional.prueba@despreocupate.es` | `Profesional2026` | `profesional/agenda.html` |
+| Administrador | `admin@despreocupate.es` | `Admin2026` | `admin/inicio.html` |
+
+También crea una cita entre el paciente y el profesional (15/01/2027) y el historial del paciente. El profesional empieza pendiente de verificar para poder probar el panel del administrador.
+
+## Roles y sesión
+
+Al iniciar sesión (`POST /api/auth/login`) el servidor devuelve un token que `js/sesion.js` guarda en el navegador y manda en cada petición (`Authorization: Bearer ...`). Cada servicio comprueba el token y el rol:
+
+- **Paciente** (`/api/paciente/**`): su perfil, sus citas y su historial.
+- **Profesional** (`/api/profesional/**`): su perfil, su agenda, sus pacientes y el historial de los pacientes que tienen cita con él (el de otros pacientes devuelve 403).
+- **Administrador** (`/api/admin/**`): lista de profesionales y verificación (`PATCH /api/admin/profesionales/{id}/verificacion` con `{"verificado": true}`).
 
 ## Asistente de la zona del paciente
 
@@ -85,16 +103,20 @@ backend/
 ├── Dockerfile                   Imagen para el despliegue en Northflank
 ├── Base_de_datos.sql            Esquema de la base de datos
 ├── actualizar_bd.sql            Actualización de una base existente
+├── usuarios_prueba.sql          Un usuario de prueba por rol
 ├── pom.xml
 └── src/main/
     ├── java/com/despreocupate/  Código Java (Spring Boot)
     │   ├── config/              Seguridad
-    │   ├── controller/          API REST
+    │   ├── controller/          API REST (auth, paciente, profesional, admin, chatbot)
+    │   ├── entity/              Entidades JPA
+    │   ├── repository/          Repositorios de Spring Data
     │   ├── dto/                 Objetos que viajan en la API
-    │   └── service/             Lógica (asistente)
+    │   └── service/             Lógica y comprobaciones de cada rol
     └── resources/
         ├── application.properties
         └── static/              Frontend (HTML, CSS, JS)
             ├── paciente/        Pantallas del paciente
-            └── profesional/     Pantallas del profesional
+            ├── profesional/     Pantallas del profesional
+            └── admin/           Panel del administrador
 ```

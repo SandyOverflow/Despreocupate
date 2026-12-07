@@ -5,7 +5,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -24,11 +26,11 @@ public class SecurityConfig {
 				// Página de error de Spring
 				.requestMatchers("/error").permitAll()
 				// Endpoints de autenticación y API del proyecto
-				.requestMatchers("/api/auth/**", "/api/paciente/**", "/api/profesional/**").permitAll()
+				.requestMatchers("/api/auth/**", "/api/paciente/**", "/api/profesional/**", "/api/admin/**").permitAll()
 				// Asistente de preguntas frecuentes (no usa datos del usuario)
 				.requestMatchers("/api/chatbot", "/api/chatbot/**").permitAll()
-				// Pantallas de paciente y profesional
-				.requestMatchers("/paciente/**", "/profesional/**").permitAll()
+				// Pantallas de paciente, profesional y administración (cada una comprueba el rol con sesion.js)
+				.requestMatchers("/paciente/**", "/profesional/**", "/admin/**").permitAll()
 				// Cualquier otra ruta requiere autenticación
 				.anyRequest().authenticated()
 			)
@@ -37,6 +39,14 @@ public class SecurityConfig {
 			.httpBasic(basic -> basic.disable());
 
 		return http.build();
+	}
+
+	// Los usuarios están en nuestra tabla "usuario" y el login lo hace AuthService.
+	// Declarar este gestor vacío evita que Spring cree su usuario de prueba por defecto
+	// (el de "Using generated security password" que salía en la consola).
+	@Bean
+	public UserDetailsService userDetailsService() {
+		return new InMemoryUserDetailsManager();
 	}
 
 	@Bean

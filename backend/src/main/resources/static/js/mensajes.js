@@ -16,6 +16,13 @@
             config.headers || {}
         );
 
+        // Token de la sesión (lo guarda sesion.js al iniciar sesión)
+        var token = null;
+        try { token = localStorage.getItem("despreocupate_token"); } catch (e) { token = null; }
+        if (token && !headers["Authorization"]) {
+            headers["Authorization"] = "Bearer " + token;
+        }
+
         var body = config.body;
         var esFormData = typeof FormData !== "undefined" && body instanceof FormData;
         if (body !== undefined && body !== null && !esFormData) {

@@ -700,3 +700,81 @@
     height: 24px;
     color: var(--texto);
 }
+
+/* ---------- Mi historial (formulario conectado a la API) ---------- */
+.info-historial {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: var(--texto-sm);
+    color: var(--texto-suave);
+}
+
+.info-historial span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.enlace-cerrar-sesion {
+    flex-shrink: 0;
+    border: none;
+    background: none;
+    color: var(--rojo);
+    font-size: var(--texto-sm);
+    font-weight: bold;
+    cursor: pointer;
+    padding: 4px 0;
+}
+
+.intro-historial {
+    margin: 0;
+    font-size: var(--texto-sm);
+}
+
+.form-historial {
+    gap: 8px;
+}
+
+.form-historial label {
+    font-weight: bold;
+    font-size: var(--texto-sm);
+    margin-top: 6px;
+}
+
+.form-historial textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    resize: vertical;
+    color: var(--texto);
+}
+
+.form-historial textarea:focus {
+    outline: none;
+    border-color: var(--azul);
+    box-shadow: 0 0 0 2px rgba(47, 111, 159, 0.25);
+}
+
+.fecha-historial {
+    margin: 4px 0 0;
+    font-size: var(--texto-xs);
+    color: var(--texto-suave);
+}
+
+.form-historial .boton-azul {
+    align-self: flex-start;
+    margin-top: 6px;
+}
+
+.aviso-historial {
+    margin: 0;
+    font-size: var(--texto-sm);
+    font-weight: bold;
+    color: var(--verde-oscuro);
+}
+
+.aviso-historial:empty {
+    display: none;
+}

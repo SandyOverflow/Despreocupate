@@ -93,8 +93,8 @@ public class ChatbotService {
 					List.of("historial", "informe", "documento", "progreso", "evolucion", "seguimiento",
 							"mis datos de salud", "descargar"),
 					"Tu historial de bienestar está en Inicio, en el apartado «Mi historial». "
-					+ "Ahí ves tu evolución en nutrición, entrenamiento y bienestar emocional, y los "
-					+ "documentos que te comparten tus profesionales (dietas, rutinas e informes).",
+					+ "Ahí puedes consultar y completar tus antecedentes, tus objetivos y tus observaciones. "
+					+ "Los profesionales con los que tienes cita también lo consultan para coordinarse entre ellos.",
 					List.of("¿Quién puede ver mi historial?", "¿Qué profesional necesito?")),
 			new Tema(
 					List.of("mensaje", "escribir", "escribo", "chat", "contactar", "hablar con",

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <script src="../js/sesion.js" defer></script>
+    <script src="../js/admin.js" defer></script>
+</head>
+<body data-pagina="admin">
+
+    <div class="contenedor-app">
+        <header class="cabecera">
+            <h1>Administración</h1>
+        </header>
+
+        <main class="contenido-panel">
+            <div class="saludo-admin">
+                <p>Hola, <strong id="nombre-admin">administrador</strong></p>
+                <button type="button" id="cerrar-sesion-admin" class="boton-secundario-admin">Cerrar sesión</button>
+            </div>
+
+            <p class="intro-admin">Revisa la titulación y el número de colegiado de cada profesional antes de verificarlo. Solo los profesionales verificados deberían ofrecer sus servicios en la aplicación.</p>
+
+            <p id="aviso-admin" class="aviso-admin" role="status"></p>
+
+            <section aria-labelledby="titulo-pendientes">
+                <h2 id="titulo-pendientes" class="titulo-seccion">Pendientes de verificar <span id="contador-pendientes" class="contador-admin">0</span></h2>
+                <div id="lista-pendientes" class="lista-admin"></div>
+            </section>
+
+            <section aria-labelledby="titulo-verificados">
+                <h2 id="titulo-verificados" class="titulo-seccion">Verificados <span id="contador-verificados" class="contador-admin">0</span></h2>
+                <div id="lista-verificados" class="lista-admin"></div>
+            </section>
+        </main>
+    </div>
+
+</body>
+</html>

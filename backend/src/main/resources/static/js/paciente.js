@@ -213,10 +213,49 @@ function ponerTexto(id, texto) {
 
 //  Inicio 
 function paginaInicio() {
-    var cita = obtenerCita();
-    ponerTexto("cita-titulo", cita.especialidad + " con " + cita.nombre);
-    ponerTexto("cita-fecha", ABREV_DIA[new Date(cita.anio, cita.mes, cita.dia).getDay()] + ", " +
-        cita.dia + " " + NOMBRES_MES[cita.mes].slice(0, 3) + ". | " + cita.hora);
+    function pintarProximaCita(cita) {
+        ponerTexto("cita-titulo", cita.especialidad + " con " + cita.nombre);
+        ponerTexto("cita-fecha", ABREV_DIA[new Date(cita.anio, cita.mes, cita.dia).getDay()] + ", " +
+            cita.dia + " " + NOMBRES_MES[cita.mes].slice(0, 3) + ". | " + cita.hora);
+    }
+
+    pintarProximaCita(obtenerCita());
+
+    // Con sesión iniciada: saludo con su nombre y su próxima cita real
+    var usuario = typeof obtenerUsuarioSesion === "function" ? obtenerUsuarioSesion() : null;
+    var saludo = document.querySelector(".saludo");
+    if (usuario && usuario.nombre && saludo && saludo.firstChild) {
+        saludo.firstChild.textContent = "¡Hola, " + usuario.nombre + "!";
+    }
+
+    var tieneToken = typeof obtenerToken === "function" && obtenerToken();
+    if (!tieneToken || typeof apiFetch !== "function") {
+        return;
+    }
+    apiFetch("/api/paciente/citas", { method: "GET" })
+        .then(function (lista) {
+            if (!Array.isArray(lista) || lista.length === 0) {
+                ponerTexto("cita-titulo", "Todavía no tienes citas");
+                ponerTexto("cita-fecha", "Reserva una en Profesionales");
+                return;
+            }
+            var hoy = new Date();
+            hoy.setHours(0, 0, 0, 0);
+            var citas = lista.map(normalizarCitaBackend).filter(function (c) {
+                return c.estado.toLowerCase() !== "cancelada";
+            });
+            // La API las devuelve ordenadas: la primera que no ha pasado es la próxima
+            var proxima = citas.find(function (c) {
+                return new Date(c.anio, c.mes, c.dia) >= hoy;
+            }) || citas[citas.length - 1];
+            if (proxima) {
+                pintarProximaCita(proxima);
+                guardar(localStorage, "despreocupate_cita", proxima);
+            }
+        })
+        .catch(function () {
+            // Si falla, se queda la cita guardada en el navegador
+        });
 }
 
 //  Reserva (profesional, día y hora) 

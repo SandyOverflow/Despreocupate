@@ -10,4 +10,7 @@ public interface CitaRepository extends JpaRepository<Cita, Integer> {
     Optional<Cita> findByIdCitaAndPacienteIdPaciente(Integer idCita, Integer idPaciente);
     List<Cita> findByProfesionalIdProfesionalOrderByFechaAscHoraAsc(Integer idProfesional);
     Optional<Cita> findByIdCitaAndProfesionalIdProfesional(Integer idCita, Integer idProfesional);
+
+    // Para saber si un paciente es "de" un profesional (tiene o ha tenido alguna cita con él)
+    boolean existsByPacienteIdPacienteAndProfesionalIdProfesional(Integer idPaciente, Integer idProfesional);
 }

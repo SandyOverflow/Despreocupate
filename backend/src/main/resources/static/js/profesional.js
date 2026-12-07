@@ -13,6 +13,13 @@
             config.headers || {}
         );
 
+        // Token de la sesión (lo guarda sesion.js al iniciar sesión)
+        var token = null;
+        try { token = localStorage.getItem("despreocupate_token"); } catch (e) { token = null; }
+        if (token && !headers["Authorization"]) {
+            headers["Authorization"] = "Bearer " + token;
+        }
+
         var body = config.body;
         var esFormData = typeof FormData !== "undefined" && body instanceof FormData;
         if (body !== undefined && body !== null && !esFormData) {
@@ -42,7 +49,7 @@
 
                 if (!respuesta.ok) {
                     var mensajeError =
-                        (datos && typeof datos === "object" && datos.message) ||
+                        (datos && typeof datos === "object" && (datos.error || datos.message)) ||
                         "Error en la petición (" + respuesta.status + ")";
                     var error = new Error(mensajeError);
                     error.status = respuesta.status;
@@ -132,7 +139,8 @@
         }
     ];
 
-    var CLAVE_DIAS_CERRADOS = "despreocupate_agenda_cerrada_2026_02";
+    // Días cerrados de la agenda, guardados como "2027-01-15"
+    var CLAVE_DIAS_CERRADOS = "despreocupate_agenda_cerrada";
 
     function normalizarTexto(texto) {
         return (texto || "")
@@ -140,6 +148,26 @@
             .normalize("NFD")
             .replace(/[\u0300-\u036f]/g, "")
             .trim();
+    }
+
+    function dosCifras(numero) {
+        return (numero < 10 ? "0" : "") + numero;
+    }
+
+    // Fecha de hoy (u otra) en formato "2027-01-15", igual que la devuelve la API
+    function fechaIso(fecha) {
+        return fecha.getFullYear() + "-" + dosCifras(fecha.getMonth() + 1) + "-" + dosCifras(fecha.getDate());
+    }
+
+    // "2027-01-15" -> "15/01/2027"
+    function fechaCorta(iso) {
+        var partes = String(iso).split("-");
+        return partes.length === 3 ? partes[2] + "/" + partes[1] + "/" + partes[0] : String(iso);
+    }
+
+    // "10:00:00" -> "10:00"
+    function horaCorta(hora) {
+        return String(hora || "").slice(0, 5);
     }
 
     function obtenerIniciales(nombre) {
@@ -207,7 +235,7 @@
 
             if (proximaEl && datos.proximaCitaEn !== undefined) {
                 proximaEl.textContent = "";
-                proximaEl.appendChild(document.createTextNode("Próxima cita en: "));
+                proximaEl.appendChild(document.createTextNode(datos.etiquetaProxima || "Próxima cita en: "));
                 var strongTiempo = document.createElement("strong");
                 strongTiempo.textContent = String(datos.proximaCitaEn);
                 proximaEl.appendChild(strongTiempo);
@@ -232,20 +260,42 @@
 
         renderizarResumen(RESUMEN_INICIO_PRO);
 
-        peticionApi("/api/profesional/inicio")
-            .then(function (datosApi) {
-                if (!datosApi || typeof datosApi !== "object") {
-                    return;
-                }
-                var combinado = {
-                    nombreProfesional: datosApi.nombreProfesional || RESUMEN_INICIO_PRO.nombreProfesional,
-                    citasHoy: datosApi.citasHoy !== undefined ? datosApi.citasHoy : RESUMEN_INICIO_PRO.citasHoy,
-                    proximaCitaEn: datosApi.proximaCitaEn !== undefined ? datosApi.proximaCitaEn : RESUMEN_INICIO_PRO.proximaCitaEn,
-                    siguientePaciente: datosApi.siguientePaciente
-                        ? Object.assign({}, RESUMEN_INICIO_PRO.siguientePaciente, datosApi.siguientePaciente)
-                        : RESUMEN_INICIO_PRO.siguientePaciente
-                };
-                renderizarResumen(combinado);
+        // No hay una ruta de "resumen": lo calculamos con el perfil y la agenda del profesional
+        Promise.all([peticionApi("/api/profesional/perfil"), peticionApi("/api/profesional/agenda")])
+            .then(function (respuestas) {
+                var perfil = respuestas[0] || {};
+                var citas = Array.isArray(respuestas[1]) ? respuestas[1] : [];
+                var hoy = fechaIso(new Date());
+                var ahora = hoy + " " + dosCifras(new Date().getHours()) + ":" + dosCifras(new Date().getMinutes());
+
+                var activas = citas.filter(function (cita) {
+                    return cita.estado !== "cancelada" && cita.estado !== "finalizada";
+                });
+                var citasHoy = activas.filter(function (cita) {
+                    return String(cita.fecha) === hoy;
+                }).length;
+                // La API las devuelve ordenadas, así que la primera que no ha pasado es la siguiente
+                var siguiente = activas.filter(function (cita) {
+                    return String(cita.fecha) + " " + horaCorta(cita.hora) >= ahora;
+                })[0];
+
+                var nombre = ((perfil.nombre || "") + " " + (perfil.apellidos || "")).trim();
+                renderizarResumen({
+                    nombreProfesional: nombre || RESUMEN_INICIO_PRO.nombreProfesional,
+                    citasHoy: citasHoy,
+                    etiquetaProxima: "Próxima cita: ",
+                    proximaCitaEn: siguiente
+                        ? fechaCorta(siguiente.fecha) + " a las " + horaCorta(siguiente.hora)
+                        : "no hay citas pendientes",
+                    siguientePaciente: siguiente
+                        ? {
+                            id: siguiente.idPaciente,
+                            nombre: siguiente.pacienteNombre,
+                            detalle: fechaCorta(siguiente.fecha) + " · " + horaCorta(siguiente.hora) +
+                                " h · Modalidad " + (siguiente.tipo || "online")
+                        }
+                        : { id: "", nombre: "Sin pacientes pendientes", detalle: "No tienes citas próximas." }
+                });
             })
             .catch(function (err) {
                 console.warn("Usando resumen de inicio de prueba; API no disponible:", err.message);
@@ -301,6 +351,27 @@
             }
 
             var ficha = fichasActivas[idPaciente];
+            if (ficha && ficha.idPaciente) {
+                fichaNombre.textContent = "Ficha clínica · " + ficha.nombre;
+                fichaResumen.textContent = "Cargando historial...";
+                panelFicha.hidden = false;
+                peticionApi("/api/profesional/pacientes/" + ficha.idPaciente + "/historial")
+                    .then(function (historial) {
+                        // Quita el punto final para no repetirlo al juntar los textos
+                        function frase(texto) {
+                            return (texto || "sin datos").trim().replace(/\.+$/, "") + ". ";
+                        }
+                        fichaResumen.textContent =
+                            "Antecedentes: " + frase(historial.antecedentes) +
+                            "Objetivos: " + frase(historial.objetivos) +
+                            "Observaciones: " + frase(historial.observacionesGenerales).trim();
+                    })
+                    .catch(function (err) {
+                        fichaResumen.textContent = "No se ha podido cargar el historial: " + err.message;
+                    });
+                panelFicha.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                return;
+            }
             if (!ficha) {
                 fichaNombre.textContent = "Ficha clínica";
                 fichaResumen.textContent = "No hay notas clínicas registradas para este paciente todavía.";
@@ -334,8 +405,9 @@
             listaPacientesEl.textContent = "";
 
             lista.forEach(function (item, idx) {
-                var id = String(item.id || item.pacienteId || ("pac_" + idx));
-                var nombre = item.nombre || "Paciente";
+                // La API devuelve idPaciente, nombre y apellidos por separado
+                var id = String(item.idPaciente || item.id || item.pacienteId || ("pac_" + idx));
+                var nombre = [item.nombre, item.apellidos].filter(Boolean).join(" ") || "Paciente";
                 var ultimaCita = item.ultimaCita || "Sin registro";
                 var modalidad = item.modalidad || "Online";
 
@@ -344,7 +416,10 @@
                     ultimaCita: ultimaCita,
                     modalidad: modalidad,
                     motivo: item.motivo || "Seguimiento general",
-                    notas: item.notas || "Sin notas clínicas adicionales."
+                    notas: item.notas || "Sin notas clínicas adicionales.",
+                    // Si viene de la API, la ficha se carga con su historial real
+                    idPaciente: item.idPaciente || null,
+                    objetivos: item.objetivosBienestar || ""
                 };
 
                 var tarjeta = document.createElement("div");
@@ -363,7 +438,9 @@
                 var h3 = document.createElement("h3");
                 h3.textContent = nombre;
                 var p = document.createElement("p");
-                p.textContent = "Última cita: " + ultimaCita;
+                p.textContent = item.objetivosBienestar
+                    ? "Objetivo: " + item.objetivosBienestar
+                    : "Última cita: " + ultimaCita;
 
                 info.appendChild(h3);
                 info.appendChild(p);
@@ -408,58 +485,97 @@
             });
     }
 
+    // Agenda: calendario del mes con las citas del profesional.
+    // Las citas se piden a /api/profesional/agenda. Si no hay sesión o el servidor no
+    // responde, se enseñan las citas de prueba de febrero de 2026.
     function iniciarAgenda() {
         var cuerpoCalendario = document.getElementById("cuerpo-calendario");
         var fechaSeleccionadaEl = document.getElementById("fecha-seleccionada");
         var listaCitasEl = document.getElementById("lista-citas-dia");
         var btnCerrarAgenda = document.getElementById("btn-cerrar-agenda");
+        var mesAgendaEl = document.getElementById("mes-agenda");
+        var btnMesAnterior = document.getElementById("mes-anterior");
+        var btnMesSiguiente = document.getElementById("mes-siguiente");
 
         if (!cuerpoCalendario || !fechaSeleccionadaEl || !listaCitasEl) {
             return;
         }
 
-        var agendaPorDia = Object.assign({}, CITAS_FEBRERO_2026);
-        var diaActual = 11;
+        var MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio",
+            "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+        var DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 
-        function formatearFechaDefecto(dia) {
-            var nombresDia = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
-            var fecha = new Date(2026, 1, dia);
-            return nombresDia[fecha.getDay()] + " " + dia + " de febrero";
+        var citasPorFecha = {};   // "2027-01-15": [{ hora, paciente, modalidad }]
+        var anio, mes, fechaActual;
+
+        function claveFecha(a, m, d) {
+            return a + "-" + dosCifras(m + 1) + "-" + dosCifras(d);
+        }
+
+        function etiquetaFecha(clave) {
+            var partes = clave.split("-");
+            var fecha = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
+            return DIAS[fecha.getDay()] + " " + fecha.getDate() + " de " + MESES[fecha.getMonth()].toLowerCase();
+        }
+
+        function cargarCitasDePrueba() {
+            citasPorFecha = {};
+            Object.keys(CITAS_FEBRERO_2026).forEach(function (dia) {
+                citasPorFecha["2026-02-" + dosCifras(Number(dia))] = CITAS_FEBRERO_2026[dia].citas;
+            });
         }
 
         function actualizarBotonCerrar(estaCerrado) {
-            if (!btnCerrarAgenda) {
-                return;
+            if (btnCerrarAgenda) {
+                btnCerrarAgenda.textContent = estaCerrado ? "Reabrir agenda del día" : "+ Cerrar agenda";
             }
-            btnCerrarAgenda.textContent = estaCerrado ? "Reabrir agenda del día" : "+ Cerrar agenda";
         }
 
-        function pintarDia(dia) {
-            diaActual = dia;
-            var cerrados = leerDiasCerrados();
-            var estaCerrado = cerrados.indexOf(dia) !== -1;
+        // Dibuja las semanas del mes (empezando en lunes)
+        function pintarMes() {
+            if (mesAgendaEl) {
+                mesAgendaEl.textContent = MESES[mes] + " " + anio;
+            }
+            cuerpoCalendario.textContent = "";
 
-            cuerpoCalendario.querySelectorAll("td").forEach(function (celda) {
-                var numero = parseInt(celda.textContent.trim(), 10);
-                if (Number.isNaN(numero)) {
-                    return;
+            var huecosAntes = (new Date(anio, mes, 1).getDay() + 6) % 7;
+            var diasDelMes = new Date(anio, mes + 1, 0).getDate();
+            var fila = document.createElement("tr");
+
+            for (var i = 0; i < huecosAntes; i++) {
+                fila.appendChild(document.createElement("td"));
+            }
+            for (var dia = 1; dia <= diasDelMes; dia++) {
+                if (fila.children.length === 7) {
+                    cuerpoCalendario.appendChild(fila);
+                    fila = document.createElement("tr");
                 }
-                celda.textContent = "";
-                if (numero === dia) {
-                    var spanActivo = document.createElement("span");
-                    spanActivo.className = "dia-activo";
-                    spanActivo.textContent = String(numero);
-                    celda.appendChild(spanActivo);
-                } else {
-                    celda.textContent = String(numero);
+                var clave = claveFecha(anio, mes, dia);
+                var celda = document.createElement("td");
+                celda.setAttribute("data-fecha", clave);
+                if (citasPorFecha[clave]) {
+                    celda.className = "con-citas";
                 }
-            });
+                var numero = document.createElement("span");
+                numero.textContent = String(dia);
+                if (clave === fechaActual) {
+                    numero.className = "dia-activo";
+                }
+                celda.appendChild(numero);
+                fila.appendChild(celda);
+            }
+            while (fila.children.length < 7) {
+                fila.appendChild(document.createElement("td"));
+            }
+            cuerpoCalendario.appendChild(fila);
+        }
 
-            var infoDia = agendaPorDia[dia];
-            fechaSeleccionadaEl.textContent = infoDia && infoDia.etiqueta
-                ? infoDia.etiqueta
-                : formatearFechaDefecto(dia);
+        function pintarDia(clave) {
+            fechaActual = clave;
+            pintarMes();
 
+            var estaCerrado = leerDiasCerrados().indexOf(clave) !== -1;
+            fechaSeleccionadaEl.textContent = etiquetaFecha(clave);
             listaCitasEl.textContent = "";
 
             if (estaCerrado) {
@@ -471,7 +587,7 @@
                 return;
             }
 
-            var citas = infoDia && Array.isArray(infoDia.citas) ? infoDia.citas : [];
+            var citas = citasPorFecha[clave] || [];
             if (citas.length === 0) {
                 var sinCitas = document.createElement("p");
                 sinCitas.className = "texto-vacio";
@@ -497,50 +613,90 @@
                     listaCitasEl.appendChild(fila);
                 });
             }
-
             actualizarBotonCerrar(false);
+        }
+
+        // Cambia al mes de esa fecha y la deja seleccionada
+        function irA(clave) {
+            var partes = clave.split("-");
+            anio = Number(partes[0]);
+            mes = Number(partes[1]) - 1;
+            pintarDia(clave);
         }
 
         cuerpoCalendario.addEventListener("click", function (evento) {
             var celda = evento.target.closest("td");
-            if (!celda) {
-                return;
-            }
-            var numero = parseInt(celda.textContent.trim(), 10);
-            if (!Number.isNaN(numero)) {
-                pintarDia(numero);
+            if (celda && celda.getAttribute("data-fecha")) {
+                pintarDia(celda.getAttribute("data-fecha"));
             }
         });
+
+        if (btnMesAnterior) {
+            btnMesAnterior.addEventListener("click", function () {
+                mes--;
+                if (mes < 0) {
+                    mes = 11;
+                    anio--;
+                }
+                pintarMes();
+            });
+        }
+        if (btnMesSiguiente) {
+            btnMesSiguiente.addEventListener("click", function () {
+                mes++;
+                if (mes > 11) {
+                    mes = 0;
+                    anio++;
+                }
+                pintarMes();
+            });
+        }
 
         if (btnCerrarAgenda) {
             btnCerrarAgenda.addEventListener("click", function () {
                 var cerrados = leerDiasCerrados();
-                var indice = cerrados.indexOf(diaActual);
+                var indice = cerrados.indexOf(fechaActual);
                 if (indice === -1) {
-                    cerrados.push(diaActual);
+                    cerrados.push(fechaActual);
                 } else {
                     cerrados.splice(indice, 1);
                 }
                 guardarDiasCerrados(cerrados);
-                pintarDia(diaActual);
+                pintarDia(fechaActual);
             });
         }
 
-        pintarDia(diaActual);
+        cargarCitasDePrueba();
+        irA("2026-02-11");
 
-        peticionApi("/api/profesional/agenda/2026-02")
-            .then(function (datos) {
-                if (!datos || typeof datos !== "object") {
+        peticionApi("/api/profesional/agenda")
+            .then(function (citas) {
+                if (!Array.isArray(citas)) {
                     return;
                 }
-                var origen = datos.dias && typeof datos.dias === "object" ? datos.dias : datos;
-                Object.keys(origen).forEach(function (claveDia) {
-                    var diaNum = parseInt(claveDia, 10);
-                    if (!Number.isNaN(diaNum) && origen[claveDia]) {
-                        agendaPorDia[diaNum] = origen[claveDia];
+                citasPorFecha = {};
+                var hoy = fechaIso(new Date());
+                var proxima = null;
+                // La API las devuelve ordenadas por fecha y hora
+                citas.forEach(function (cita) {
+                    if (cita.estado === "cancelada") {
+                        return;
+                    }
+                    var clave = String(cita.fecha);
+                    if (!citasPorFecha[clave]) {
+                        citasPorFecha[clave] = [];
+                    }
+                    citasPorFecha[clave].push({
+                        hora: horaCorta(cita.hora),
+                        paciente: cita.pacienteNombre || "Paciente",
+                        modalidad: cita.tipo === "presencial" ? "Presencial" : "Online"
+                    });
+                    if (!proxima && clave >= hoy) {
+                        proxima = clave;
                     }
                 });
-                pintarDia(diaActual);
+                // Se abre en el día de la próxima cita (o en hoy si no hay ninguna)
+                irA(proxima || hoy);
             })
             .catch(function (err) {
                 console.warn("Usando agenda de prueba; API no disponible:", err.message);

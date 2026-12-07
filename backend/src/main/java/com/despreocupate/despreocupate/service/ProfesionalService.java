@@ -135,9 +135,10 @@ public class ProfesionalService {
 
     @Transactional(readOnly = true)
     public Map<String, Object> obtenerHistorialPaciente(String token, Integer idPaciente) {
-        obtenerProfesionalAutenticado(token);
+        Profesional profesional = obtenerProfesionalAutenticado(token);
         Paciente paciente = pacienteRepository.findById(idPaciente)
                 .orElseThrow(() -> new IllegalArgumentException("Paciente no encontrado."));
+        comprobarQueEsSuPaciente(profesional, paciente);
 
         HistorialBienestar historial = historialRepository.findByPacienteIdPaciente(paciente.getIdPaciente())
                 .orElse(null);
@@ -163,9 +164,10 @@ public class ProfesionalService {
             String objetivos,
             String observacionesGenerales
     ) {
-        obtenerProfesionalAutenticado(token);
+        Profesional profesional = obtenerProfesionalAutenticado(token);
         Paciente paciente = pacienteRepository.findById(idPaciente)
                 .orElseThrow(() -> new IllegalArgumentException("Paciente no encontrado."));
+        comprobarQueEsSuPaciente(profesional, paciente);
 
         HistorialBienestar historial = historialRepository.findByPacienteIdPaciente(paciente.getIdPaciente())
                 .orElseGet(() -> {
@@ -185,6 +187,16 @@ public class ProfesionalService {
         }
 
         return mapearHistorial(historialRepository.save(historial));
+    }
+
+    // Un profesional solo puede ver y completar el historial de los pacientes que tienen
+    // (o han tenido) alguna cita con él. Así nadie puede abrir otro historial cambiando el id en la URL.
+    private void comprobarQueEsSuPaciente(Profesional profesional, Paciente paciente) {
+        boolean tieneCita = citaRepository.existsByPacienteIdPacienteAndProfesionalIdProfesional(
+                paciente.getIdPaciente(), profesional.getIdProfesional());
+        if (!tieneCita) {
+            throw new IllegalArgumentException("No tienes acceso al historial de este paciente.");
+        }
     }
 
     private Profesional obtenerProfesionalAutenticado(String token) {

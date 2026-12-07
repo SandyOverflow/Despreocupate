@@ -58,8 +58,10 @@
                 const rol = (data.usuario && data.usuario.rol ? data.usuario.rol : "").toLowerCase();
                 if (rol === "profesional") {
                     window.location.href = "/profesional/agenda.html";
+                } else if (rol === "admin") {
+                    window.location.href = "/admin/inicio.html";
                 } else {
-                    window.location.href = "/paciente/historial.html";
+                    window.location.href = "/paciente/inicio.html";
                 }
             } catch (error) {
                 mensajeEstado.textContent = error.message || "No se pudo iniciar sesión.";
