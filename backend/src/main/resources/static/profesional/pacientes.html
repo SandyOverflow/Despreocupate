@@ -7,8 +7,9 @@
     <link rel="stylesheet" href="../css/estilos.css">
     <link rel="stylesheet" href="../css/profesional.css">
     <script src="../js/mensajes.js" defer></script>
+    <script src="../js/profesional.js" defer></script>
 </head>
-<body>
+<body data-pagina="pacientes-pro">
 
     <div class="contenedor-app">
         <header class="cabecera">
@@ -19,41 +20,51 @@
         <main class="contenido-panel">
             <div class="buscador">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input type="text" class="barra-busqueda" placeholder="Nombre del paciente" aria-label="Buscar paciente">
+                <input type="text" id="buscar-paciente" class="barra-busqueda" placeholder="Nombre del paciente" aria-label="Buscar paciente">
             </div>
 
-            <div class="tarjeta-blanca tarjeta-paciente">
-                <div class="datos-paciente">
-                    <div class="avatar" aria-hidden="true">AC</div>
-                    <div>
-                        <h3>Andrés Carmona</h3>
-                        <p>Última cita: ayer</p>
+            <div id="lista-pacientes">
+                <div class="tarjeta-blanca tarjeta-paciente" data-nombre="andres carmona">
+                    <div class="datos-paciente">
+                        <div class="avatar" aria-hidden="true">AC</div>
+                        <div>
+                            <h3>Andrés Carmona</h3>
+                            <p>Última cita: ayer</p>
+                        </div>
                     </div>
+                    <button type="button" class="boton-ficha" data-paciente-id="andres">Ver ficha clínica</button>
                 </div>
-                <button type="button" class="boton-ficha">Ver ficha clínica</button>
+
+                <div class="tarjeta-blanca tarjeta-paciente" data-nombre="rodrigo perez">
+                    <div class="datos-paciente">
+                        <div class="avatar" aria-hidden="true">RP</div>
+                        <div>
+                            <h3>Rodrigo Pérez</h3>
+                            <p>Última cita: 05/02</p>
+                        </div>
+                    </div>
+                    <button type="button" class="boton-ficha" data-paciente-id="rodrigo">Ver ficha clínica</button>
+                </div>
+
+                <div class="tarjeta-blanca tarjeta-paciente" data-nombre="manuela herrera">
+                    <div class="datos-paciente">
+                        <div class="avatar" aria-hidden="true">MH</div>
+                        <div>
+                            <h3>Manuela Herrera</h3>
+                            <p>Última cita: 02/02</p>
+                        </div>
+                    </div>
+                    <button type="button" class="boton-ficha" data-paciente-id="manuela">Ver ficha clínica</button>
+                </div>
             </div>
 
-            <div class="tarjeta-blanca tarjeta-paciente">
-                <div class="datos-paciente">
-                    <div class="avatar" aria-hidden="true">RP</div>
-                    <div>
-                        <h3>Rodrigo Pérez</h3>
-                        <p>Última cita: 05/02</p>
-                    </div>
-                </div>
-                <button type="button" class="boton-ficha">Ver ficha clínica</button>
-            </div>
+            <p id="sin-resultados-pacientes" class="texto-vacio" hidden>No se han encontrado pacientes con ese nombre.</p>
 
-            <div class="tarjeta-blanca tarjeta-paciente">
-                <div class="datos-paciente">
-                    <div class="avatar" aria-hidden="true">MH</div>
-                    <div>
-                        <h3>Manuela Herrera</h3>
-                        <p>Última cita: 02/02</p>
-                    </div>
-                </div>
-                <button type="button" class="boton-ficha">Ver ficha clínica</button>
-            </div>
+            <section id="panel-ficha-paciente" class="tarjeta-blanca" hidden>
+                <h2 id="ficha-nombre">Ficha clínica</h2>
+                <p id="ficha-resumen"></p>
+                <button type="button" id="cerrar-ficha-paciente" class="boton-oscuro">Cerrar ficha</button>
+            </section>
         </main>
 
         <nav class="menu-inferior" aria-label="Menú principal">

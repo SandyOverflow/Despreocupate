@@ -15,30 +15,28 @@ public class SecurityConfig {
 	@Bean
 	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 		http
-			// La API la llama nuestro propio frontend con fetch
+			// La API la llama nuestro propio frontend con fetch y valida el token en los servicios
 			.csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
 			.authorizeHttpRequests(auth -> auth
 				// Páginas públicas y recursos estáticos
 				.requestMatchers("/", "/index.html", "/login.html", "/registro-*.html").permitAll()
 				.requestMatchers("/css/**", "/js/**", "/img/**").permitAll()
-				// Página de error de Spring (si no, un 404 sale como 403)
+				// Página de error de Spring
 				.requestMatchers("/error").permitAll()
-				// Registro e inicio de sesión
-				.requestMatchers("/api/auth/**").permitAll()
-				// De momento las pantallas de paciente y profesional siguen abiertas.
-				// Cuando esté hecho el login hay que protegerlas por rol
+				// Endpoints de autenticación y API del proyecto
+				.requestMatchers("/api/auth/**", "/api/paciente/**", "/api/profesional/**").permitAll()
+				// Pantallas de paciente y profesional
 				.requestMatchers("/paciente/**", "/profesional/**").permitAll()
-				// Todo lo demás (la API) necesita haber iniciado sesión
+				// Cualquier otra ruta requiere autenticación
 				.anyRequest().authenticated()
 			)
-			// No usamos el formulario de login de Spring, tenemos el nuestro (login.html)
+			// Desactivamos formLogin y httpBasic porque usamos autenticación propia por token
 			.formLogin(form -> form.disable())
 			.httpBasic(basic -> basic.disable());
 
 		return http.build();
 	}
 
-	// Para guardar las contraseñas cifradas en la tabla usuario
 	@Bean
 	public PasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder();

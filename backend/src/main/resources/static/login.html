@@ -1,55 +1,72 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar sesión</title>
-    <link rel="stylesheet" href="css/estilos.css">
-    <link rel="stylesheet" href="css/acceso.css">
-    <script src="js/scripts.js" defer></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iniciar sesión - DesPreocúpate+</title>
 </head>
 <body>
+    <main>
+        <h1>Iniciar sesión</h1>
 
-    <div class="contenedor-app">
-        <header class="cabecera">
-            <h1>Iniciar sesión</h1>
-        </header>
-
-        <main class="contenido">
-            <div class="caja-blanca">
-                <b>¡Bienvenido/a!</b><br>
-                Inicia sesión para continuar
+        <form id="formLogin">
+            <div>
+                <label for="email">Correo electrónico</label>
+                <input type="email" id="email" name="email" required />
             </div>
 
-            <form onsubmit="iniciarSesion(event)">
-                <div class="grupo-columna">
-                    <label for="correo">Correo electrónico</label>
-                    <div class="contenedor-input input-con-icono">
-                        <span class="icono-usuario"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span>
-                        <input type="email" id="correo" placeholder="Introduce tu correo electrónico" required>
-                    </div>
-                </div>
+            <div>
+                <label for="contrasenya">Contraseña</label>
+                <input type="password" id="contrasenya" name="contrasenya" required />
+            </div>
 
-                <div class="grupo-columna">
-                    <label for="contrasena">Contraseña</label>
-                    <div class="contenedor-input input-con-icono">
-                        <input type="password" id="contrasena" placeholder="Introduce tu contraseña" required>
-                        <span class="icono-toggle" onclick="togglePassword('contrasena', this)"></span>
-                    </div>
-                </div>
+            <button type="submit" id="btnLogin">Entrar</button>
+        </form>
 
-                
-                <a class="enlace-olvido" href="#">¿Has olvidado tu contraseña?</a>
+        <p id="mensajeEstado" role="alert"></p>
 
-                <button type="submit" class="boton-principal">Iniciar sesión</button>
-            </form>
+        <p>
+            ¿No tienes cuenta?
+            <a href="/registro-paciente.html">Registrarse como paciente</a>
+        </p>
+    </main>
 
-            <p class="texto-pie">
-                ¿No tienes una cuenta?<br><br>
-                <a href="registro-seleccion.html">Regístrate</a>
-            </p>
-        </main>
-    </div>
+    <script src="/js/sesion.js"></script>
+    <script>
+        const formLogin = document.getElementById("formLogin");
+        const mensajeEstado = document.getElementById("mensajeEstado");
+        const btnLogin = document.getElementById("btnLogin");
 
+        formLogin.addEventListener("submit", async (evento) => {
+            evento.preventDefault();
+            mensajeEstado.textContent = "";
+            btnLogin.disabled = true;
+
+            const payload = {
+                email: document.getElementById("email").value.trim(),
+                contrasenya: document.getElementById("contrasenya").value
+            };
+
+            try {
+                const data = await apiFetch("/api/auth/login", {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+
+                guardarSesion(data);
+
+                const rol = (data.usuario && data.usuario.rol ? data.usuario.rol : "").toLowerCase();
+                if (rol === "profesional") {
+                    window.location.href = "/profesional/agenda.html";
+                } else {
+                    window.location.href = "/paciente/historial.html";
+                }
+            } catch (error) {
+                mensajeEstado.textContent = error.message || "No se pudo iniciar sesión.";
+            } finally {
+                btnLogin.disabled = false;
+            }
+        });
+    </script>
 </body>
 </html>

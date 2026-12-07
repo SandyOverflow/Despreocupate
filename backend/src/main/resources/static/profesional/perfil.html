@@ -19,9 +19,9 @@
 
         <main class="contenido-panel">
             <section class="cabecera-perfil">
-                <h2>Alejandro Agud</h2>
-                <div class="estrellas" aria-label="Valoración media: 4,8 de 5">★★★★★</div>
-                <span class="nota-perfil">4,8 de media · 42 reseñas</span>
+                <h2 id="perfil-nombre">Alejandro Agud</h2>
+                <div class="estrellas" id="perfil-estrellas" aria-label="Valoración media: 4,8 de 5">★★★★★</div>
+                <span class="nota-perfil" id="perfil-nota-resumen">4,8 de media · 42 reseñas</span>
                 <div class="foto-perfil" id="foto-perfil" role="img" aria-label="Foto de perfil">AA</div>
                 <input type="file" id="archivo-foto" class="archivo-oculto" accept="image/*">
                 <label for="archivo-foto" class="boton-foto">Editar foto</label>
@@ -32,25 +32,25 @@
             <details class="bloque-perfil" open>
                 <summary>Datos personales</summary>
                 <dl>
-                    <dt>Nombre</dt><dd>Alejandro Agud</dd>
-                    <dt>Correo</dt><dd>alejandro.agud@email.com</dd>
-                    <dt>Teléfono</dt><dd>611 222 333</dd>
-                    <dt>Especialidad</dt><dd>Psicología</dd>
-                    <dt>Nº de colegiado</dt><dd>M-12345</dd>
-                    <dt>Ciudad</dt><dd>Madrid</dd>
+                    <dt>Nombre</dt><dd id="dato-nombre">Alejandro Agud</dd>
+                    <dt>Correo</dt><dd id="dato-correo">alejandro.agud@email.com</dd>
+                    <dt>Teléfono</dt><dd id="dato-telefono">611 222 333</dd>
+                    <dt>Especialidad</dt><dd id="dato-especialidad">Psicología</dd>
+                    <dt>Nº de colegiado</dt><dd id="dato-colegiado">M-12345</dd>
+                    <dt>Ciudad</dt><dd id="dato-ciudad">Madrid</dd>
                 </dl>
             </details>
 
             <details class="bloque-perfil">
                 <summary>Ajustes de cuenta</summary>
                 <ul class="ajustes">
-                    <li><button type="button" class="opcion-pendiente">Cambiar contraseña</button></li>
+                    <li><button type="button" class="opcion-pendiente" id="btn-cambiar-contrasena">Cambiar contraseña</button></li>
                     <li><label for="notificaciones">Notificaciones <input type="checkbox" id="notificaciones"></label></li>
-                    <li><button type="button" class="opcion-pendiente">Métodos de cobro</button></li>
+                    <li><button type="button" class="opcion-pendiente" id="btn-metodos-cobro">Métodos de cobro</button></li>
                 </ul>
             </details>
 
-            <a class="cerrar-sesion" href="../login.html">Cerrar sesión</a>
+            <a class="cerrar-sesion" id="btn-cerrar-sesion" href="../login.html">Cerrar sesión</a>
         </main>
 
         <nav class="menu-inferior" aria-label="Menú principal">

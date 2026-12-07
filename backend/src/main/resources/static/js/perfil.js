@@ -1,11 +1,62 @@
 // Pantalla "Mi perfil" de DesPreocúpate+ (paciente y profesional).
 // La foto y la opción de notificaciones se guardan en el navegador.
-// Cuando exista el backend, los datos personales vendrán de la tabla usuario.
+// Intenta cargar los datos personales desde el backend y mantiene los datos
+// visibles en el HTML como respaldo si la API no está disponible.
 (function () {
 
+    var API_BASE = "";
     var rol = window.location.pathname.indexOf("/profesional/") !== -1 ? "profesional" : "paciente";
     var CLAVE_FOTO = "despreocupate_foto_" + rol;
     var CLAVE_NOTIFICACIONES = "despreocupate_notificaciones_" + rol;
+
+    function peticionApi(ruta, opciones) {
+        var config = opciones || {};
+        var headers = Object.assign(
+            { "Accept": "application/json" },
+            config.headers || {}
+        );
+
+        var body = config.body;
+        var esFormData = typeof FormData !== "undefined" && body instanceof FormData;
+        if (body !== undefined && body !== null && !esFormData) {
+            if (!headers["Content-Type"]) {
+                headers["Content-Type"] = "application/json";
+            }
+            if (typeof body !== "string") {
+                body = JSON.stringify(body);
+            }
+        }
+
+        return fetch(API_BASE + ruta, {
+            method: config.method || "GET",
+            headers: headers,
+            body: body,
+            credentials: config.credentials || "same-origin"
+        }).then(function (respuesta) {
+            return respuesta.text().then(function (texto) {
+                var datos = null;
+                if (texto) {
+                    try {
+                        datos = JSON.parse(texto);
+                    } catch (e) {
+                        datos = texto;
+                    }
+                }
+
+                if (!respuesta.ok) {
+                    var mensajeError =
+                        (datos && typeof datos === "object" && datos.message) ||
+                        "Error en la petición (" + respuesta.status + ")";
+                    var error = new Error(mensajeError);
+                    error.status = respuesta.status;
+                    error.datos = datos;
+                    throw error;
+                }
+
+                return datos;
+            });
+        });
+    }
 
     function guardar(clave, valor) {
         try {
@@ -22,6 +73,7 @@
 
     function ponerFoto(datos) {
         var foto = document.getElementById("foto-perfil");
+        if (!foto) { return; }
         foto.style.backgroundImage = "url(" + datos + ")";
         foto.classList.add("con-foto");
         foto.textContent = "";
@@ -31,7 +83,7 @@
     function cambiarFoto(archivo) {
         var aviso = document.getElementById("aviso-perfil");
         if (!archivo.type.startsWith("image/")) {
-            aviso.textContent = "El archivo tiene que ser una imagen.";
+            if (aviso) { aviso.textContent = "El archivo tiene que ser una imagen."; }
             return;
         }
 
@@ -52,40 +104,86 @@
 
                 var datos = lienzo.toDataURL("image/jpeg", 0.8);
                 ponerFoto(datos);
-                aviso.textContent = guardar(CLAVE_FOTO, datos)
-                    ? "Foto actualizada."
-                    : "La foto se ve ahora, pero no se ha podido guardar.";
+                if (aviso) {
+                    aviso.textContent = guardar(CLAVE_FOTO, datos)
+                        ? "Foto actualizada."
+                        : "La foto se ve ahora, pero no se ha podido guardar.";
+                }
             };
             imagen.src = lector.result;
         };
         lector.readAsDataURL(archivo);
     }
 
+    function actualizarTextoSiExiste(id, valor) {
+        var el = document.getElementById(id);
+        if (el && valor !== undefined && valor !== null && String(valor).trim() !== "") {
+            el.textContent = String(valor);
+        }
+    }
+
+    function aplicarDatosPerfil(datos) {
+        if (!datos || typeof datos !== "object") { return; }
+        var perfil = datos.perfil && typeof datos.perfil === "object" ? datos.perfil : datos;
+
+        actualizarTextoSiExiste("perfil-nombre", perfil.nombre);
+        actualizarTextoSiExiste("dato-nombre", perfil.nombre);
+        actualizarTextoSiExiste("dato-correo", perfil.correo || perfil.email);
+        actualizarTextoSiExiste("dato-telefono", perfil.telefono);
+        actualizarTextoSiExiste("dato-especialidad", perfil.especialidad);
+        actualizarTextoSiExiste("dato-colegiado", perfil.colegiado || perfil.numeroColegiado);
+        actualizarTextoSiExiste("dato-ciudad", perfil.ciudad);
+
+        if (perfil.notaMedia !== undefined && perfil.totalResenas !== undefined) {
+            var notaFormateada = String(perfil.notaMedia).replace(".", ",");
+            actualizarTextoSiExiste("perfil-nota-resumen", notaFormateada + " de media · " + perfil.totalResenas + " reseñas");
+        }
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
         var fotoGuardada = leer(CLAVE_FOTO);
         if (fotoGuardada) { ponerFoto(fotoGuardada); }
 
-        document.getElementById("archivo-foto").addEventListener("change", function () {
-            if (this.files.length > 0) { cambiarFoto(this.files[0]); }
-        });
+        var inputFoto = document.getElementById("archivo-foto");
+        if (inputFoto) {
+            inputFoto.addEventListener("change", function () {
+                if (this.files.length > 0) { cambiarFoto(this.files[0]); }
+            });
+        }
 
         // Interruptor de notificaciones (activadas por defecto)
         var notificaciones = document.getElementById("notificaciones");
-        notificaciones.checked = leer(CLAVE_NOTIFICACIONES) !== "no";
-        notificaciones.addEventListener("change", function () {
-            guardar(CLAVE_NOTIFICACIONES, this.checked ? "si" : "no");
-            document.getElementById("aviso-perfil").textContent = this.checked
-                ? "Notificaciones activadas."
-                : "Notificaciones desactivadas.";
-        });
+        var aviso = document.getElementById("aviso-perfil");
+        if (notificaciones) {
+            notificaciones.checked = leer(CLAVE_NOTIFICACIONES) !== "no";
+            notificaciones.addEventListener("change", function () {
+                guardar(CLAVE_NOTIFICACIONES, this.checked ? "si" : "no");
+                if (aviso) {
+                    aviso.textContent = this.checked
+                        ? "Notificaciones activadas."
+                        : "Notificaciones desactivadas.";
+                }
+            });
+        }
 
         // Opciones que dependen del servidor
         document.querySelectorAll(".opcion-pendiente").forEach(function (boton) {
             boton.addEventListener("click", function () {
-                document.getElementById("aviso-perfil").textContent =
-                    boton.textContent + ": estará disponible cuando esté conectado el backend.";
+                if (aviso) {
+                    aviso.textContent =
+                        boton.textContent + ": estará disponible cuando esté conectado el backend.";
+                }
             });
         });
+
+        // Intenta cargar los datos personales desde el backend; si falla, conserva los del HTML
+        peticionApi("/api/" + rol + "/perfil")
+            .then(function (datosApi) {
+                aplicarDatosPerfil(datosApi);
+            })
+            .catch(function (err) {
+                console.warn("Usando datos de perfil de respaldo; API no disponible:", err.message);
+            });
     });
 
 })();

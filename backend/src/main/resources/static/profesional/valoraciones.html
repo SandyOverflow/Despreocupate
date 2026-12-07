@@ -7,8 +7,9 @@
     <link rel="stylesheet" href="../css/estilos.css">
     <link rel="stylesheet" href="../css/profesional.css">
     <script src="../js/mensajes.js" defer></script>
+    <script src="../js/profesional.js" defer></script>
 </head>
-<body>
+<body data-pagina="valoraciones-pro">
 
     <div class="contenedor-app">
         <header class="cabecera">
@@ -16,29 +17,33 @@
         </header>
 
         <main class="contenido-panel">
-            <section class="tarjeta-blanca resumen-valoraciones">
-                <div class="nota-media">4,8 <span class="nota-maxima">/ 5</span></div>
-                <div class="estrellas" aria-hidden="true">★★★★★</div>
-                <p class="total-resenas">Total de reseñas: 42</p>
+            <section class="tarjeta-blanca resumen-valoraciones" id="resumen-valoraciones">
+                <div class="nota-media"><span id="nota-media-valor">4,8</span> <span class="nota-maxima">/ 5</span></div>
+                <div class="estrellas" id="estrellas-media" aria-hidden="true">★★★★★</div>
+                <p class="total-resenas">Total de reseñas: <span id="total-resenas-valor">42</span></p>
             </section>
 
-            <article class="tarjeta-blanca resena">
-                <div class="cabecera-resena">
-                    <strong>Andrés Carmona</strong>
-                    <span class="fecha-resena">06/02</span>
-                </div>
-                <div class="estrellas" aria-label="4 de 5 estrellas">★★★★☆</div>
-                <p class="comentario">Trato excelente y profesional. Repetiré.</p>
-            </article>
+            <div id="lista-resenas">
+                <article class="tarjeta-blanca resena">
+                    <div class="cabecera-resena">
+                        <strong>Andrés Carmona</strong>
+                        <span class="fecha-resena">06/02</span>
+                    </div>
+                    <div class="estrellas" aria-label="4 de 5 estrellas">★★★★☆</div>
+                    <p class="comentario">Trato excelente y profesional. Repetiré.</p>
+                </article>
 
-            <article class="tarjeta-blanca resena">
-                <div class="cabecera-resena">
-                    <strong>Manuela Herrera</strong>
-                    <span class="fecha-resena">28/01</span>
-                </div>
-                <div class="estrellas" aria-label="5 de 5 estrellas">★★★★★</div>
-                <p class="comentario">Me ayuda mucho a mejorar. Lo recomiendo al 100%.</p>
-            </article>
+                <article class="tarjeta-blanca resena">
+                    <div class="cabecera-resena">
+                        <strong>Manuela Herrera</strong>
+                        <span class="fecha-resena">28/01</span>
+                    </div>
+                    <div class="estrellas" aria-label="5 de 5 estrellas">★★★★★</div>
+                    <p class="comentario">Me ayuda mucho a mejorar. Lo recomiendo al 100%.</p>
+                </article>
+            </div>
+
+            <p id="sin-resenas" class="texto-vacio" hidden>Todavía no tienes valoraciones registradas.</p>
         </main>
 
         <nav class="menu-inferior" aria-label="Menú principal">

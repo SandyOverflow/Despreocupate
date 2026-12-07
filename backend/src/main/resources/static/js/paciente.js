@@ -1,19 +1,16 @@
-// Lógica de las pantallas de la rama PACIENTE de DesPreocúpate+ (Persona 2).
 // Cada página indica cuál es con <body data-pagina="...">.
-// De momento todo es una maqueta: los datos están escritos aquí y se guardan
-// en el navegador. Cuando exista el backend, se sustituirán por llamadas a la API.
 
-// ---------- Datos de ejemplo (los del diseño de Figma) ----------
+//  Datos de ejemplo  
 var CATEGORIAS = {
     entrenadores: {
         titulo: "Entrenadores",
         especialidad: "Entrenamiento",
         servicio: "Sesión de entrenamiento",
         profesionales: [
-            { nombre: "Laura Márquez", detalle: "entrenamiento aeróbico", nota: "4.8", precio: 50 },
-            { nombre: "Pedro Pérez", detalle: "entrenamiento en fuerza", nota: "4.9", precio: 65 },
-            { nombre: "Ricardo Martín", detalle: "entrenamiento en resistencia", nota: "4.7", precio: 35 },
-            { nombre: "Paula Lomano", detalle: "ganancia de peso y fuerza", nota: "4.6", precio: 55 }
+            { idProfesional: 1, nombre: "Laura Márquez", detalle: "entrenamiento aeróbico", nota: "4.8", precio: 50 },
+            { idProfesional: 1, nombre: "Pedro Pérez", detalle: "entrenamiento en fuerza", nota: "4.9", precio: 65 },
+            { idProfesional: 1, nombre: "Ricardo Martín", detalle: "entrenamiento en resistencia", nota: "4.7", precio: 35 },
+            { idProfesional: 1, nombre: "Paula Lomano", detalle: "ganancia de peso y fuerza", nota: "4.6", precio: 55 }
         ]
     },
     nutricionistas: {
@@ -21,10 +18,10 @@ var CATEGORIAS = {
         especialidad: "Nutrición",
         servicio: "Consulta de nutrición",
         profesionales: [
-            { nombre: "Laura Márquez", detalle: "Especialista en Diabetes", nota: "4.8", precio: 50 },
-            { nombre: "Pedro Pérez", detalle: "Especialista en desórdenes alimenticios", nota: "4.9", precio: 65 },
-            { nombre: "Ricardo Martín", detalle: "Máster en Nutrición y salud", nota: "4.7", precio: 35 },
-            { nombre: "Paula Lomano", detalle: "Especialista en obesidad", nota: "4.6", precio: 55 }
+            { idProfesional: 1, nombre: "Laura Márquez", detalle: "Especialista en Diabetes", nota: "4.8", precio: 50 },
+            { idProfesional: 1, nombre: "Pedro Pérez", detalle: "Especialista en desórdenes alimenticios", nota: "4.9", precio: 65 },
+            { idProfesional: 1, nombre: "Ricardo Martín", detalle: "Máster en Nutrición y salud", nota: "4.7", precio: 35 },
+            { idProfesional: 1, nombre: "Paula Lomano", detalle: "Especialista en obesidad", nota: "4.6", precio: 55 }
         ]
     },
     psicologos: {
@@ -32,10 +29,10 @@ var CATEGORIAS = {
         especialidad: "Psicoterapia",
         servicio: "Sesión psicoterapéutica",
         profesionales: [
-            { nombre: "Laura Márquez", detalle: "Ansiedad y estrés", nota: "4.8", precio: 50 },
-            { nombre: "Pedro Pérez", detalle: "Trauma", nota: "4.9", precio: 65 },
-            { nombre: "Ricardo Martín", detalle: "ERMD", nota: "4.7", precio: 35 },
-            { nombre: "Paula Lomano", detalle: "Ansiedad y estrés", nota: "4.6", precio: 55 }
+            { idProfesional: 1, nombre: "Laura Márquez", detalle: "Ansiedad y estrés", nota: "4.8", precio: 50 },
+            { idProfesional: 1, nombre: "Pedro Pérez", detalle: "Trauma", nota: "4.9", precio: 65 },
+            { idProfesional: 1, nombre: "Ricardo Martín", detalle: "ERMD", nota: "4.7", precio: 35 },
+            { idProfesional: 1, nombre: "Paula Lomano", detalle: "Ansiedad y estrés", nota: "4.6", precio: 55 }
         ]
     },
     fisioterapeutas: {
@@ -43,10 +40,10 @@ var CATEGORIAS = {
         especialidad: "Fisioterapia",
         servicio: "Sesión de fisioterapia",
         profesionales: [
-            { nombre: "Laura Márquez", detalle: "fisioterapia deportiva", nota: "4.8", precio: 50 },
-            { nombre: "Pedro Pérez", detalle: "rehabilitación", nota: "4.9", precio: 65 },
-            { nombre: "Ricardo Martín", detalle: "fisioterapia ortopédica", nota: "4.7", precio: 35 },
-            { nombre: "Paula Lomano", detalle: "rehabilitación", nota: "4.6", precio: 55 }
+            { idProfesional: 1, nombre: "Laura Márquez", detalle: "fisioterapia deportiva", nota: "4.8", precio: 50 },
+            { idProfesional: 1, nombre: "Pedro Pérez", detalle: "rehabilitación", nota: "4.9", precio: 65 },
+            { idProfesional: 1, nombre: "Ricardo Martín", detalle: "fisioterapia ortopédica", nota: "4.7", precio: 35 },
+            { idProfesional: 1, nombre: "Paula Lomano", detalle: "rehabilitación", nota: "4.6", precio: 55 }
         ]
     }
 };
@@ -77,7 +74,7 @@ var CITA_DEMO = {
     estado: "Confirmada"
 };
 
-// ---------- Utilidades ----------
+//  Utilidades 
 function guardar(almacen, clave, valor) {
     try { almacen.setItem(clave, JSON.stringify(valor)); } catch (e) { /* sin almacenamiento */ }
 }
@@ -115,6 +112,73 @@ function fechaLarga(anio, mes, dia) {
     return NOMBRES_DIA[d.getDay()] + " " + dia + " de " + NOMBRES_MES[mes];
 }
 
+function fechaAFormatoISO(anio, mes, dia) {
+    return String(anio) + "-" +
+        String(mes + 1).padStart(2, "0") + "-" +
+        String(dia).padStart(2, "0");
+}
+
+function horaAFormatoSQL(horaTexto) {
+    if (!horaTexto) { return "09:00:00"; }
+    var limpia = horaTexto.trim();
+    if (/^\d{2}:\d{2}:\d{2}$/.test(limpia)) { return limpia; }
+    if (/^\d{2}:\d{2}$/.test(limpia)) { return limpia + ":00"; }
+
+    var partes = limpia.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (!partes) { return "09:00:00"; }
+
+    var horas = parseInt(partes[1], 10);
+    var minutos = partes[2];
+    var periodo = partes[3].toUpperCase();
+
+    if (periodo === "PM" && horas < 12) { horas += 12; }
+    if (periodo === "AM" && horas === 12) { horas = 0; }
+
+    return String(horas).padStart(2, "0") + ":" + minutos + ":00";
+}
+
+function parsearFechaSQL(fechaStr) {
+    if (!fechaStr || typeof fechaStr !== "string") {
+        return { anio: 2026, mes: 9, dia: 5 };
+    }
+    var partes = fechaStr.split("-");
+    if (partes.length !== 3) {
+        return { anio: 2026, mes: 9, dia: 5 };
+    }
+    return {
+        anio: parseInt(partes[0], 10),
+        mes: parseInt(partes[1], 10) - 1,
+        dia: parseInt(partes[2], 10)
+    };
+}
+
+function formatearHoraCorta(horaStr) {
+    if (!horaStr) { return "10:00"; }
+    return horaStr.length >= 5 ? horaStr.slice(0, 5) : horaStr;
+}
+
+function normalizarCitaBackend(c) {
+    var f = parsearFechaSQL(c.fecha);
+    var nombreProf = c.profesionalNombre || c.nombre || "Profesional";
+    var esp = c.especialidad || "Bienestar";
+    return {
+        idCita: c.idCita,
+        idProfesional: c.idProfesional,
+        nombre: nombreProf,
+        detalle: c.observaciones || esp,
+        nota: c.nota || "4.8",
+        precio: c.precio || 50,
+        servicio: c.servicio || ("Consulta de " + esp),
+        especialidad: esp,
+        tipo: c.tipo ? conMayuscula(c.tipo) : "Online",
+        anio: f.anio,
+        mes: f.mes,
+        dia: f.dia,
+        hora: formatearHoraCorta(c.hora),
+        estado: c.estado ? conMayuscula(c.estado) : "Pendiente"
+    };
+}
+
 function conMayuscula(texto) {
     return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
@@ -147,7 +211,7 @@ function ponerTexto(id, texto) {
     if (el) { el.textContent = texto; }
 }
 
-// ---------- Inicio ----------
+//  Inicio 
 function paginaInicio() {
     var cita = obtenerCita();
     ponerTexto("cita-titulo", cita.especialidad + " con " + cita.nombre);
@@ -155,7 +219,7 @@ function paginaInicio() {
         cita.dia + " " + NOMBRES_MES[cita.mes].slice(0, 3) + ". | " + cita.hora);
 }
 
-// ---------- Reserva (profesional, día y hora) ----------
+//  Reserva (profesional, día y hora) 
 function paginaReserva() {
     var clave = new URLSearchParams(window.location.search).get("categoria");
     var categoria = CATEGORIAS[clave];
@@ -227,23 +291,27 @@ function paginaReserva() {
             aviso.textContent = "Selecciona un profesional, un día y una hora.";
             return;
         }
+        aviso.textContent = "";
         guardar(sessionStorage, "despreocupate_reserva", {
+            idProfesional: elegido.profesional.idProfesional || 1,
             nombre: elegido.profesional.nombre,
             detalle: elegido.profesional.detalle,
             nota: elegido.profesional.nota,
             precio: elegido.profesional.precio,
             servicio: categoria.servicio,
             especialidad: categoria.especialidad,
-            tipo: "Online",
+            tipo: "online",
             anio: 2026, mes: 9, dia: elegido.dia,
+            fechaISO: fechaAFormatoISO(2026, 9, elegido.dia),
             hora: elegido.hora,
+            horaSQL: horaAFormatoSQL(elegido.hora),
             estado: "Confirmada"
         });
         window.location.href = "pago.html";
     });
 }
 
-// ---------- Pago ----------
+//  Pago 
 function paginaPago() {
     var reserva = leer(sessionStorage, "despreocupate_reserva");
     if (!reserva) {
@@ -283,16 +351,43 @@ function paginaPago() {
         } else if (!/^\d{3}$/.test(document.getElementById("cvc").value)) {
             aviso.textContent = "El CVC debe tener 3 dígitos.";
         } else {
-            // IMPORTANTE: no se guarda ningún dato de la tarjeta. Esto es solo una maqueta;
-            // el cobro real lo hará el backend con Stripe.
-            guardar(localStorage, "despreocupate_cita", reserva);
-            borrar(sessionStorage, "despreocupate_reserva");
-            window.location.href = "pago-exitoso.html";
+            var botonSubmit = document.querySelector("#formulario-pago button[type='submit']");
+            if (botonSubmit) { botonSubmit.disabled = true; }
+            aviso.textContent = "";
+
+            var cuerpoCita = {
+                idProfesional: Number(reserva.idProfesional || 1),
+                fecha: reserva.fechaISO || fechaAFormatoISO(reserva.anio, reserva.mes, reserva.dia),
+                hora: reserva.horaSQL || horaAFormatoSQL(reserva.hora),
+                tipo: (reserva.tipo || "online").toLowerCase(),
+                observaciones: reserva.servicio + " con " + reserva.nombre
+            };
+
+            if (typeof apiFetch === "function") {
+                apiFetch("/api/paciente/citas", {
+                    method: "POST",
+                    body: JSON.stringify(cuerpoCita)
+                }).then(function (citaGuardada) {
+                    guardar(localStorage, "despreocupate_cita", Object.assign({}, reserva, {
+                        idCita: citaGuardada.idCita,
+                        estado: citaGuardada.estado || "Pendiente"
+                    }));
+                    borrar(sessionStorage, "despreocupate_reserva");
+                    window.location.href = "pago-exitoso.html";
+                }).catch(function (err) {
+                    if (botonSubmit) { botonSubmit.disabled = false; }
+                    aviso.textContent = err.message || "No se pudo registrar la cita en el servidor.";
+                });
+            } else {
+                guardar(localStorage, "despreocupate_cita", reserva);
+                borrar(sessionStorage, "despreocupate_reserva");
+                window.location.href = "pago-exitoso.html";
+            }
         }
     });
 }
 
-// ---------- Confirmación del pago ----------
+//  Confirmación del pago 
 function paginaPagoExitoso() {
     var cita = obtenerCita();
     ponerTexto("exito-texto", "Tu cita con " + cita.nombre + " para " + cita.servicio + " ha sido confirmada");
@@ -300,11 +395,30 @@ function paginaPagoExitoso() {
     ponerTexto("exito-fecha", fechaLarga(cita.anio, cita.mes, cita.dia) + ", " + cita.hora);
 }
 
-// ---------- Agenda ----------
+//  Agenda 
 function paginaAgenda() {
-    var cita = obtenerCita();
-    var anio = cita.anio;
-    var mes = cita.mes;
+    var citaInicial = obtenerCita();
+    var citasCargadas = [citaInicial];
+    var citaActiva = citaInicial;
+    var anio = citaInicial.anio;
+    var mes = citaInicial.mes;
+
+    function abrirDetallesCita(citaObj) {
+        guardar(localStorage, "despreocupate_cita", citaObj);
+        window.location.href = "detalles-cita.html";
+    }
+
+    function pintarResumenCita(citaObj) {
+        citaActiva = citaObj;
+        ponerTexto("agenda-nombre", citaObj.nombre);
+        ponerTexto("agenda-detalle", citaObj.detalle);
+        ponerTexto("agenda-fecha", fechaLarga(citaObj.anio, citaObj.mes, citaObj.dia) + ", " + citaObj.hora);
+        ponerTexto("agenda-estado", citaObj.estado);
+        var fotoEl = document.getElementById("agenda-foto");
+        if (fotoEl) {
+            fotoEl.textContent = iniciales(citaObj.nombre);
+        }
+    }
 
     function dibujarCalendario() {
         ponerTexto("mes-actual", conMayuscula(NOMBRES_MES[mes]) + " " + anio);
@@ -322,8 +436,18 @@ function paginaAgenda() {
                 var celda = document.createElement("td");
                 if (dia >= 1 && dia <= totalDias) {
                     var marca = crear("span", "marca-dia", String(dia));
-                    if (cita.anio === anio && cita.mes === mes && cita.dia === dia) {
+                    var citaDelDia = citasCargadas.find(function (item) {
+                        return item.anio === anio && item.mes === mes && item.dia === dia;
+                    });
+                    if (citaDelDia) {
                         marca.classList.add("con-cita");
+                        marca.style.cursor = "pointer";
+                        (function (citaSeleccionada) {
+                            marca.addEventListener("click", function () {
+                                pintarResumenCita(citaSeleccionada);
+                                guardar(localStorage, "despreocupate_cita", citaSeleccionada);
+                            });
+                        })(citaDelDia);
                     }
                     celda.appendChild(marca);
                 }
@@ -343,19 +467,55 @@ function paginaAgenda() {
         if (mes > 11) { mes = 0; anio++; }
         dibujarCalendario();
     });
+
+    ["agenda-nombre", "agenda-detalle", "agenda-fecha", "agenda-estado", "agenda-foto"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) {
+            el.style.cursor = "pointer";
+            el.addEventListener("click", function () {
+                abrirDetallesCita(citaActiva);
+            });
+        }
+    });
+
+    var enlaceDetalle = document.querySelector("a[href='detalles-cita.html'], a[href='./detalles-cita.html'], #ver-detalles");
+    if (enlaceDetalle) {
+        enlaceDetalle.addEventListener("click", function (evento) {
+            evento.preventDefault();
+            abrirDetallesCita(citaActiva);
+        });
+    }
+
+    pintarResumenCita(citaActiva);
     dibujarCalendario();
 
-    ponerTexto("agenda-nombre", cita.nombre);
-    ponerTexto("agenda-detalle", cita.detalle);
-    ponerTexto("agenda-fecha", fechaLarga(cita.anio, cita.mes, cita.dia) + ", " + cita.hora);
-    ponerTexto("agenda-estado", cita.estado);
-    document.getElementById("agenda-foto").textContent = iniciales(cita.nombre);
+    var tieneToken = typeof obtenerToken === "function" && obtenerToken();
+    if (tieneToken && typeof apiFetch === "function") {
+        apiFetch("/api/paciente/citas", { method: "GET" })
+            .then(function (lista) {
+                if (Array.isArray(lista) && lista.length > 0) {
+                    citasCargadas = lista.map(normalizarCitaBackend);
+                    var primeraActiva = citasCargadas.find(function (item) {
+                        return item.estado.toLowerCase() !== "cancelada";
+                    }) || citasCargadas[0];
+
+                    anio = primeraActiva.anio;
+                    mes = primeraActiva.mes;
+                    pintarResumenCita(primeraActiva);
+                    guardar(localStorage, "despreocupate_cita", primeraActiva);
+                    dibujarCalendario();
+                }
+            })
+            .catch(function () {
+                // Si no hay citas o falla la red, se mantiene la cita local/demo
+            });
+    }
 }
 
-// ---------- Detalles de la cita ----------
+//  Detalles de la cita 
 function paginaDetalles() {
     var cita = obtenerCita();
-    var correo = cita.nombre.normalize("NFD").replace(/[̀-ͯ]/g, "")
+    var correo = cita.nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
         .toLowerCase().replace(/\s+/g, "") + "@email.com";
 
     document.getElementById("detalle-foto").textContent = iniciales(cita.nombre);
@@ -368,21 +528,103 @@ function paginaDetalles() {
     ponerTexto("detalle-tipo", cita.tipo);
     ponerTexto("detalle-estado", cita.estado);
 
-    document.getElementById("cancelar").addEventListener("click", function () {
-        if (confirm("¿Seguro que quieres cancelar esta cita?")) {
+    var btnCancelar = document.getElementById("cancelar");
+    btnCancelar.addEventListener("click", function () {
+        if (!confirm("¿Seguro que quieres cancelar esta cita?")) {
+            return;
+        }
+
+        var finalizarCancelacionLocal = function () {
             borrar(localStorage, "despreocupate_cita");
             window.location.href = "agenda.html";
+        };
+
+        if (cita && cita.idCita && typeof apiFetch === "function") {
+            btnCancelar.disabled = true;
+            apiFetch("/api/paciente/citas/" + cita.idCita + "/cancelar", {
+                method: "PATCH"
+            }).then(function () {
+                finalizarCancelacionLocal();
+            }).catch(function (err) {
+                btnCancelar.disabled = false;
+                alert(err.message || "No se pudo cancelar la cita en el servidor.");
+            });
+        } else {
+            finalizarCancelacionLocal();
         }
     });
 }
 
-// ---------- Historial ----------
+//  Historial 
+function paginaHistorial() {
+    var formHistorial = document.getElementById("form-historial") || document.getElementById("formHistorial");
+    var inputAntecedentes = document.getElementById("antecedentes");
+    var inputObjetivos = document.getElementById("objetivos");
+    var inputObservaciones = document.getElementById("observacionesGenerales") || document.getElementById("observaciones");
+    var avisoHistorial = document.getElementById("aviso") || document.getElementById("mensaje-historial");
+    var fechaHistEl = document.getElementById("fecha-actualizacion") || document.getElementById("fechaActualizacion");
+
+    function mostrarAvisoHistorial(texto) {
+        if (avisoHistorial) {
+            avisoHistorial.textContent = texto || "";
+        }
+    }
+
+    if (typeof apiFetch === "function") {
+        apiFetch("/api/paciente/historial", { method: "GET" })
+            .then(function (hist) {
+                if (!hist) { return; }
+                if (inputAntecedentes) { inputAntecedentes.value = hist.antecedentes || ""; }
+                if (inputObjetivos) { inputObjetivos.value = hist.objetivos || ""; }
+                if (inputObservaciones) { inputObservaciones.value = hist.observacionesGenerales || ""; }
+                if (fechaHistEl && hist.fechaActualizacion) {
+                    fechaHistEl.textContent = "Última actualización: " + hist.fechaActualizacion;
+                }
+            })
+            .catch(function (err) {
+                mostrarAvisoHistorial(err.message || "No se pudo cargar el historial.");
+            });
+    }
+
+    if (formHistorial) {
+        formHistorial.addEventListener("submit", function (evento) {
+            evento.preventDefault();
+            mostrarAvisoHistorial("");
+
+            var payload = {
+                antecedentes: inputAntecedentes ? inputAntecedentes.value.trim() : "",
+                objetivos: inputObjetivos ? inputObjetivos.value.trim() : "",
+                observacionesGenerales: inputObservaciones ? inputObservaciones.value.trim() : ""
+            };
+
+            if (typeof apiFetch !== "function") {
+                mostrarAvisoHistorial("No está disponible la conexión con la API.");
+                return;
+            }
+
+            apiFetch("/api/paciente/historial", {
+                method: "PUT",
+                body: JSON.stringify(payload)
+            })
+                .then(function (actualizado) {
+                    if (fechaHistEl && actualizado && actualizado.fechaActualizacion) {
+                        fechaHistEl.textContent = "Última actualización: " + actualizado.fechaActualizacion;
+                    }
+                    mostrarAvisoHistorial("Historial guardado correctamente.");
+                })
+                .catch(function (err) {
+                    mostrarAvisoHistorial(err.message || "Error al guardar el historial.");
+                });
+        });
+    }
+}
+
 function descargarHistorial(evento) {
     evento.preventDefault();
     alert("La descarga del PDF estará disponible cuando esté conectado el backend.");
 }
 
-// ---------- Arranque ----------
+//  Arranque 
 document.addEventListener("DOMContentLoaded", function () {
     var pagina = document.body.dataset.pagina;
     var paginas = {
@@ -391,7 +633,8 @@ document.addEventListener("DOMContentLoaded", function () {
         pago: paginaPago,
         "pago-exitoso": paginaPagoExitoso,
         agenda: paginaAgenda,
-        detalles: paginaDetalles
+        detalles: paginaDetalles,
+        historial: paginaHistorial
     };
     if (paginas[pagina]) { paginas[pagina](); }
 });

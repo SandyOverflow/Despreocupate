@@ -1,12 +1,62 @@
 // Mensajes de DesPreocúpate+ (bandeja y chat), para paciente y profesional.
 // Se sabe el rol por la carpeta de la página (/paciente/ o /profesional/).
-// De momento es una maqueta: las conversaciones están escritas aquí y lo que se
-// escribe y lo que se ha leído se guarda en el navegador. Cuando exista el backend
-// se sustituirá por llamadas a la API (tabla mensaje).
+// Intenta cargar y enviar datos a través de la API REST; si no está disponible,
+// mantiene las conversaciones de ejemplo y el almacenamiento en el navegador.
 //
 // Va dentro de una función para no chocar con las variables de paciente.js,
 // porque las pantallas del paciente cargan los dos archivos.
 (function () {
+
+    var API_BASE = "";
+
+    function peticionApi(ruta, opciones) {
+        var config = opciones || {};
+        var headers = Object.assign(
+            { "Accept": "application/json" },
+            config.headers || {}
+        );
+
+        var body = config.body;
+        var esFormData = typeof FormData !== "undefined" && body instanceof FormData;
+        if (body !== undefined && body !== null && !esFormData) {
+            if (!headers["Content-Type"]) {
+                headers["Content-Type"] = "application/json";
+            }
+            if (typeof body !== "string") {
+                body = JSON.stringify(body);
+            }
+        }
+
+        return fetch(API_BASE + ruta, {
+            method: config.method || "GET",
+            headers: headers,
+            body: body,
+            credentials: config.credentials || "same-origin"
+        }).then(function (respuesta) {
+            return respuesta.text().then(function (texto) {
+                var datos = null;
+                if (texto) {
+                    try {
+                        datos = JSON.parse(texto);
+                    } catch (e) {
+                        datos = texto;
+                    }
+                }
+
+                if (!respuesta.ok) {
+                    var mensajeError =
+                        (datos && typeof datos === "object" && datos.message) ||
+                        "Error en la petición (" + respuesta.status + ")";
+                    var error = new Error(mensajeError);
+                    error.status = respuesta.status;
+                    error.datos = datos;
+                    throw error;
+                }
+
+                return datos;
+            });
+        });
+    }
 
     // ---------- Datos de ejemplo ----------
     // "yo: true" es un mensaje enviado por el usuario que está viendo la pantalla.
@@ -93,14 +143,13 @@
     }
 
     function iniciales(nombre) {
-        return nombre.split(" ").slice(0, 2).map(function (p) { return p.charAt(0); }).join("");
+        return (nombre || "").split(" ").slice(0, 2).map(function (p) { return p.charAt(0); }).join("");
     }
 
     function obtenerRol() {
         return window.location.pathname.indexOf("/profesional/") !== -1 ? "profesional" : "paciente";
     }
 
-    // Conversaciones ya abiertas (para saber cuáles siguen sin leer)
     function leidas(rol) {
         return leer("despreocupate_leidos_" + rol) || [];
     }
@@ -114,17 +163,18 @@
     }
 
     function estaSinLeer(rol, conversacion) {
-        return conversacion.nuevo && leidas(rol).indexOf(conversacion.id) === -1;
+        return Boolean(conversacion.nuevo) && leidas(rol).indexOf(conversacion.id) === -1;
     }
 
-    function contarSinLeer(rol) {
-        return CONVERSACIONES[rol].filter(function (c) { return estaSinLeer(rol, c); }).length;
+    function contarSinLeer(rol, listaConversaciones) {
+        var origen = listaConversaciones || CONVERSACIONES[rol] || [];
+        return origen.filter(function (c) { return estaSinLeer(rol, c); }).length;
     }
 
-    // Mensajes de la conversación: los de ejemplo más los que haya escrito el usuario
     function mensajesDe(rol, conversacion) {
+        var base = Array.isArray(conversacion.mensajes) ? conversacion.mensajes : [];
         var escritos = leer("despreocupate_chat_" + rol + "_" + conversacion.id) || [];
-        return conversacion.mensajes.concat(escritos);
+        return base.concat(escritos);
     }
 
     function horaActual() {
@@ -132,57 +182,84 @@
         return String(ahora.getHours()).padStart(2, "0") + ":" + String(ahora.getMinutes()).padStart(2, "0");
     }
 
-    // Número rojo del menú inferior (y "Mensajes sin leer" en el inicio del profesional)
-    function actualizarContadores(rol) {
-        var total = contarSinLeer(rol);
+    function actualizarContadores(rol, listaConversaciones) {
+        var total = contarSinLeer(rol, listaConversaciones);
         document.querySelectorAll(".menu-inferior .insignia").forEach(function (insignia) {
-            insignia.textContent = total;
+            insignia.textContent = String(total);
             insignia.hidden = total === 0;
         });
         var contador = document.getElementById("contador-sin-leer");
-        if (contador) { contador.textContent = total; }
+        if (contador) { contador.textContent = String(total); }
     }
 
     // ---------- Bandeja de mensajes ----------
     function paginaBandeja(rol) {
-        var total = contarSinLeer(rol);
         var aviso = document.getElementById("aviso-nuevos");
-        aviso.textContent = "";
-        if (total === 0) {
-            aviso.textContent = "No tienes mensajes nuevos";
-        } else {
-            aviso.appendChild(document.createTextNode("Tienes "));
-            aviso.appendChild(crear("strong", "", String(total)));
-            aviso.appendChild(document.createTextNode(total === 1 ? " mensaje nuevo" : " mensajes nuevos"));
+        var lista = document.getElementById("lista-conversaciones");
+        if (!aviso || !lista) { return; }
+
+        function renderizarBandeja(conversaciones) {
+            var listaSegura = Array.isArray(conversaciones) ? conversaciones : [];
+            var total = contarSinLeer(rol, listaSegura);
+
+            aviso.textContent = "";
+            if (total === 0) {
+                aviso.textContent = "No tienes mensajes nuevos";
+            } else {
+                aviso.appendChild(document.createTextNode("Tienes "));
+                aviso.appendChild(crear("strong", "", String(total)));
+                aviso.appendChild(document.createTextNode(total === 1 ? " mensaje nuevo" : " mensajes nuevos"));
+            }
+
+            lista.textContent = "";
+            listaSegura.forEach(function (c) {
+                var mensajes = mensajesDe(rol, c);
+                var ultimo = mensajes[mensajes.length - 1] || { yo: false, texto: "" };
+
+                var enlace = crear("a", "conversacion");
+                enlace.href = "chat.html?con=" + encodeURIComponent(c.id);
+                if (estaSinLeer(rol, c)) { enlace.classList.add("sin-leer"); }
+
+                enlace.appendChild(crear("div", "avatar-chat", iniciales(c.nombre)));
+
+                var texto = crear("div", "texto-conversacion");
+                var cabecera = crear("div", "cabecera-conversacion");
+                cabecera.appendChild(crear("strong", "", c.nombre));
+                cabecera.appendChild(crear("span", "cuando", c.cuando || ""));
+                texto.appendChild(cabecera);
+                texto.appendChild(crear("p", "ultimo-mensaje", (ultimo.yo ? "Tú: " : "") + ultimo.texto));
+                enlace.appendChild(texto);
+
+                lista.appendChild(enlace);
+            });
+
+            actualizarContadores(rol, listaSegura);
         }
 
-        var lista = document.getElementById("lista-conversaciones");
-        CONVERSACIONES[rol].forEach(function (c) {
-            var mensajes = mensajesDe(rol, c);
-            var ultimo = mensajes[mensajes.length - 1];
+        var conversacionesActivas = (CONVERSACIONES[rol] || []).slice();
+        renderizarBandeja(conversacionesActivas);
 
-            var enlace = crear("a", "conversacion");
-            enlace.href = "chat.html?con=" + c.id;
-            if (estaSinLeer(rol, c)) { enlace.classList.add("sin-leer"); }
-
-            enlace.appendChild(crear("div", "avatar-chat", iniciales(c.nombre)));
-
-            var texto = crear("div", "texto-conversacion");
-            var cabecera = crear("div", "cabecera-conversacion");
-            cabecera.appendChild(crear("strong", "", c.nombre));
-            cabecera.appendChild(crear("span", "cuando", c.cuando));
-            texto.appendChild(cabecera);
-            texto.appendChild(crear("p", "ultimo-mensaje", (ultimo.yo ? "Tú: " : "") + ultimo.texto));
-            enlace.appendChild(texto);
-
-            lista.appendChild(enlace);
-        });
+        peticionApi("/api/" + rol + "/mensajes")
+            .then(function (datosApi) {
+                var listaApi = Array.isArray(datosApi)
+                    ? datosApi
+                    : (datosApi && (Array.isArray(datosApi.conversaciones) ? datosApi.conversaciones : datosApi.contenido));
+                if (Array.isArray(listaApi) && listaApi.length > 0) {
+                    conversacionesActivas = listaApi;
+                    renderizarBandeja(conversacionesActivas);
+                }
+            })
+            .catch(function (err) {
+                console.warn("Usando conversaciones de ejemplo; API no disponible:", err.message);
+            });
     }
 
     // ---------- Chat ----------
     function paginaChat(rol) {
         var id = new URLSearchParams(window.location.search).get("con");
-        var conversacion = CONVERSACIONES[rol].filter(function (c) { return c.id === id; })[0];
+        var baseLista = CONVERSACIONES[rol] || [];
+        var conversacion = baseLista.filter(function (c) { return c.id === id; })[0];
+
         if (!conversacion) {
             window.location.href = "mensajes.html";
             return;
@@ -192,11 +269,15 @@
         actualizarContadores(rol);
 
         document.title = conversacion.nombre;
-        document.getElementById("chat-nombre").textContent = conversacion.nombre;
-        document.getElementById("chat-detalle").textContent = conversacion.detalle;
-        document.getElementById("chat-foto").textContent = iniciales(conversacion.nombre);
+        var nombreEl = document.getElementById("chat-nombre");
+        var detalleEl = document.getElementById("chat-detalle");
+        var fotoEl = document.getElementById("chat-foto");
+        if (nombreEl) { nombreEl.textContent = conversacion.nombre; }
+        if (detalleEl) { detalleEl.textContent = conversacion.detalle || ""; }
+        if (fotoEl) { fotoEl.textContent = iniciales(conversacion.nombre); }
 
         var zona = document.getElementById("mensajes-chat");
+        if (!zona) { return; }
 
         function pintarMensaje(m) {
             var burbuja = crear("div", m.yo ? "burbuja mia" : "burbuja");
@@ -205,26 +286,54 @@
             zona.appendChild(burbuja);
         }
 
-        mensajesDe(rol, conversacion).forEach(pintarMensaje);
-        zona.scrollTop = zona.scrollHeight;
+        function renderizarHistorial(mensajesBase) {
+            zona.textContent = "";
+            var tempConv = Object.assign({}, conversacion, { mensajes: mensajesBase || conversacion.mensajes || [] });
+            mensajesDe(rol, tempConv).forEach(pintarMensaje);
+            zona.scrollTop = zona.scrollHeight;
+        }
+
+        renderizarHistorial(conversacion.mensajes || []);
+
+        peticionApi("/api/" + rol + "/mensajes/" + encodeURIComponent(conversacion.id))
+            .then(function (datosApi) {
+                var listaMensajes = Array.isArray(datosApi)
+                    ? datosApi
+                    : (datosApi && Array.isArray(datosApi.mensajes) ? datosApi.mensajes : null);
+                if (Array.isArray(listaMensajes)) {
+                    renderizarHistorial(listaMensajes);
+                }
+            })
+            .catch(function (err) {
+                console.warn("Usando historial local del chat; API no disponible:", err.message);
+            });
 
         var formulario = document.getElementById("formulario-chat");
         var campo = document.getElementById("texto-mensaje");
-        formulario.addEventListener("submit", function (evento) {
-            evento.preventDefault();
-            var texto = campo.value.trim();
-            if (texto === "") { return; }
+        if (formulario && campo) {
+            formulario.addEventListener("submit", function (evento) {
+                evento.preventDefault();
+                var texto = campo.value.trim();
+                if (texto === "") { return; }
 
-            var nuevo = { yo: true, texto: texto, hora: horaActual() };
-            var clave = "despreocupate_chat_" + rol + "_" + conversacion.id;
-            var escritos = leer(clave) || [];
-            escritos.push(nuevo);
-            guardar(clave, escritos);
+                var nuevo = { yo: true, texto: texto, hora: horaActual() };
+                var clave = "despreocupate_chat_" + rol + "_" + conversacion.id;
+                var escritos = leer(clave) || [];
+                escritos.push(nuevo);
+                guardar(clave, escritos);
 
-            pintarMensaje(nuevo);
-            campo.value = "";
-            zona.scrollTop = zona.scrollHeight;
-        });
+                pintarMensaje(nuevo);
+                campo.value = "";
+                zona.scrollTop = zona.scrollHeight;
+
+                peticionApi("/api/" + rol + "/mensajes/" + encodeURIComponent(conversacion.id), {
+                    method: "POST",
+                    body: nuevo
+                }).catch(function (err) {
+                    console.warn("Mensaje guardado en local; pendiente de sincronizar con API:", err.message);
+                });
+            });
+        }
     }
 
     // ---------- Arranque ----------

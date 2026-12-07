@@ -7,8 +7,9 @@
     <link rel="stylesheet" href="../css/estilos.css">
     <link rel="stylesheet" href="../css/profesional.css">
     <script src="../js/mensajes.js" defer></script>
+    <script src="../js/profesional.js" defer></script>
 </head>
-<body>
+<body data-pagina="agenda-pro">
 
     <div class="contenedor-app">
         <header class="cabecera">
@@ -17,12 +18,12 @@
 
         <main class="contenido-panel">
             <section class="tarjeta-blanca calendario-pro">
-                <h2>Febrero 2026</h2>
-                <table>
+                <h2 id="mes-agenda">Febrero 2026</h2>
+                <table id="tabla-calendario">
                     <thead>
                         <tr><th>L</th><th>M</th><th>X</th><th>J</th><th>V</th><th>S</th><th>D</th></tr>
                     </thead>
-                    <tbody>
+                    <tbody id="cuerpo-calendario">
                         <tr><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td></tr>
                         <tr><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr>
                         <tr><td>9</td><td>10</td><td><span class="dia-activo">11</span></td><td>12</td><td>13</td><td>14</td><td>15</td></tr>
@@ -32,19 +33,21 @@
                 </table>
             </section>
 
-            <section class="tarjeta-blanca">
-                <p class="fecha-agenda">Miércoles 11 de febrero</p>
-                <div class="cita-pro">
-                    <span><strong>9:00</strong> - Marta S.</span>
-                    <span class="modalidad">(Presencial)</span>
-                </div>
-                <div class="cita-pro">
-                    <span><strong>11:30</strong> - Jorge G.</span>
-                    <span class="modalidad">(Online)</span>
+            <section class="tarjeta-blanca" id="seccion-citas-dia">
+                <p class="fecha-agenda" id="fecha-seleccionada">Miércoles 11 de febrero</p>
+                <div id="lista-citas-dia">
+                    <div class="cita-pro">
+                        <span><strong>9:00</strong> - Marta S.</span>
+                        <span class="modalidad">(Presencial)</span>
+                    </div>
+                    <div class="cita-pro">
+                        <span><strong>11:30</strong> - Jorge G.</span>
+                        <span class="modalidad">(Online)</span>
+                    </div>
                 </div>
             </section>
 
-            <button type="button" class="boton-oscuro">+ Cerrar agenda</button>
+            <button type="button" id="btn-cerrar-agenda" class="boton-oscuro">+ Cerrar agenda</button>
         </main>
 
         <nav class="menu-inferior" aria-label="Menú principal">
