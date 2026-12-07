@@ -29,7 +29,15 @@
         var estado = document.createElement("span");
         estado.className = "estado-admin " + (profesional.verificado ? "verificado" : "pendiente");
         estado.textContent = profesional.verificado ? "Verificado" : "Pendiente";
-        cabecera.appendChild(nombre);
+        var persona = document.createElement("div");
+        persona.className = "persona-admin";
+        var foto = document.createElement("div");
+        foto.className = "foto-admin";
+        foto.setAttribute("aria-hidden", "true");
+        ponerFotoPersona(foto, texto(profesional.nombre, "") + " " + texto(profesional.apellidos, ""));
+        persona.appendChild(foto);
+        persona.appendChild(nombre);
+        cabecera.appendChild(persona);
         cabecera.appendChild(estado);
         tarjeta.appendChild(cabecera);
 

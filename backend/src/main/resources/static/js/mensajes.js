@@ -227,7 +227,9 @@
                 enlace.href = "chat.html?con=" + encodeURIComponent(c.id);
                 if (estaSinLeer(rol, c)) { enlace.classList.add("sin-leer"); }
 
-                enlace.appendChild(crear("div", "avatar-chat", iniciales(c.nombre)));
+                var avatar = crear("div", "avatar-chat", iniciales(c.nombre));
+                ponerFotoPersona(avatar, c.nombre);
+                enlace.appendChild(avatar);
 
                 var texto = crear("div", "texto-conversacion");
                 var cabecera = crear("div", "cabecera-conversacion");
@@ -281,7 +283,10 @@
         var fotoEl = document.getElementById("chat-foto");
         if (nombreEl) { nombreEl.textContent = conversacion.nombre; }
         if (detalleEl) { detalleEl.textContent = conversacion.detalle || ""; }
-        if (fotoEl) { fotoEl.textContent = iniciales(conversacion.nombre); }
+        if (fotoEl) {
+            fotoEl.textContent = iniciales(conversacion.nombre);
+            ponerFotoPersona(fotoEl, conversacion.nombre);
+        }
 
         var zona = document.getElementById("mensajes-chat");
         if (!zona) { return; }

@@ -134,6 +134,9 @@
         var perfil = datos.perfil && typeof datos.perfil === "object" ? datos.perfil : datos;
 
         actualizarTextoSiExiste("perfil-nombre", perfil.nombre);
+        if (!leer(CLAVE_FOTO) && perfil.nombre) {
+            ponerFotoPersona(document.getElementById("foto-perfil"), perfil.nombre);
+        }
         actualizarTextoSiExiste("dato-nombre", perfil.nombre);
         actualizarTextoSiExiste("dato-correo", perfil.correo || perfil.email);
         actualizarTextoSiExiste("dato-telefono", perfil.telefono);
@@ -149,7 +152,15 @@
 
     document.addEventListener("DOMContentLoaded", function () {
         var fotoGuardada = leer(CLAVE_FOTO);
-        if (fotoGuardada) { ponerFoto(fotoGuardada); }
+        if (fotoGuardada) {
+            ponerFoto(fotoGuardada);
+        } else {
+            // Sin foto subida se pone la ilustración que le toca por su nombre
+            var nombrePerfil = document.getElementById("perfil-nombre");
+            if (nombrePerfil) {
+                ponerFotoPersona(document.getElementById("foto-perfil"), nombrePerfil.textContent);
+            }
+        }
 
         var inputFoto = document.getElementById("archivo-foto");
         if (inputFoto) {

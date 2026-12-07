@@ -245,6 +245,7 @@
             if (siguiente) {
                 if (avatarEl && siguiente.nombre) {
                     avatarEl.textContent = obtenerIniciales(siguiente.nombre);
+                    ponerFotoPersona(avatarEl, siguiente.nombre);
                 }
                 if (nombrePacEl && siguiente.nombre) {
                     nombrePacEl.textContent = siguiente.nombre;
@@ -433,6 +434,7 @@
                 avatar.className = "avatar";
                 avatar.setAttribute("aria-hidden", "true");
                 avatar.textContent = obtenerIniciales(nombre);
+                ponerFotoPersona(avatar, nombre);
 
                 var info = document.createElement("div");
                 var h3 = document.createElement("h3");

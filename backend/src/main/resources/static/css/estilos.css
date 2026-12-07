@@ -385,3 +385,12 @@ form {
     border-color: var(--azul);
     box-shadow: 0 0 0 2px rgba(47, 111, 159, 0.25);
 }
+
+/* Foto de una persona (sustituye a las iniciales) */
+.con-foto {
+    background-color: #e8f3ee;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    color: transparent;
+}

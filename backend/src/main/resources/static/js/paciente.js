@@ -186,8 +186,9 @@ function tarjetaProfesional(p, esBoton) {
     var tarjeta = crear(esBoton ? "button" : "div", "profesional");
     if (esBoton) { tarjeta.type = "button"; }
 
-    // Aquí iría <img> con la foto del profesional cuando se exporte desde Figma.
-    tarjeta.appendChild(crear("div", "foto", iniciales(p.nombre)));
+    var foto = crear("div", "foto", iniciales(p.nombre));
+    ponerFotoPersona(foto, p.nombre);
+    tarjeta.appendChild(foto);
 
     var info = crear("div", "info");
     info.appendChild(crear("b", "", p.nombre));
@@ -546,6 +547,7 @@ function paginaAgenda() {
         var fotoEl = document.getElementById("agenda-foto");
         if (fotoEl) {
             fotoEl.textContent = iniciales(citaObj.nombre);
+            ponerFotoPersona(fotoEl, citaObj.nombre);
         }
     }
 
@@ -648,6 +650,7 @@ function paginaDetalles() {
         .toLowerCase().replace(/\s+/g, "") + "@email.com";
 
     document.getElementById("detalle-foto").textContent = iniciales(cita.nombre);
+    ponerFotoPersona(document.getElementById("detalle-foto"), cita.nombre);
     ponerTexto("detalle-nombre", cita.nombre);
     ponerTexto("detalle-especialidad-titulo", cita.especialidad);
     ponerTexto("detalle-correo", correo);
