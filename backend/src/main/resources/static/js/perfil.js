@@ -122,6 +122,33 @@
         lector.readAsDataURL(archivo);
     }
 
+    // Escribe un dato del perfil; si viene vacío se indica en lugar de dejar el del HTML
+    function ponerDato(id, valor) {
+        var el = document.getElementById(id);
+        if (!el) { return; }
+        var texto = (valor === undefined || valor === null) ? "" : String(valor).trim();
+        el.textContent = texto !== "" ? texto : "Sin indicar";
+    }
+
+    // "1995-03-14" -> "14/03/1995"
+    function formatearFecha(fecha) {
+        if (!fecha) { return ""; }
+        var partes = String(fecha).split("-");
+        return partes.length === 3 ? partes[2] + "/" + partes[1] + "/" + partes[0] : String(fecha);
+    }
+
+    // "600123456" -> "600 123 456"
+    function formatearTelefono(telefono) {
+        var numeros = String(telefono || "").replace(/\s/g, "");
+        return /^\d{9}$/.test(numeros) ? numeros.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3") : numeros;
+    }
+
+    // La tarjeta sanitaria se enseña en grupos de 4 para que se lea mejor
+    function formatearTarjeta(tarjeta) {
+        var texto = String(tarjeta || "").replace(/\s/g, "");
+        return texto.replace(/(.{4})(?=.)/g, "$1 ");
+    }
+
     function actualizarTextoSiExiste(id, valor) {
         var el = document.getElementById(id);
         if (el && valor !== undefined && valor !== null && String(valor).trim() !== "") {
@@ -132,17 +159,29 @@
     function aplicarDatosPerfil(datos) {
         if (!datos || typeof datos !== "object") { return; }
         var perfil = datos.perfil && typeof datos.perfil === "object" ? datos.perfil : datos;
+        var apellidos = perfil.apellidos ? String(perfil.apellidos).trim() : "";
+        var nombreCompleto = (String(perfil.nombre || "") + " " + apellidos).trim();
 
-        actualizarTextoSiExiste("perfil-nombre", perfil.nombre);
-        if (!leer(CLAVE_FOTO) && perfil.nombre) {
-            ponerFotoPersona(document.getElementById("foto-perfil"), perfil.nombre);
+        // Arriba se pone el nombre y el primer apellido
+        actualizarTextoSiExiste("perfil-nombre", (String(perfil.nombre || "") + " " + apellidos.split(" ")[0]).trim());
+        if (!leer(CLAVE_FOTO) && nombreCompleto) {
+            ponerFotoPersona(document.getElementById("foto-perfil"), nombreCompleto);
         }
-        actualizarTextoSiExiste("dato-nombre", perfil.nombre);
-        actualizarTextoSiExiste("dato-correo", perfil.correo || perfil.email);
-        actualizarTextoSiExiste("dato-telefono", perfil.telefono);
-        actualizarTextoSiExiste("dato-especialidad", perfil.especialidad);
-        actualizarTextoSiExiste("dato-colegiado", perfil.colegiado || perfil.numeroColegiado);
-        actualizarTextoSiExiste("dato-ciudad", perfil.ciudad);
+
+        // Datos comunes a los dos roles
+        ponerDato("dato-nombre", nombreCompleto);
+        ponerDato("dato-correo", perfil.correo || perfil.email);
+        ponerDato("dato-telefono", formatearTelefono(perfil.telefono));
+
+        // Datos del paciente
+        ponerDato("dato-nacimiento", formatearFecha(perfil.fechaNacimiento));
+        ponerDato("dato-tarjeta", formatearTarjeta(perfil.tarjetaSanitaria));
+        ponerDato("dato-cp", perfil.codigoPostal);
+
+        // Datos del profesional
+        ponerDato("dato-especialidad", perfil.especialidad);
+        ponerDato("dato-colegiado", perfil.colegiado || perfil.numeroColegiado);
+        ponerDato("dato-ciudad", perfil.ciudad);
 
         if (perfil.notaMedia !== undefined && perfil.totalResenas !== undefined) {
             var notaFormateada = String(perfil.notaMedia).replace(".", ",");
@@ -151,15 +190,10 @@
     }
 
     document.addEventListener("DOMContentLoaded", function () {
+        // Si no hay foto subida, la ilustración se pone al cargar el nombre desde la API
         var fotoGuardada = leer(CLAVE_FOTO);
         if (fotoGuardada) {
             ponerFoto(fotoGuardada);
-        } else {
-            // Sin foto subida se pone la ilustración que le toca por su nombre
-            var nombrePerfil = document.getElementById("perfil-nombre");
-            if (nombrePerfil) {
-                ponerFotoPersona(document.getElementById("foto-perfil"), nombrePerfil.textContent);
-            }
         }
 
         var inputFoto = document.getElementById("archivo-foto");
@@ -194,13 +228,19 @@
             });
         });
 
-        // Intenta cargar los datos personales desde el backend; si falla, conserva los del HTML
+        // Carga los datos personales del usuario que ha iniciado sesión
         peticionApi("/api/" + rol + "/perfil")
             .then(function (datosApi) {
                 aplicarDatosPerfil(datosApi);
             })
             .catch(function (err) {
-                console.warn("Usando datos de perfil de respaldo; API no disponible:", err.message);
+                console.warn("No se han podido cargar los datos del perfil:", err.message);
+                actualizarTextoSiExiste("perfil-nombre", "Mi cuenta");
+                if (aviso) {
+                    aviso.textContent = err.status === 401 || err.status === 403
+                        ? "Tu sesión ha caducado. Vuelve a iniciar sesión para ver tus datos."
+                        : "No se han podido cargar tus datos. Inténtalo de nuevo más tarde.";
+                }
             });
     });
 

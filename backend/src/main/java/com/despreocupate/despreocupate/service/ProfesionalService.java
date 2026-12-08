@@ -219,6 +219,8 @@ public class ProfesionalService {
         datos.put("telefono", usuario.getTelefono());
         datos.put("rol", usuario.getRol());
         datos.put("especialidad", profesional.getEspecialidad());
+        datos.put("numeroColegiado", profesional.getNumeroColegiado());
+        datos.put("ciudad", profesional.getCiudad());
         return datos;
     }
 
