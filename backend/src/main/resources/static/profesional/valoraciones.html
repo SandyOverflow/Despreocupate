@@ -6,18 +6,19 @@
     <title>Mis valoraciones</title>
     <link rel="stylesheet" href="../css/estilos.css">
     <link rel="stylesheet" href="../css/profesional.css">
+    <link rel="stylesheet" href="../css/escritorio.css">
     <script src="../js/fotos.js" defer></script>
     <script src="../js/mensajes.js" defer></script>
     <script src="../js/profesional.js" defer></script>
 </head>
 <body data-pagina="valoraciones-pro">
 
-    <div class="contenedor-app">
+    <div class="contenedor-app panel-app">
         <header class="cabecera">
             <h1>Mis valoraciones</h1>
         </header>
 
-        <main class="contenido-panel">
+        <main class="contenido-panel pagina-valoraciones">
             <section class="tarjeta-blanca resumen-valoraciones" id="resumen-valoraciones">
                 <div class="nota-media"><span id="nota-media-valor">4,8</span> <span class="nota-maxima">/ 5</span></div>
                 <div class="estrellas" id="estrellas-media" aria-hidden="true">★★★★★</div>
@@ -48,6 +49,8 @@
         </main>
 
         <nav class="menu-inferior" aria-label="Menú principal">
+            <!-- Logo: solo se ve en el ordenador, cuando el menú pasa arriba -->
+            <a href="inicio.html" class="marca-menu"><img src="../img/logo.png" alt="DesPreocúpate+, ir al inicio"></a>
             <a href="inicio.html"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Inicio</span></a>
             <a href="valoraciones.html" class="activo"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Valoraciones</span></a>
             <a href="agenda.html"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Agenda</span></a>

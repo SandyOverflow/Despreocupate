@@ -1,0 +1,371 @@
+/* Versión de escritorio de DesPreocúpate+.
+   La app está pensada primero para el móvil (mobile first). Este archivo se carga
+   el último en todas las páginas y solo actúa a partir de 900px de ancho:
+   - el menú inferior pasa a ser una barra de navegación arriba, con el logo,
+   - el contenido ocupa el ancho de la ventana (hasta 1100px, centrado),
+   - algunas pantallas reparten su contenido en dos columnas.
+   En el móvil no cambia nada. */
+
+/* El logo del menú solo se usa en el ordenador */
+.menu-inferior .marca-menu {
+    display: none;
+}
+
+@media (min-width: 900px) {
+
+    /* El fondo de la app pasa a toda la página */
+    body {
+        background: #c4f0ec linear-gradient(to bottom, #e6ebf8 0%, #c4f0ec 100%) no-repeat;
+    }
+
+    /* ---------- Pantallas de acceso: una caja centrada ---------- */
+    .contenedor-app:not(.panel-app) {
+        max-width: 460px;
+        min-height: 0;
+        margin: 40px 0;
+        border-radius: 18px;
+        box-shadow: 0 6px 24px rgba(43, 95, 117, 0.18);
+    }
+
+    /* ---------- Pantallas con menú: ocupan toda la ventana ---------- */
+    .contenedor-app.panel-app,
+    .contenedor-app.panel-app:has(> .contenido-panel) {
+        max-width: none;
+        height: auto;
+        min-height: 100vh;
+        background: none;
+        box-shadow: none;
+        overflow: visible;
+    }
+
+    .contenedor-app.panel-app > .contenido-panel {
+        width: 100%;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 32px 24px 56px;
+        gap: 18px;
+        overflow: visible;
+    }
+
+    /* Pantallas de lectura o con formularios: no hace falta tanto ancho */
+    .contenedor-app.panel-app > .contenido-estrecho {
+        max-width: 760px;
+    }
+
+    /* ---------- Barra de navegación ---------- */
+    .menu-inferior {
+        order: -1;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        margin-top: 0;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 4px;
+        /* Mismo ancho que el contenido: 1100px centrados */
+        padding: 10px max(24px, calc((100% - 1100px) / 2 + 24px));
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .menu-inferior a {
+        flex: none;
+        flex-direction: row;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 20px;
+        font-size: var(--texto-sm);
+    }
+
+    .menu-inferior a:hover {
+        background-color: #eefafb;
+    }
+
+    .menu-inferior a.activo:hover {
+        background-color: #ddf7f9;
+    }
+
+    .menu-inferior svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .menu-inferior .marca-menu {
+        display: block;
+        margin-right: auto;
+        padding: 0;
+    }
+
+    .menu-inferior .marca-menu:hover {
+        background: none;
+    }
+
+    .marca-menu img {
+        display: block;
+        height: 44px;
+    }
+
+    /* Contador de mensajes sin leer, junto al icono */
+    .menu-inferior .insignia {
+        top: 0;
+        right: auto;
+        left: 24px;
+    }
+
+    /* ---------- Cabecera con el título de cada pantalla ---------- */
+    .panel-app > .cabecera {
+        padding: 22px max(24px, calc((100% - 1100px) / 2 + 24px));
+        text-align: left;
+    }
+
+    .panel-app > .cabecera h1 {
+        font-size: 1.75rem;
+    }
+
+    .panel-app > .cabecera .atras {
+        position: static;
+        display: inline-block;
+        transform: none;
+        margin-right: 14px;
+        vertical-align: middle;
+    }
+
+    .panel-app > .cabecera:has(.atras) h1 {
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    /* ---------- Inicio del paciente ---------- */
+    .cabecera-inicio {
+        flex-direction: row;
+        justify-content: center;
+        gap: 24px;
+        padding: 28px 24px;
+    }
+
+    .cabecera-inicio .logo-tarjeta img {
+        width: 170px;
+    }
+
+    .lema {
+        font-size: var(--texto-base);
+        padding: 10px 22px;
+    }
+
+    /* En las pantallas en columnas, las filas no se estiran para llenar el alto */
+    .inicio-paciente,
+    .inicio-profesional,
+    .agenda-paciente,
+    .agenda-profesional,
+    .pagina-perfil,
+    .pagina-valoraciones {
+        align-content: start;
+    }
+
+    .inicio-paciente {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .inicio-paciente .saludo,
+    .inicio-paciente .titulo-seccion,
+    .inicio-paciente .accesos {
+        grid-column: 1 / -1;
+    }
+
+    .inicio-paciente .proxima-cita {
+        grid-row: 2;
+        grid-column: 1;
+    }
+
+    .inicio-paciente .banner-historial {
+        grid-row: 2;
+        grid-column: 2;
+        height: 100%;
+    }
+
+    .accesos {
+        gap: 16px;
+    }
+
+    .acceso {
+        padding: 22px 10px 18px;
+        font-size: var(--texto-sm);
+        gap: 10px;
+    }
+
+    .acceso svg {
+        width: 40px;
+        height: 40px;
+    }
+
+    .acceso:hover {
+        background-color: #f0fffd;
+    }
+
+    /* ---------- Buscador y reserva ---------- */
+    .rejilla-categorias {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .rejilla-profesionales {
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .profesional .info,
+    .profesional .info small {
+        font-size: var(--texto-sm);
+    }
+
+    .profesional .info b {
+        font-size: var(--texto-base);
+    }
+
+    .lista-horas {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    .contenido-panel > .boton-centrado {
+        align-self: flex-start;
+    }
+
+    .contenido-estrecho > .boton-centrado,
+    .contenido-estrecho .boton-centrado {
+        align-self: center;
+    }
+
+    /* ---------- Agenda: calendario a la izquierda y citas a la derecha ---------- */
+    .agenda-paciente,
+    .agenda-profesional {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+        column-gap: 28px;
+    }
+
+    .agenda-paciente .calendario,
+    .agenda-profesional .calendario-pro {
+        grid-column: 1;
+        grid-row: span 10;
+    }
+
+    .agenda-paciente > :not(.calendario),
+    .agenda-profesional > :not(.calendario-pro) {
+        grid-column: 2;
+    }
+
+    .calendario td,
+    .calendario-pro td {
+        height: 44px;
+    }
+
+    /* ---------- Mi perfil: foto a la izquierda y datos a la derecha ---------- */
+    .pagina-perfil {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        align-items: start;
+        column-gap: 32px;
+    }
+
+    .pagina-perfil .cabecera-perfil {
+        grid-column: 1;
+        grid-row: span 10;
+        background-color: #fff;
+        border-radius: 16px;
+        padding: 28px 20px;
+    }
+
+    .pagina-perfil > :not(.cabecera-perfil) {
+        grid-column: 2;
+    }
+
+    .pagina-perfil .cerrar-sesion {
+        justify-self: start;
+    }
+
+    .foto-perfil {
+        width: 140px;
+        height: 140px;
+    }
+
+    /* ---------- Inicio del profesional ---------- */
+    .inicio-profesional {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: stretch;
+    }
+
+    .inicio-profesional .saludo-pro {
+        grid-column: 1 / -1;
+        text-align: left;
+    }
+
+    /* ---------- Pacientes, valoraciones y administración ---------- */
+    .pagina-pacientes #lista-pacientes {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .pagina-pacientes .buscador {
+        max-width: 480px;
+    }
+
+    .pagina-valoraciones {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        align-items: start;
+        column-gap: 28px;
+    }
+
+    .pagina-valoraciones .resumen-valoraciones {
+        grid-row: span 10;
+    }
+
+    .pagina-valoraciones > :not(.resumen-valoraciones) {
+        grid-column: 2;
+    }
+
+    .pagina-admin .lista-admin {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 16px;
+    }
+
+    /* ---------- Asistente: ventana abajo a la derecha ---------- */
+    body:has(.panel-app) .panel-asistente {
+        left: auto;
+        right: 24px;
+        transform: none;
+        max-width: 380px;
+        z-index: 60;
+    }
+
+    /* ---------- Chat ---------- */
+    .panel-app > .cabecera-chat {
+        padding-left: max(24px, calc((100% - 900px) / 2 + 24px));
+        padding-right: max(24px, calc((100% - 900px) / 2 + 24px));
+    }
+
+    .mensajes-chat {
+        width: 100%;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 28px 24px;
+    }
+
+    .burbuja {
+        max-width: 60%;
+    }
+
+    .formulario-chat {
+        position: sticky;
+        bottom: 0;
+        padding: 14px max(24px, calc((100% - 900px) / 2 + 24px));
+    }
+}

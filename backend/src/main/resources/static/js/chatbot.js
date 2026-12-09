@@ -110,9 +110,9 @@
 
     // ---------- Colocar el botón y el panel ----------
 
-    // En el móvil la app ocupa toda la pantalla, pero en el ordenador es una caja de 400px
-    // centrada que no llega al borde de abajo. Por eso calculamos la posición a partir del
-    // contenedor y del menú: el botón queda siempre encima del menú y dentro de la caja.
+    // En el móvil la app ocupa toda la pantalla y el menú está abajo, así que el botón va
+    // encima del menú. En el ordenador el menú está arriba (escritorio.css) y las pantallas
+    // de acceso son una caja centrada: el botón va abajo a la derecha, dentro de la caja.
     function colocar() {
         var contenedor = document.querySelector(".contenedor-app");
         var menu = document.querySelector(".menu-inferior");
@@ -123,7 +123,8 @@
         var caja = contenedor.getBoundingClientRect();
         var limiteAbajo = Math.min(caja.bottom, altoVentana);
 
-        var bordeBoton = menu ? Math.min(menu.getBoundingClientRect().top, altoVentana) : limiteAbajo;
+        var menuAbajo = menu && menu.getBoundingClientRect().top > altoVentana / 2;
+        var bordeBoton = menuAbajo ? Math.min(menu.getBoundingClientRect().top, altoVentana) : limiteAbajo;
         botonAbrir.style.bottom = (altoVentana - bordeBoton + 16) + "px";
         botonAbrir.style.right = (window.innerWidth - caja.right + 16) + "px";
 
