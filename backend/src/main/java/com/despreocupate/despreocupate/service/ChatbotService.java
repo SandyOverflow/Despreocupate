@@ -70,8 +70,9 @@ public class ChatbotService {
 			new Tema(
 					List.of("pago", "pagar", "paga", "pague", "tarjeta", "cobr", "precio", "cuesta", "cuanto vale", "factura",
 							"reembols", "devolucion", "dinero", "bizum"),
-					"El pago se hace con tarjeta en la pantalla de pago, justo después de elegir día y hora. "
-					+ "Allí verás el resumen de la reserva con el precio por sesión de cada profesional. "
+					"El pago se hace con tarjeta justo después de elegir día y hora. Primero verás el resumen "
+					+ "de la reserva con el precio de la sesión y, al pulsar \"Pagar con tarjeta\", irás a la página "
+					+ "segura de Stripe. Tus datos de la tarjeta no pasan por DesPreocúpate+. "
 					+ "Cuando el pago se completa aparece la confirmación y la cita se añade a tu agenda.",
 					List.of("¿Cómo reservo una cita?", "¿Mis datos están protegidos?")),
 			new Tema(

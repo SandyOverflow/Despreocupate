@@ -388,51 +388,6 @@
     width: 200px;
 }
 
-.formulario-tarjeta {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    width: 100%;
-    background-color: #abd8f8;
-    border-radius: 14px;
-    padding: 14px;
-    font-size: var(--texto-sm);
-}
-
-.formulario-tarjeta .fila-tarjeta {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.formulario-tarjeta label {
-    width: 88px;
-    flex-shrink: 0;
-    font-size: var(--texto-sm);
-    font-weight: bold;
-}
-
-.formulario-tarjeta input {
-    flex-grow: 1;
-    min-width: 0;
-    border: 1px solid transparent;
-    border-radius: 12px;
-    background-color: #f2f2f2;
-    color: var(--texto);
-    padding: 8px 12px;
-    outline: none;
-}
-
-.formulario-tarjeta input:focus {
-    border-color: var(--azul);
-    box-shadow: 0 0 0 2px rgba(47, 111, 159, 0.25);
-}
-
-.formulario-tarjeta .corto input {
-    flex-grow: 0;
-    width: 90px;
-}
-
 .nota-pago {
     margin: 0;
     font-size: var(--texto-xs);

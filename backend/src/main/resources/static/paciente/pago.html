@@ -28,31 +28,11 @@
                 <span id="pago-fecha"></span>
                 <span id="pago-hora"></span>
                 <p class="total-pago">Total: <strong id="pago-total"></strong></p>
-
-                <form class="formulario-tarjeta" id="formulario-pago" novalidate>
-                    <span>Tarjeta bancaria</span>
-                    <div class="fila-tarjeta">
-                        <label for="titular">Titular</label>
-                        <input type="text" id="titular" autocomplete="cc-name">
-                    </div>
-                    <div class="fila-tarjeta">
-                        <label for="numero">Número</label>
-                        <input type="text" id="numero" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000">
-                    </div>
-                    <div class="fila-tarjeta corto">
-                        <label for="caducidad">Caducidad</label>
-                        <input type="text" id="caducidad" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA">
-                    </div>
-                    <div class="fila-tarjeta corto">
-                        <label for="cvc">CVC</label>
-                        <input type="text" id="cvc" inputmode="numeric" maxlength="3" autocomplete="cc-csc">
-                    </div>
-                </form>
             </section>
 
             <p class="aviso" id="aviso" role="alert"></p>
-            <button type="submit" form="formulario-pago" class="boton-azul boton-centrado">Confirmar y realizar pago</button>
-            <p class="nota-pago">Pago simulado: los datos de la tarjeta no se envían ni se guardan.</p>
+            <button type="button" id="boton-pagar" class="boton-azul boton-centrado">Pagar con tarjeta</button>
+            <p class="nota-pago">El pago se hace en la página segura de Stripe (en modo de prueba, no se cobra nada de verdad). Para probarlo puedes usar la tarjeta 4242 4242 4242 4242, cualquier fecha futura y cualquier CVC.</p>
         </main>
 
         <nav class="menu-inferior" aria-label="Menú principal">

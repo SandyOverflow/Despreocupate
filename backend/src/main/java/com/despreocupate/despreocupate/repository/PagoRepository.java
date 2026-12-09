@@ -9,4 +9,7 @@ public interface PagoRepository extends JpaRepository<Pago, Integer> {
 
     // Un pago solo lo puede ver o confirmar el paciente que lo hizo
     Optional<Pago> findByIdPagoAndPacienteIdPaciente(Integer idPago, Integer idPaciente);
+
+    // El pago de una cita
+    Optional<Pago> findFirstByCitaIdCita(Integer idCita);
 }

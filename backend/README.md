@@ -52,13 +52,32 @@ Para que el paciente pueda elegir al reservar, hay dos profesionales verificados
 
 Todos los correos terminan en `despreocupate.es`.
 
-## Reserva y pago
+## Reserva y pago (Stripe)
+
+El pago de las citas se hace con **Stripe Checkout en modo de prueba**: el paciente paga en la página de Stripe, así que los datos de la tarjeta nunca pasan por nuestro servidor.
 
 1. `reserva.html` carga los profesionales verificados de la especialidad (`GET /api/profesionales?especialidad=...`) y las horas que ya tienen ocupadas (`GET /api/profesionales/{id}/horas-ocupadas?fecha=...`). El paciente elige profesional, día, hora libre y modalidad.
-2. `pago.html` pide los datos de la tarjeta y los comprueba en el navegador. **El pago es simulado**: los datos de la tarjeta no se envían ni se guardan. Al servidor solo se manda la reserva (`POST /api/pagos`).
-3. `PagoService` comprueba que el profesional está verificado, que la fecha es posterior a hoy y que la hora sigue libre, y guarda la cita como *confirmada* y el pago como *pagado* con la tarifa del profesional.
+2. `pago.html` enseña el resumen y, al pulsar *Pagar con tarjeta*, llama a `POST /api/pagos/checkout`. El servidor comprueba la reserva, guarda la cita y el pago como *pendiente* (así nadie más coge esa hora) y crea la página de pago de Stripe, que caduca a los 30 minutos.
+3. Al pagar, Stripe vuelve a `pago-exitoso.html?session_id=...`, que llama a `GET /api/pagos/confirmar`. Además, Stripe avisa al servidor en `POST /api/pagos/webhook`. Las dos vías dejan la cita *confirmada* y el pago *pagado* (si llegan las dos, la segunda no cambia nada).
+4. Si el paciente vuelve atrás desde Stripe (`POST /api/pagos/{id}/cancelar`) o la página de pago caduca (aviso `checkout.session.expired`), la cita se cancela y la hora queda libre otra vez.
 
-Conectar una pasarela de pago real (por ejemplo, Stripe) queda como mejora futura. Las pruebas de la reserva están en `PagoServiceTest`:
+Para probarlo se usa la tarjeta de prueba `4242 4242 4242 4242`, con cualquier fecha futura y cualquier CVC.
+
+### Configuración
+
+Las claves **no se escriben en el código** (el repositorio es público). Se ponen como variables de entorno, en local y en Northflank:
+
+| Variable | Valor |
+|---|---|
+| `STRIPE_SECRET_KEY` | Clave secreta de prueba (`sk_test_...`), o mejor una clave restringida (`rk_test_...`) con permiso de escritura en *Checkout Sessions* y *Refunds* |
+| `STRIPE_WEBHOOK_SECRET` | Secreto de firma del webhook (`whsec_...`) |
+| `APP_URL` | Dirección pública de la aplicación (en local, `http://localhost:8080`) |
+
+Para el webhook, en el panel de Stripe: *Desarrolladores → Webhooks → Añadir destino*, con la URL `https://<dirección de la app>/api/pagos/webhook` y los eventos `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` y `checkout.session.expired`. Al crearlo, Stripe enseña el secreto de firma que va en `STRIPE_WEBHOOK_SECRET`.
+
+En local se pueden recibir los avisos con la CLI de Stripe: `stripe listen --forward-to localhost:8080/api/pagos/webhook` (al arrancar enseña el `whsec_...` que hay que usar).
+
+Las pruebas de la reserva están en `PagoServiceTest` (no se conectan a Stripe):
 
 ```bash
 mvnw.cmd test -Dtest=PagoServiceTest
@@ -116,7 +135,7 @@ Configuración del servicio (*Create new → Service → Combined service*, cone
 | Dockerfile location | `/backend/Dockerfile` |
 | Build context | `/backend` |
 | Puerto | `8080`, HTTP, público |
-| Variables de entorno | `DB_PASSWORD` = contraseña de Aiven |
+| Variables de entorno | `DB_PASSWORD` = contraseña de Aiven, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` y `APP_URL` (ver *Reserva y pago*) |
 | Recursos | un plan gratuito con al menos 512 MB de memoria |
 
 Cada vez que se hace push a `main`, Northflank vuelve a compilar y publicar la aplicación.

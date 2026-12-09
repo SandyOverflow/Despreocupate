@@ -20,6 +20,10 @@ public interface CitaRepository extends JpaRepository<Cita, Integer> {
     boolean existsByProfesionalIdProfesionalAndFechaAndHoraAndEstadoNot(
             Integer idProfesional, LocalDate fecha, LocalTime hora, String estado);
 
+    // Citas que ya ocupan una hora concreta (para ver si es un pago a medias del mismo paciente)
+    List<Cita> findByProfesionalIdProfesionalAndFechaAndHoraAndEstadoNot(
+            Integer idProfesional, LocalDate fecha, LocalTime hora, String estado);
+
     // Citas de un profesional en un día (para saber qué horas están ocupadas)
     List<Cita> findByProfesionalIdProfesionalAndFechaAndEstadoNot(Integer idProfesional, LocalDate fecha, String estado);
 }

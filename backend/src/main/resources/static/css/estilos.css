@@ -70,6 +70,17 @@ textarea {
     overflow: hidden;
 }
 
+/* Las pantallas con menú inferior miden siempre lo mismo: si el contenido no cabe,
+   se desplaza solo la parte central y la cabecera y el menú se quedan en su sitio */
+.contenedor-app:has(> .contenido-panel) {
+    height: 700px;
+}
+
+.contenedor-app:has(> .contenido-panel) > .contenido-panel {
+    min-height: 0;
+    overflow-y: auto;
+}
+
 /* En el móvil la app ocupa toda la pantalla */
 @media (max-width: 480px) {
     body {
@@ -80,6 +91,12 @@ textarea {
     .contenedor-app {
         min-height: 100vh;
         box-shadow: none;
+    }
+
+    .contenedor-app:has(> .contenido-panel) {
+        min-height: 0;
+        height: 100vh;
+        height: 100dvh;
     }
 }
 

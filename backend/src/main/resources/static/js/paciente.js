@@ -427,9 +427,10 @@ function paginaReserva() {
     });
 }
 
-//  Pago (simulado) 
-// No hay pasarela de pago real: los datos de la tarjeta solo se comprueban aquí y no se envían
-// al servidor. Al servidor solo se manda la reserva, que se guarda como cita confirmada y pagada.
+//  Pago con Stripe
+// El paciente paga en la página de Stripe (Checkout), así que los datos de la tarjeta nunca
+// pasan por nuestra aplicación. Aquí solo se pide al servidor que prepare el pago y se
+// redirige a la página de Stripe. Al volver, pago-exitoso.html comprueba cómo ha ido.
 function paginaPago() {
     var reserva = leer(sessionStorage, "despreocupate_reserva");
     if (!reserva) {
@@ -443,37 +444,18 @@ function paginaPago() {
     ponerTexto("pago-total", reserva.precio + " €");
     document.getElementById("pago-profesional").appendChild(tarjetaProfesional(reserva, false));
 
-    // Formato cómodo de la tarjeta: grupos de 4 dígitos y MM/AA
-    var numero = document.getElementById("numero");
-    numero.addEventListener("input", function () {
-        var digitos = numero.value.replace(/\D/g, "").slice(0, 16);
-        numero.value = digitos.replace(/(\d{4})(?=\d)/g, "$1 ");
-    });
+    var aviso = document.getElementById("aviso");
+    var boton = document.getElementById("boton-pagar");
 
-    var caducidad = document.getElementById("caducidad");
-    caducidad.addEventListener("input", function () {
-        var digitos = caducidad.value.replace(/\D/g, "").slice(0, 4);
-        caducidad.value = digitos.length > 2 ? digitos.slice(0, 2) + "/" + digitos.slice(2) : digitos;
-    });
+    // Si viene de pulsar "volver" en Stripe, se anula ese intento para liberar la hora
+    var cancelado = new URLSearchParams(window.location.search).get("cancelado");
+    if (cancelado && typeof obtenerToken === "function" && obtenerToken()) {
+        apiFetch("/api/pagos/" + encodeURIComponent(cancelado) + "/cancelar", { method: "POST" })
+            .catch(function () { /* si falla, el pago caduca solo a los 30 minutos */ });
+        aviso.textContent = "Has cancelado el pago, así que la cita no se ha reservado. Puedes volver a intentarlo.";
+    }
 
-    document.getElementById("formulario-pago").addEventListener("submit", function (evento) {
-        evento.preventDefault();
-        var aviso = document.getElementById("aviso");
-        var mesTarjeta = parseInt(caducidad.value.slice(0, 2), 10);
-
-        if (document.getElementById("titular").value.trim().length < 3) {
-            aviso.textContent = "Escribe el nombre del titular.";
-            return;
-        } else if (numero.value.replace(/\s/g, "").length !== 16) {
-            aviso.textContent = "El número de tarjeta debe tener 16 dígitos.";
-            return;
-        } else if (!/^\d{2}\/\d{2}$/.test(caducidad.value) || mesTarjeta < 1 || mesTarjeta > 12) {
-            aviso.textContent = "La caducidad debe tener el formato MM/AA.";
-            return;
-        } else if (!/^\d{3}$/.test(document.getElementById("cvc").value)) {
-            aviso.textContent = "El CVC debe tener 3 dígitos.";
-            return;
-        }
+    boton.addEventListener("click", function () {
         aviso.textContent = "";
 
         // Sin servidor (profesionales de ejemplo): la reserva se guarda solo en el navegador
@@ -489,10 +471,10 @@ function paginaPago() {
             return;
         }
 
-        var botonSubmit = document.querySelector("button[form='formulario-pago']");
-        if (botonSubmit) { botonSubmit.disabled = true; }
+        boton.disabled = true;
+        boton.textContent = "Abriendo la página de pago…";
 
-        apiFetch("/api/pagos", {
+        apiFetch("/api/pagos/checkout", {
             method: "POST",
             body: JSON.stringify({
                 idProfesional: reserva.idProfesional,
@@ -501,28 +483,78 @@ function paginaPago() {
                 tipo: reserva.tipo
             })
         })
-            .then(function (pago) {
-                guardar(localStorage, "despreocupate_cita", Object.assign({}, reserva, {
-                    idCita: pago.idCita,
-                    tipo: conMayuscula(pago.tipo || reserva.tipo || "online"),
-                    estado: conMayuscula(pago.estadoCita || "confirmada")
-                }));
-                borrar(sessionStorage, "despreocupate_reserva");
-                window.location.href = "pago-exitoso.html";
+            .then(function (respuesta) {
+                window.location.href = respuesta.url;
             })
             .catch(function (error) {
-                if (botonSubmit) { botonSubmit.disabled = false; }
-                aviso.textContent = error.message || "No se ha podido completar la reserva.";
+                boton.disabled = false;
+                boton.textContent = "Pagar con tarjeta";
+                aviso.textContent = error.message || "No se ha podido abrir la página de pago.";
             });
     });
 }
 
-//  Confirmación del pago 
-function paginaPagoExitoso() {
-    var cita = obtenerCita();
+//  Pago exitoso
+function mostrarCitaPagada(cita) {
     ponerTexto("exito-texto", "Tu cita con " + cita.nombre + " para " + cita.servicio + " ha sido confirmada");
-    document.getElementById("exito-profesional").appendChild(tarjetaProfesional(cita, false));
+    var contenedor = document.getElementById("exito-profesional");
+    contenedor.innerHTML = "";
+    contenedor.appendChild(tarjetaProfesional(cita, false));
     ponerTexto("exito-fecha", fechaLarga(cita.anio, cita.mes, cita.dia) + ", " + cita.hora);
+}
+
+function paginaPagoExitoso() {
+    var idSesion = new URLSearchParams(window.location.search).get("session_id");
+
+    // Reserva guardada solo en el navegador (profesionales de ejemplo)
+    if (!idSesion) {
+        mostrarCitaPagada(obtenerCita());
+        return;
+    }
+
+    var reserva = leer(sessionStorage, "despreocupate_reserva");
+    var intentos = 0;
+    ponerTexto("exito-titulo", "Comprobando el pago…");
+
+    // Stripe puede tardar unos segundos en confirmar el pago, así que se pregunta varias veces
+    function comprobar() {
+        intentos++;
+        apiFetch("/api/pagos/confirmar?session_id=" + encodeURIComponent(idSesion))
+            .then(function (pago) {
+                if (pago.estadoPago === "pagado") {
+                    var partes = String(pago.fecha).split("-");
+                    var cita = Object.assign({}, reserva || {}, {
+                        idCita: pago.idCita,
+                        nombre: (reserva && reserva.nombre) || pago.profesionalNombre,
+                        servicio: (reserva && reserva.servicio) || pago.especialidad,
+                        precio: (reserva && reserva.precio) || pago.importe,
+                        anio: parseInt(partes[0], 10),
+                        mes: parseInt(partes[1], 10) - 1,
+                        dia: parseInt(partes[2], 10),
+                        hora: String(pago.hora).slice(0, 5),
+                        tipo: conMayuscula(pago.tipo || "online"),
+                        estado: "Confirmada"
+                    });
+                    guardar(localStorage, "despreocupate_cita", cita);
+                    borrar(sessionStorage, "despreocupate_reserva");
+                    ponerTexto("exito-titulo", "¡Pago exitoso!");
+                    mostrarCitaPagada(cita);
+                } else if (pago.estadoPago === "reembolsado") {
+                    ponerTexto("exito-titulo", "Hora no disponible");
+                    ponerTexto("exito-texto", "Mientras pagabas, otro paciente reservó esa hora. Te hemos devuelto el dinero; elige otra hora, por favor.");
+                } else if (pago.estadoPago === "pendiente" && intentos < 5) {
+                    setTimeout(comprobar, 2000);
+                } else {
+                    ponerTexto("exito-titulo", "Pago no completado");
+                    ponerTexto("exito-texto", "No hemos podido confirmar el pago. Si se ha cobrado, la cita aparecerá en tu agenda en unos minutos.");
+                }
+            })
+            .catch(function (error) {
+                ponerTexto("exito-titulo", "Pago no completado");
+                ponerTexto("exito-texto", error.message || "No se ha podido comprobar el pago.");
+            });
+    }
+    comprobar();
 }
 
 //  Agenda 
@@ -624,8 +656,12 @@ function paginaAgenda() {
     if (tieneToken && typeof apiFetch === "function") {
         apiFetch("/api/paciente/citas", { method: "GET" })
             .then(function (lista) {
-                if (Array.isArray(lista) && lista.length > 0) {
-                    citasCargadas = lista.map(normalizarCitaBackend);
+                // Las citas canceladas (o los pagos que no se completaron) no se enseñan en la agenda
+                var activas = Array.isArray(lista) ? lista.filter(function (item) {
+                    return String(item.estado || "").toLowerCase() !== "cancelada";
+                }) : [];
+                if (activas.length > 0) {
+                    citasCargadas = activas.map(normalizarCitaBackend);
                     var primeraActiva = citasCargadas.find(function (item) {
                         return item.estado.toLowerCase() !== "cancelada";
                     }) || citasCargadas[0];
