@@ -749,3 +749,103 @@
     font-size: var(--texto-sm);
     color: var(--texto-suave);
 }
+
+/* ---------- Detalle de la cita: mensaje, videollamada y valoración ---------- */
+.enlace-mensaje {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 16px;
+    background-color: #fff;
+    color: var(--azul-oscuro);
+    font-weight: bold;
+    font-size: var(--texto-sm);
+    text-decoration: none;
+}
+
+.enlace-mensaje:hover {
+    background-color: #eefafb;
+}
+
+/* La tarjeta de la videollamada ahora es un botón */
+button.videollamada {
+    width: 100%;
+    border: none;
+    color: var(--texto);
+    cursor: pointer;
+}
+
+button.videollamada:hover:not(:disabled) {
+    background-color: #f0fffd;
+}
+
+button.videollamada:disabled {
+    cursor: default;
+    opacity: 0.7;
+}
+
+.valorar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.valorar h2 {
+    margin: 0;
+    font-size: var(--texto-base);
+}
+
+.estrellas-valorar {
+    display: flex;
+    gap: 4px;
+}
+
+.estrella-valorar {
+    border: none;
+    background: none;
+    padding: 0 2px;
+    font-size: 2rem;
+    line-height: 1;
+    color: #cfd6dd;
+    cursor: pointer;
+}
+
+.estrella-valorar.marcada {
+    color: #e0a800;
+}
+
+.estrella-valorar:focus-visible {
+    outline: 3px solid var(--azul);
+    border-radius: 6px;
+}
+
+.etiqueta-valorar {
+    font-size: var(--texto-sm);
+    font-weight: bold;
+}
+
+.valorar textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    resize: vertical;
+}
+
+.valorar .boton-azul {
+    align-self: flex-start;
+}
+
+.aviso-valoracion {
+    margin: 0;
+    min-height: 20px;
+    font-size: var(--texto-sm);
+    font-weight: bold;
+    color: var(--verde-oscuro);
+}
+
+/* Las clases de arriba ponen display:flex y si no, se seguirían viendo aunque estén ocultas */
+.videollamada[hidden],
+.valorar[hidden],
+.boton-ancho[hidden] {
+    display: none;
+}

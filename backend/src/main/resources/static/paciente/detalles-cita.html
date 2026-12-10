@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="../css/estilos.css">
     <link rel="stylesheet" href="../css/paciente.css">
     <link rel="stylesheet" href="../css/chatbot.css">
-    <link rel="stylesheet" href="../css/escritorio.css">
     <script src="../js/fotos.js" defer></script>
     <script src="../js/sesion.js" defer></script>
     <script src="../js/paciente.js" defer></script>
@@ -16,13 +15,13 @@
 </head>
 <body data-pagina="detalles">
 
-    <div class="contenedor-app panel-app">
+    <div class="contenedor-app">
         <header class="cabecera">
             <a class="atras" href="agenda.html" aria-label="Volver a la agenda"></a>
             <h1>Detalles de cita</h1>
         </header>
 
-        <main class="contenido-panel contenido-estrecho">
+        <main class="contenido-panel">
             <section class="ficha-cita">
                 <div class="encabezado">
                     <div class="foto" id="detalle-foto"></div>
@@ -32,8 +31,7 @@
                     </div>
                 </div>
                 <div class="contacto">
-                    <span>Contacto</span><br>
-                    <span id="detalle-correo" style="color:#000"></span>
+                    <a class="enlace-mensaje" id="detalle-escribir" href="mensajes.html">Escribir un mensaje</a>
                 </div>
                 <dl>
                     <dt>Fecha</dt><dd id="detalle-fecha"></dd>
@@ -44,18 +42,27 @@
                 </dl>
             </section>
 
-            <section class="tarjeta-blanca videollamada">
+            <!-- Solo para las citas online: abre la sala de Jitsi Meet de la cita -->
+            <button type="button" class="tarjeta-blanca videollamada" id="boton-videollamada" hidden>
                 <svg xmlns="http://www.w3.org/2000/svg" width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-                <div>Unirse a videollamada<br>Inicio en 15 minutos</div>
+                <span><strong>Unirse a videollamada</strong><br><span id="texto-videollamada"></span></span>
+            </button>
+
+            <!-- Valoración: aparece cuando la sesión ya ha tenido lugar -->
+            <section class="tarjeta-blanca valorar" id="seccion-valorar" hidden>
+                <h2 id="titulo-valorar">Valora tu sesión</h2>
+                <div class="estrellas-valorar" id="estrellas-valorar" role="radiogroup" aria-label="Puntuación de 1 a 5 estrellas"></div>
+                <label for="comentario-valoracion" class="etiqueta-valorar">Comentario (opcional)</label>
+                <textarea id="comentario-valoracion" maxlength="1000" rows="3" placeholder="¿Qué tal fue la sesión?"></textarea>
+                <button type="button" class="boton-azul" id="enviar-valoracion">Enviar valoración</button>
+                <p class="aviso-valoracion" id="aviso-valoracion" role="status"></p>
             </section>
 
-            <a class="boton-ancho reagendar" href="buscador.html">Reagendar</a>
+            <a class="boton-ancho reagendar" id="reagendar" href="buscador.html">Reagendar</a>
             <button type="button" class="boton-ancho cancelar" id="cancelar">Cancelar</button>
         </main>
 
         <nav class="menu-inferior" aria-label="Menú principal">
-            <!-- Logo: solo se ve en el ordenador, cuando el menú pasa arriba -->
-            <a href="inicio.html" class="marca-menu"><img src="../img/logo.png" alt="DesPreocúpate+, ir al inicio"></a>
             <a href="inicio.html"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Inicio</span></a>
             <a href="buscador.html"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Profesionales</span></a>
             <a href="agenda.html" class="activo"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Agenda</span></a>

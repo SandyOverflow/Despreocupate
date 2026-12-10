@@ -78,10 +78,10 @@ public class ChatbotService {
 			new Tema(
 					List.of("videollamada", "video", "online", "camara", "conectarme", "unirme",
 							"enlace de la sesion", "sesion online"),
-					"Las sesiones online se hacen por videollamada desde la propia aplicación. "
-					+ "Entra en Agenda, abre los detalles de la cita y pulsa el botón de unirte a la "
-					+ "videollamada unos minutos antes de la hora. También puedes acceder desde el chat "
-					+ "con tu profesional.",
+					"Las sesiones online se hacen por videollamada con Jitsi Meet, sin instalar nada. "
+					+ "Entra en Agenda, abre los detalles de la cita y pulsa «Unirse a videollamada» "
+					+ "unos minutos antes de la hora; se abre en otra pestaña. También puedes entrar "
+					+ "con el botón de la cámara del chat con tu profesional. La cita tiene que estar confirmada.",
 					List.of("Quiero cancelar una cita", "¿Cómo escribo a mi profesional?")),
 			new Tema(
 					List.of("privacidad", "proteg", "quien puede ver", "quien ve", "confidencial",
@@ -108,9 +108,15 @@ public class ChatbotService {
 					List.of("perfil", "contrasena", "foto", "correo", "telefono", "cuenta",
 							"notificacion", "cambiar mis datos", "cerrar sesion", "direccion"),
 					"Tus datos personales están en «Mi perfil», en el menú de abajo. Desde ahí puedes "
-					+ "cambiar tu foto, revisar tus datos, activar o desactivar las notificaciones "
-					+ "y cerrar sesión.",
+					+ "subir o quitar tu foto, cambiar la contraseña, ver tus pagos, activar o desactivar "
+					+ "las notificaciones y cerrar sesión.",
 					List.of("¿Mis datos están protegidos?", "¿Dónde veo mi historial?")),
+			new Tema(
+					List.of("valorar", "valoracion", "resena", "opinion", "estrellas", "puntuar"),
+					"Cuando ya has tenido una sesión, entra en Agenda, abre los detalles de esa cita "
+					+ "y en «Valora tu sesión» elige de 1 a 5 estrellas y, si quieres, deja un comentario. "
+					+ "Si cambias de opinión puedes actualizar tu valoración más adelante.",
+					List.of("¿Qué profesional necesito?", "¿Cómo escribo a mi profesional?")),
 			new Tema(
 					List.of("que profesional", "cual elijo", "no se a quien", "psicolog", "nutricion",
 							"fisio", "entrenador", "ansiedad", "estres", "dormir", "insomnio", "dieta",

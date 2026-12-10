@@ -20,7 +20,9 @@ DB_PASSWORD=tu_contraseña
 
 La configuración de lanzamiento de VS Code (`.vscode/launch.json`) carga ese archivo automáticamente.
 
-El esquema de la base de datos está en `Base_de_datos.sql` (para crear las tablas desde cero). Para actualizar una base de datos que ya tiene datos, usa `actualizar_bd.sql`: solo añade las columnas que falten y se puede ejecutar varias veces.
+El esquema de la base de datos está en `Base_de_datos.sql` (para crear las tablas desde cero). Para actualizar una base de datos que ya tiene datos, usa `actualizar_bd.sql`: solo añade las columnas y tablas que falten y se puede ejecutar varias veces.
+
+> **Importante:** JPA está en modo `validate`, así que antes de desplegar una versión con tablas nuevas hay que ejecutar `actualizar_bd.sql` en Aiven. Si falta una tabla (por ejemplo `foto_usuario` o `documento_profesional`) la aplicación no arranca.
 
 ## Seguridad
 
@@ -39,7 +41,7 @@ El script `usuarios_prueba.sql` crea un usuario por rol (se puede ejecutar varia
 | Profesional (sin verificar) | `nutricion.prueba@despreocupate.es` | `Profesional2026` | `profesional/agenda.html` |
 | Administrador | `admin@despreocupate.es` | `Admin2026` | `admin/inicio.html` |
 
-También crea una cita entre el paciente y el profesional (15/01/2027) y el historial del paciente. El profesional de Psicología queda verificado y el de Nutrición (Andrés Molina) queda pendiente para probar el panel del administrador.
+También crea una cita entre el paciente y el profesional (15/01/2027) y el historial del paciente. Además hay una cita online ya pasada (20/11/2026) para poder probar las valoraciones, unos mensajes entre Laura y Alejandro, y dos pacientes más que ya han valorado a Alejandro: Andrés Carmona (`paciente2.prueba@`) y Manuela Herrera (`paciente3.prueba@`), los dos con la contraseña `Paciente2026`. El profesional de Psicología queda verificado y el de Nutrición (Andrés Molina) queda pendiente para probar el panel del administrador.
 
 Para que el paciente pueda elegir al reservar, hay dos profesionales verificados de cada especialidad (todos con la contraseña `Profesional2026`):
 
@@ -90,7 +92,9 @@ Al iniciar sesión (`POST /api/auth/login`) el servidor devuelve un token que `j
 - **Paciente** (`/api/paciente/**`): su perfil, sus citas y su historial.
 - **Profesional** (`/api/profesional/**`): su perfil, su agenda, sus pacientes y el historial de los pacientes que tienen cita con él (el de otros pacientes devuelve 403).
 - **Administrador** (`/api/admin/**`): lista de profesionales y verificación (`PATCH /api/admin/profesionales/{id}/verificacion` con `{"verificado": true}`).
-- **Público** (`/api/profesionales/**`): profesionales verificados y horas ocupadas, sin datos personales. La reserva con pago (`/api/pagos`) pide la sesión del paciente.
+- **Público** (`/api/profesionales/**`): profesionales verificados (con su nota media) y horas ocupadas, sin datos personales. La reserva con pago (`/api/pagos`) pide la sesión del paciente.
+- **Paciente y profesional**: mensajes (`/api/mensajes`), cuenta (`/api/cuenta`) y videollamada (`/api/videollamada`). Las valoraciones (`/api/valoraciones`) las escribe el paciente y las lee el profesional.
+- **Fotos** (`GET /api/fotos/{idUsuario}`): la foto de perfil que haya subido cada usuario. Es pública, como la foto de un perfil en cualquier web.
 
 ## Asistente de la zona del paciente
 
@@ -106,6 +110,39 @@ Las pruebas unitarias están en `src/test/.../service/ChatbotServiceTest.java` y
 
 ```bash
 mvnw.cmd test -Dtest=ChatbotServiceTest
+```
+
+## Mensajes, valoraciones, cuenta y videollamada
+
+Todo va contra la base de datos y comprueba el token igual que el resto de la API.
+
+| Ruta | Para qué |
+|---|---|
+| `GET /api/mensajes` | Bandeja: una conversación por contacto, con el último mensaje y los sin leer. Salen también los contactos con cita aunque todavía no haya mensajes. |
+| `GET /api/mensajes/sin-leer` | Número para el globo rojo del menú. |
+| `GET /api/mensajes/{idContacto}` | Conversación completa (marca como leídos los mensajes recibidos). |
+| `POST /api/mensajes/{idContacto}` | Enviar `{"texto": "..."}` (máximo 2000 caracteres). |
+| `GET /api/valoraciones/mia?idProfesional=` | Si el paciente puede valorar y lo que ya puso. |
+| `POST /api/valoraciones` | Valorar `{"idProfesional", "puntuacion", "comentario"}`. Solo después de una cita confirmada; si ya había valorado, se actualiza. |
+| `GET /api/valoraciones/recibidas` | Valoraciones del profesional, con la media y el total. |
+| `GET /api/cuenta` | Id, rol y si tiene foto subida. |
+| `PUT /api/cuenta/contrasena` | Cambiar contraseña `{"actual", "nueva"}`. |
+| `PUT /api/cuenta/foto` / `DELETE /api/cuenta/foto` | Subir (JPG, PNG o WebP, máximo 2 MB) o quitar la foto de perfil. |
+| `GET /api/cuenta/pagos` | Pagos del paciente o cobros del profesional. Los datos de la tarjeta no se guardan: los tiene Stripe. |
+| `GET /api/videollamada/cita/{idCita}` | Sala de la cita (solo online y confirmada). |
+| `GET /api/videollamada/contacto/{idContacto}` | Sala de la próxima cita online con esa persona (botón de la cámara del chat). |
+| `GET /api/admin/profesionales/{id}/documento` | El documento acreditativo que subió el profesional al registrarse. |
+
+Quién puede escribir a quién: el paciente puede escribir a los profesionales verificados y a los que tiene cita; el profesional solo a sus pacientes (con cita o que ya le han escrito).
+
+Las **fotos** y los **documentos** se mandan desde el navegador como `data:...;base64,...` dentro del JSON y se guardan como `LONGBLOB` en tablas aparte (`foto_usuario` y `documento_profesional`), así al cargar un usuario o un profesional no se trae el archivo. La foto se recorta y se reduce a 400 px en el navegador antes de enviarla. El documento del registro tiene que ser PDF, JPG o PNG de 5 MB como mucho.
+
+Las **videollamadas** se hacen con [Jitsi Meet](https://meet.jit.si), que es gratuito y no necesita clave. El nombre de la sala se calcula con un SHA-256 de los datos de la cita, así que siempre es la misma para esa cita pero no se puede adivinar. Se abre en otra pestaña con el nombre de quien entra. En `meet.jit.si` la primera persona en entrar tiene que identificarse (con Google, GitHub...) para abrir la sala; la segunda ya entra directamente.
+
+Las pruebas de estos servicios están en `src/test/.../service/ComunicacionServicesTest.java` (no necesitan base de datos):
+
+```bash
+mvnw.cmd test -Dtest=ComunicacionServicesTest
 ```
 
 ## Ejecución
@@ -147,12 +184,12 @@ backend/
 ├── Dockerfile                   Imagen para el despliegue en Northflank
 ├── Base_de_datos.sql            Esquema de la base de datos
 ├── actualizar_bd.sql            Actualización de una base existente
-├── usuarios_prueba.sql          Un usuario de prueba por rol
+├── usuarios_prueba.sql          Usuarios, citas, mensajes y valoraciones de prueba
 ├── pom.xml
 └── src/main/
     ├── java/com/despreocupate/  Código Java (Spring Boot)
     │   ├── config/              Seguridad
-    │   ├── controller/          API REST (auth, paciente, profesional, admin, chatbot)
+    │   ├── controller/          API REST (auth, paciente, profesional, admin, pagos, mensajes, valoraciones, cuenta, videollamada, chatbot)
     │   ├── entity/              Entidades JPA
     │   ├── repository/          Repositorios de Spring Data
     │   ├── dto/                 Objetos que viajan en la API

@@ -1,9 +1,11 @@
 package com.despreocupate.despreocupate.service;
 
+import com.despreocupate.despreocupate.entity.DocumentoProfesional;
 import com.despreocupate.despreocupate.entity.Paciente;
 import com.despreocupate.despreocupate.entity.Profesional;
 import com.despreocupate.despreocupate.entity.Sesion;
 import com.despreocupate.despreocupate.entity.Usuario;
+import com.despreocupate.despreocupate.repository.DocumentoProfesionalRepository;
 import com.despreocupate.despreocupate.repository.PacienteRepository;
 import com.despreocupate.despreocupate.repository.ProfesionalRepository;
 import com.despreocupate.despreocupate.repository.SesionRepository;
@@ -14,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -23,18 +26,25 @@ public class AuthService {
     private final PacienteRepository pacienteRepository;
     private final ProfesionalRepository profesionalRepository;
     private final SesionRepository sesionRepository;
+    private final DocumentoProfesionalRepository documentoProfesionalRepository;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
+    // Documento del título: PDF o imagen, de 5 MB como mucho
+    private static final List<String> TIPOS_DOCUMENTO = List.of("application/pdf", "image/jpeg", "image/png");
+    private static final int MAXIMO_DOCUMENTO = 5 * 1024 * 1024;
 
     public AuthService(
             UsuarioRepository usuarioRepository,
             PacienteRepository pacienteRepository,
             ProfesionalRepository profesionalRepository,
-            SesionRepository sesionRepository
+            SesionRepository sesionRepository,
+            DocumentoProfesionalRepository documentoProfesionalRepository
     ) {
         this.usuarioRepository = usuarioRepository;
         this.pacienteRepository = pacienteRepository;
         this.profesionalRepository = profesionalRepository;
         this.sesionRepository = sesionRepository;
+        this.documentoProfesionalRepository = documentoProfesionalRepository;
     }
 
     @Transactional
@@ -78,8 +88,15 @@ public class AuthService {
             Integer anyosExperiencia,
             String ciudad,
             BigDecimal precioHora,
-            String documentoAcreditativo
+            String documentoAcreditativo,
+            String documentoArchivo
     ) {
+        // Se comprueba el archivo antes de crear nada, para no dejar la cuenta a medias si no es válido
+        ArchivoSubido archivo = null;
+        if (documentoArchivo != null && !documentoArchivo.isBlank()) {
+            archivo = ArchivoSubido.desdeDataUrl(documentoArchivo, TIPOS_DOCUMENTO, MAXIMO_DOCUMENTO);
+        }
+
         Usuario usuario = crearUsuarioBase(nombre, apellidos, email, contrasenyaPlana, telefono, "profesional");
 
         Profesional profesional = new Profesional();
@@ -97,6 +114,18 @@ public class AuthService {
         }
         profesional.setDocumentoAcreditativo(documentoAcreditativo);
         profesionalRepository.save(profesional);
+
+        if (archivo != null) {
+            DocumentoProfesional documento = new DocumentoProfesional();
+            documento.setIdProfesional(profesional.getIdProfesional());
+            documento.setArchivo(archivo.contenido());
+            documento.setTipo(archivo.tipo());
+            documento.setNombreArchivo(documentoAcreditativo != null && !documentoAcreditativo.isBlank()
+                    ? documentoAcreditativo.trim()
+                    : "documento");
+            documento.setFechaSubida(LocalDate.now());
+            documentoProfesionalRepository.save(documento);
+        }
 
         return usuario;
     }

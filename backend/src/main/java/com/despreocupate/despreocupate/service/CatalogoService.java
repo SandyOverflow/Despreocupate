@@ -4,6 +4,7 @@ import com.despreocupate.despreocupate.entity.Cita;
 import com.despreocupate.despreocupate.entity.Profesional;
 import com.despreocupate.despreocupate.entity.Usuario;
 import com.despreocupate.despreocupate.repository.CitaRepository;
+import com.despreocupate.despreocupate.repository.FotoUsuarioRepository;
 import com.despreocupate.despreocupate.repository.ProfesionalRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,10 +23,19 @@ public class CatalogoService {
 
     private final ProfesionalRepository profesionalRepository;
     private final CitaRepository citaRepository;
+    private final ValoracionService valoracionService;
+    private final FotoUsuarioRepository fotoUsuarioRepository;
 
-    public CatalogoService(ProfesionalRepository profesionalRepository, CitaRepository citaRepository) {
+    public CatalogoService(
+            ProfesionalRepository profesionalRepository,
+            CitaRepository citaRepository,
+            ValoracionService valoracionService,
+            FotoUsuarioRepository fotoUsuarioRepository
+    ) {
         this.profesionalRepository = profesionalRepository;
         this.citaRepository = citaRepository;
+        this.valoracionService = valoracionService;
+        this.fotoUsuarioRepository = fotoUsuarioRepository;
     }
 
     @Transactional(readOnly = true)
@@ -46,6 +56,11 @@ public class CatalogoService {
             datos.put("anyosExperiencia", profesional.getAnyosExperiencia());
             datos.put("ciudad", profesional.getCiudad());
             datos.put("precioHora", profesional.getPrecioHora());
+            Map<String, Object> notas = valoracionService.resumenDe(profesional.getIdProfesional());
+            datos.put("notaMedia", notas.get("media"));
+            datos.put("totalValoraciones", notas.get("total"));
+            datos.put("idUsuario", usuario.getIdUsuario());
+            datos.put("conFoto", fotoUsuarioRepository.existsById(usuario.getIdUsuario()));
             resultado.add(datos);
         }
         return resultado;

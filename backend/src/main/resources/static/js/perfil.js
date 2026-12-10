@@ -1,12 +1,10 @@
 // Pantalla "Mi perfil" de DesPreocúpate+ (paciente y profesional).
-// La foto y la opción de notificaciones se guardan en el navegador.
-// Intenta cargar los datos personales desde el backend y mantiene los datos
-// visibles en el HTML como respaldo si la API no está disponible.
+// Los datos personales, la foto, la contraseña y los pagos van contra la API.
+// Solo la opción de notificaciones se guarda en el navegador (es una preferencia de cada dispositivo).
 (function () {
 
     var API_BASE = "";
     var rol = window.location.pathname.indexOf("/profesional/") !== -1 ? "profesional" : "paciente";
-    var CLAVE_FOTO = "despreocupate_foto_" + rol;
     var CLAVE_NOTIFICACIONES = "despreocupate_notificaciones_" + rol;
 
     function peticionApi(ruta, opciones) {
@@ -52,7 +50,7 @@
 
                 if (!respuesta.ok) {
                     var mensajeError =
-                        (datos && typeof datos === "object" && datos.message) ||
+                        (datos && typeof datos === "object" && (datos.error || datos.message)) ||
                         "Error en la petición (" + respuesta.status + ")";
                     var error = new Error(mensajeError);
                     error.status = respuesta.status;
@@ -78,15 +76,29 @@
         try { return localStorage.getItem(clave); } catch (e) { return null; }
     }
 
+    var cuenta = null;          // { idUsuario, conFoto } de /api/cuenta
+    var nombreCompleto = "";
+
     function ponerFoto(datos) {
         var foto = document.getElementById("foto-perfil");
         if (!foto) { return; }
         foto.style.backgroundImage = "url(" + datos + ")";
+        foto.style.backgroundSize = "cover";
+        foto.style.backgroundPosition = "center";
         foto.classList.add("con-foto");
         foto.textContent = "";
     }
 
-    // La imagen se reduce a 200 px para que quepa en el almacenamiento del navegador
+    // Foto subida si la hay; si no, la ilustración que le toca por su nombre
+    function pintarFotoPerfil() {
+        var foto = document.getElementById("foto-perfil");
+        if (!foto || !cuenta) { return; }
+        ponerFotoPersona(foto, nombreCompleto, cuenta);
+        var quitar = document.getElementById("quitar-foto");
+        if (quitar) { quitar.hidden = !cuenta.conFoto; }
+    }
+
+    // La imagen se recorta en cuadrado y se reduce a 400 px antes de enviarla al servidor
     function cambiarFoto(archivo) {
         var aviso = document.getElementById("aviso-perfil");
         if (!archivo.type.startsWith("image/")) {
@@ -98,7 +110,7 @@
         lector.onload = function () {
             var imagen = new Image();
             imagen.onload = function () {
-                var lado = 200;
+                var lado = 400;
                 var lienzo = document.createElement("canvas");
                 lienzo.width = lado;
                 lienzo.height = lado;
@@ -109,17 +121,165 @@
                 var y = (imagen.height - minimo) / 2;
                 lienzo.getContext("2d").drawImage(imagen, x, y, minimo, minimo, 0, 0, lado, lado);
 
-                var datos = lienzo.toDataURL("image/jpeg", 0.8);
-                ponerFoto(datos);
-                if (aviso) {
-                    aviso.textContent = guardar(CLAVE_FOTO, datos)
-                        ? "Foto actualizada."
-                        : "La foto se ve ahora, pero no se ha podido guardar.";
-                }
+                var datos = lienzo.toDataURL("image/jpeg", 0.85);
+                if (aviso) { aviso.textContent = "Subiendo la foto…"; }
+                peticionApi("/api/cuenta/foto", { method: "PUT", body: { imagen: datos } })
+                    .then(function () {
+                        ponerFoto(datos);
+                        if (cuenta) { cuenta.conFoto = true; }
+                        var quitar = document.getElementById("quitar-foto");
+                        if (quitar) { quitar.hidden = false; }
+                        if (aviso) { aviso.textContent = "Foto actualizada."; }
+                    })
+                    .catch(function (error) {
+                        if (aviso) { aviso.textContent = error.message || "No se ha podido guardar la foto."; }
+                    });
+            };
+            imagen.onerror = function () {
+                if (aviso) { aviso.textContent = "No se ha podido leer la imagen."; }
             };
             imagen.src = lector.result;
         };
         lector.readAsDataURL(archivo);
+    }
+
+    function quitarFoto() {
+        var aviso = document.getElementById("aviso-perfil");
+        peticionApi("/api/cuenta/foto", { method: "DELETE" })
+            .then(function () {
+                if (cuenta) { cuenta.conFoto = false; }
+                pintarFotoPerfil();
+                if (aviso) { aviso.textContent = "Foto eliminada."; }
+            })
+            .catch(function (error) {
+                if (aviso) { aviso.textContent = error.message || "No se ha podido quitar la foto."; }
+            });
+    }
+
+    // ---------- Ajustes: abrir y cerrar cada panel ----------
+    function prepararPanel(idBoton, alAbrir) {
+        var boton = document.getElementById(idBoton);
+        if (!boton) { return; }
+        var panel = document.getElementById(boton.getAttribute("aria-controls"));
+        var cargado = false;
+        boton.addEventListener("click", function () {
+            var abrir = panel.hidden;
+            panel.hidden = !abrir;
+            boton.setAttribute("aria-expanded", abrir ? "true" : "false");
+            if (abrir && alAbrir && !cargado) {
+                cargado = true;
+                alAbrir();
+            }
+        });
+    }
+
+    // ---------- Cambiar contraseña ----------
+    function prepararContrasena() {
+        var formulario = document.getElementById("panel-contrasena");
+        if (!formulario) { return; }
+        var aviso = document.getElementById("aviso-contrasena");
+
+        formulario.addEventListener("submit", function (evento) {
+            evento.preventDefault();
+            var actual = document.getElementById("contrasena-actual").value;
+            var nueva = document.getElementById("contrasena-nueva").value;
+            var repetida = document.getElementById("contrasena-repetir").value;
+
+            if (!actual || !nueva) {
+                aviso.textContent = "Rellena la contraseña actual y la nueva.";
+                return;
+            }
+            if (nueva.length < 6) {
+                aviso.textContent = "La nueva contraseña debe tener al menos 6 caracteres.";
+                return;
+            }
+            if (nueva !== repetida) {
+                aviso.textContent = "Las dos contraseñas nuevas no coinciden.";
+                return;
+            }
+
+            peticionApi("/api/cuenta/contrasena", { method: "PUT", body: { actual: actual, nueva: nueva } })
+                .then(function () {
+                    formulario.reset();
+                    aviso.textContent = "Contraseña cambiada. La próxima vez que entres usa la nueva.";
+                })
+                .catch(function (error) {
+                    aviso.textContent = error.message || "No se ha podido cambiar la contraseña.";
+                });
+        });
+    }
+
+    // ---------- Pagos (paciente) o cobros (profesional) ----------
+    function cargarPagos() {
+        var lista = document.getElementById("lista-pagos");
+        var total = document.getElementById("total-pagos");
+        if (!lista) { return; }
+        lista.textContent = "";
+        lista.appendChild(crearElemento("li", "texto-vacio", "Cargando…"));
+
+        peticionApi("/api/cuenta/pagos")
+            .then(function (datos) {
+                lista.textContent = "";
+                var pagos = datos.pagos || [];
+                if (pagos.length === 0) {
+                    lista.appendChild(crearElemento("li", "texto-vacio",
+                        rol === "paciente" ? "Todavía no has pagado ninguna cita." : "Todavía no has cobrado ninguna cita."));
+                    return;
+                }
+                total.textContent = (rol === "paciente" ? "Total pagado: " : "Total cobrado: ") + formatearEuros(datos.total);
+
+                pagos.forEach(function (p) {
+                    var fila = crearElemento("li", "fila-pago");
+                    var texto = crearElemento("div");
+                    texto.appendChild(crearElemento("strong", "", p.persona));
+                    texto.appendChild(crearElemento("span", "",
+                        (p.fechaCita ? "Cita del " + formatearFecha(p.fechaCita) : "") +
+                        (p.estado === "reembolsado" ? " · Devuelto" : "")));
+                    fila.appendChild(texto);
+                    fila.appendChild(crearElemento("span", "importe-pago" + (p.estado === "reembolsado" ? " devuelto" : ""),
+                        formatearEuros(p.importe)));
+                    lista.appendChild(fila);
+                });
+            })
+            .catch(function (error) {
+                lista.textContent = "";
+                lista.appendChild(crearElemento("li", "texto-vacio", error.message || "No se han podido cargar los pagos."));
+            });
+    }
+
+    function crearElemento(etiqueta, clase, texto) {
+        var el = document.createElement(etiqueta);
+        if (clase) { el.className = clase; }
+        if (texto !== undefined) { el.textContent = texto; }
+        return el;
+    }
+
+    // 50 -> "50,00 €"
+    function formatearEuros(cantidad) {
+        return Number(cantidad || 0).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+    }
+
+    // ---------- Valoraciones del profesional (estrellas de la cabecera) ----------
+    function cargarNotaProfesional() {
+        var estrellas = document.getElementById("perfil-estrellas");
+        var resumen = document.getElementById("perfil-nota-resumen");
+        if (!estrellas || !resumen) { return; }
+
+        peticionApi("/api/valoraciones/recibidas")
+            .then(function (datos) {
+                if (!datos.total) {
+                    resumen.textContent = "Todavía no tienes valoraciones";
+                    return;
+                }
+                var media = Number(datos.media);
+                var llenas = Math.round(media);
+                estrellas.textContent = "★★★★★".slice(0, llenas) + "☆☆☆☆☆".slice(0, 5 - llenas);
+                estrellas.setAttribute("aria-label", "Valoración media: " + String(datos.media).replace(".", ",") + " de 5");
+                estrellas.hidden = false;
+                resumen.textContent = String(datos.media).replace(".", ",") + " de media · " + datos.total +
+                    (datos.total === 1 ? " valoración" : " valoraciones");
+            })
+            .catch(function () { resumen.textContent = ""; });
     }
 
     // Escribe un dato del perfil; si viene vacío se indica en lugar de dejar el del HTML
@@ -160,13 +320,11 @@
         if (!datos || typeof datos !== "object") { return; }
         var perfil = datos.perfil && typeof datos.perfil === "object" ? datos.perfil : datos;
         var apellidos = perfil.apellidos ? String(perfil.apellidos).trim() : "";
-        var nombreCompleto = (String(perfil.nombre || "") + " " + apellidos).trim();
+        nombreCompleto = (String(perfil.nombre || "") + " " + apellidos).trim();
 
         // Arriba se pone el nombre y el primer apellido
         actualizarTextoSiExiste("perfil-nombre", (String(perfil.nombre || "") + " " + apellidos.split(" ")[0]).trim());
-        if (!leer(CLAVE_FOTO) && nombreCompleto) {
-            ponerFotoPersona(document.getElementById("foto-perfil"), nombreCompleto);
-        }
+        pintarFotoPerfil();
 
         // Datos comunes a los dos roles
         ponerDato("dato-nombre", nombreCompleto);
@@ -183,19 +341,9 @@
         ponerDato("dato-colegiado", perfil.colegiado || perfil.numeroColegiado);
         ponerDato("dato-ciudad", perfil.ciudad);
 
-        if (perfil.notaMedia !== undefined && perfil.totalResenas !== undefined) {
-            var notaFormateada = String(perfil.notaMedia).replace(".", ",");
-            actualizarTextoSiExiste("perfil-nota-resumen", notaFormateada + " de media · " + perfil.totalResenas + " reseñas");
-        }
     }
 
     document.addEventListener("DOMContentLoaded", function () {
-        // Si no hay foto subida, la ilustración se pone al cargar el nombre desde la API
-        var fotoGuardada = leer(CLAVE_FOTO);
-        if (fotoGuardada) {
-            ponerFoto(fotoGuardada);
-        }
-
         var inputFoto = document.getElementById("archivo-foto");
         if (inputFoto) {
             inputFoto.addEventListener("change", function () {
@@ -218,20 +366,22 @@
             });
         }
 
-        // Opciones que dependen del servidor
-        document.querySelectorAll(".opcion-pendiente").forEach(function (boton) {
-            boton.addEventListener("click", function () {
-                if (aviso) {
-                    aviso.textContent =
-                        boton.textContent + ": estará disponible cuando esté conectado el backend.";
-                }
-            });
-        });
+        var botonQuitar = document.getElementById("quitar-foto");
+        if (botonQuitar) {
+            botonQuitar.addEventListener("click", quitarFoto);
+        }
 
-        // Carga los datos personales del usuario que ha iniciado sesión
-        peticionApi("/api/" + rol + "/perfil")
-            .then(function (datosApi) {
-                aplicarDatosPerfil(datosApi);
+        // Ajustes de cuenta
+        prepararPanel("btn-cambiar-contrasena");
+        prepararContrasena();
+        prepararPanel("btn-pagos", cargarPagos);
+
+        // Carga los datos de la cuenta (si tiene foto) y los datos personales del usuario
+        Promise.all([peticionApi("/api/cuenta"), peticionApi("/api/" + rol + "/perfil")])
+            .then(function (respuestas) {
+                cuenta = respuestas[0];
+                aplicarDatosPerfil(respuestas[1]);
+                if (rol === "profesional") { cargarNotaProfesional(); }
             })
             .catch(function (err) {
                 console.warn("No se han podido cargar los datos del perfil:", err.message);

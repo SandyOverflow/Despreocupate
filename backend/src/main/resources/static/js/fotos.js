@@ -1,6 +1,6 @@
 // Fotos de pacientes y profesionales.
-// De momento las fotos no se suben al servidor, así que a cada persona le
-// ponemos una de las ilustraciones de img/personas según su nombre.
+// Si la persona ha subido su foto (se guarda en el servidor), se usa esa: /api/fotos/{idUsuario}.
+// Si no, se le pone una de las ilustraciones de img/personas según su nombre.
 // A una misma persona siempre le toca la misma ilustración.
 
 var RUTA_FOTOS = "../img/personas/";
@@ -41,11 +41,23 @@ function rutaFotoPersona(nombreCompleto) {
     return RUTA_FOTOS + (mujer ? "mujer-" : "hombre-") + texto + ".svg";
 }
 
-// Pone la foto en un div que antes mostraba las iniciales
-function ponerFotoPersona(elemento, nombreCompleto) {
-    if (!elemento || !nombreCompleto || !String(nombreCompleto).trim()) { return; }
+// Dirección de la foto subida por un usuario (la API la devuelve como imagen).
+// El "?v=" cambia cada vez que se abre la página, para que se vea la foto nueva si alguien la cambia.
+var VERSION_FOTOS = Date.now();
+
+function rutaFotoSubida(idUsuario) {
+    return "/api/fotos/" + encodeURIComponent(idUsuario) + "?v=" + VERSION_FOTOS;
+}
+
+// Pone la foto en un div que antes mostraba las iniciales.
+// "datos" es opcional: { idUsuario: 5, conFoto: true } cuando la API dice que tiene foto propia.
+function ponerFotoPersona(elemento, nombreCompleto, datos) {
+    if (!elemento) { return; }
+    var tieneFoto = datos && datos.conFoto && datos.idUsuario;
+    if (!tieneFoto && (!nombreCompleto || !String(nombreCompleto).trim())) { return; }
+    var ruta = tieneFoto ? rutaFotoSubida(datos.idUsuario) : rutaFotoPersona(nombreCompleto);
     // Se ponen en línea porque algunas clases (.avatar, .foto...) usan "background" y lo pisarían
-    elemento.style.backgroundImage = "url('" + rutaFotoPersona(nombreCompleto) + "')";
+    elemento.style.backgroundImage = "url('" + ruta + "')";
     elemento.style.backgroundSize = "cover";
     elemento.style.backgroundPosition = "center";
     elemento.classList.add("con-foto");

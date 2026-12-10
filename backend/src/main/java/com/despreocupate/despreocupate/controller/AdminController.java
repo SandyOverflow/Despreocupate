@@ -1,10 +1,15 @@
 package com.despreocupate.despreocupate.controller;
 
+import com.despreocupate.despreocupate.entity.DocumentoProfesional;
 import com.despreocupate.despreocupate.service.AdminService;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 // API del panel de administración (admin/inicio.html)
@@ -44,6 +49,24 @@ public class AdminController {
         }
     }
 
+    // Devuelve el archivo tal cual (PDF o imagen) para que el administrador lo vea en el navegador
+    @GetMapping("/profesionales/{idProfesional}/documento")
+    public ResponseEntity<?> verDocumento(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @PathVariable Integer idProfesional
+    ) {
+        try {
+            DocumentoProfesional documento = adminService.obtenerDocumento(extraerToken(authHeader), idProfesional);
+            return ResponseEntity.ok()
+                    .contentType(MediaType.parseMediaType(documento.getTipo()))
+                    .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline()
+                            .filename(documento.getNombreArchivo(), StandardCharsets.UTF_8).build().toString())
+                    .body(documento.getArchivo());
+        } catch (IllegalArgumentException e) {
+            return responderError(e);
+        }
+    }
+
     private String extraerToken(String authHeader) {
         if (authHeader == null) {
             return "";
@@ -61,6 +84,9 @@ public class AdminController {
         }
         if (msg.contains("rol de administrador")) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", msg));
+        }
+        if (msg.contains("ningún documento")) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", msg));
         }
         return ResponseEntity.badRequest().body(Map.of("error", msg));
     }

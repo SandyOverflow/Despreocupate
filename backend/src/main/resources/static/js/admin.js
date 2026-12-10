@@ -34,7 +34,7 @@
         var foto = document.createElement("div");
         foto.className = "foto-admin";
         foto.setAttribute("aria-hidden", "true");
-        ponerFotoPersona(foto, texto(profesional.nombre, "") + " " + texto(profesional.apellidos, ""));
+        ponerFotoPersona(foto, texto(profesional.nombre, "") + " " + texto(profesional.apellidos, ""), profesional);
         persona.appendChild(foto);
         persona.appendChild(nombre);
         cabecera.appendChild(persona);
@@ -51,6 +51,18 @@
         anadirDato(datos, "Correo", texto(profesional.email, ""));
         tarjeta.appendChild(datos);
 
+        // El documento se pide con el token y se abre en otra pestaña para revisarlo
+        if (profesional.tieneDocumento) {
+            var verDocumento = document.createElement("button");
+            verDocumento.type = "button";
+            verDocumento.className = "boton-documento-admin";
+            verDocumento.textContent = "Ver documento";
+            verDocumento.addEventListener("click", function () {
+                abrirDocumento(profesional);
+            });
+            tarjeta.appendChild(verDocumento);
+        }
+
         var boton = document.createElement("button");
         boton.type = "button";
         if (profesional.verificado) {
@@ -66,6 +78,29 @@
         tarjeta.appendChild(boton);
 
         return tarjeta;
+    }
+
+    function abrirDocumento(profesional) {
+        var ventana = window.open("", "_blank");
+        fetch("/api/admin/profesionales/" + profesional.idProfesional + "/documento", {
+            headers: { "Authorization": "Bearer " + obtenerToken() }
+        })
+            .then(function (respuesta) {
+                if (!respuesta.ok) {
+                    throw new Error(respuesta.status === 404 ? "Este profesional no ha subido ningún documento." : "No se ha podido abrir el documento.");
+                }
+                return respuesta.blob();
+            })
+            .then(function (archivo) {
+                var url = URL.createObjectURL(archivo);
+                if (ventana) { ventana.location.href = url; } else { window.location.href = url; }
+                // Se libera la memoria pasado un rato, cuando ya se ha abierto
+                setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+            })
+            .catch(function (error) {
+                if (ventana) { ventana.close(); }
+                aviso.textContent = error.message;
+            });
     }
 
     function pintar(profesionales) {

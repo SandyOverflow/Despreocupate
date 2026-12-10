@@ -49,6 +49,9 @@ DesPreocúpate es una plataforma digital diseñada para conectar en un mismo ent
         │
         └─── Profesional ───► [ Verificación ] ───► [ Agenda / Citas ] ───► [ Expedientes Clínicos ]
 
+## Futuras Mejoras
+- Versión de escritorio: adaptar la interfaz, ahora pensada para móvil, a pantallas grandes. El menú inferior pasaría a una barra superior con el logo y el contenido se repartiría a lo ancho de la pantalla.
+
 ## Licencia
 
 Copyright © 2026. Despreocúpate. Todos los derechos reservados.

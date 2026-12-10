@@ -121,6 +121,16 @@ async function registrarPaciente(evento) {
     }
 }
 
+// Lee un archivo del formulario como "data:tipo;base64,..." para mandarlo en el JSON
+function leerComoDataUrl(archivo) {
+    return new Promise(function (resolver, rechazar) {
+        const lector = new FileReader();
+        lector.onload = function () { resolver(lector.result); };
+        lector.onerror = function () { rechazar(new Error("No se ha podido leer el documento.")); };
+        lector.readAsDataURL(archivo);
+    });
+}
+
 // Registro de profesional: crea el usuario y su ficha de profesional (pendiente de verificar)
 async function registrarProfesional(evento) {
     evento.preventDefault();
@@ -128,13 +138,28 @@ async function registrarProfesional(evento) {
         return;
     }
     const boton = evento.target.querySelector("button[type='submit']");
+
+    // El documento acreditativo (PDF o imagen) se manda entero para que el administrador pueda revisarlo
+    const documento = document.getElementById("documento");
+    const archivo = documento && documento.files.length > 0 ? documento.files[0] : null;
+    if (!archivo) {
+        mostrarMensaje("mensaje-registro", "Adjunta tu documento acreditativo (título o colegiación).", true);
+        return;
+    }
+    const tiposValidos = ["application/pdf", "image/jpeg", "image/png"];
+    if (tiposValidos.indexOf(archivo.type) === -1) {
+        mostrarMensaje("mensaje-registro", "El documento tiene que ser un PDF, JPG o PNG.", true);
+        return;
+    }
+    if (archivo.size > 5 * 1024 * 1024) {
+        mostrarMensaje("mensaje-registro", "El documento no puede pesar más de 5 MB.", true);
+        return;
+    }
+
     boton.disabled = true;
 
-    // De momento solo se guarda el nombre del documento; subir el archivo queda pendiente
-    const documento = document.getElementById("documento");
-    const nombreDocumento = documento && documento.files.length > 0 ? documento.files[0].name : null;
-
     try {
+        const contenidoDocumento = await leerComoDataUrl(archivo);
         await apiFetch("/api/auth/registro/profesional", {
             method: "POST",
             body: JSON.stringify({
@@ -150,7 +175,8 @@ async function registrarProfesional(evento) {
                 anyosExperiencia: Number(valorCampo("experiencia") || 0),
                 ciudad: valorCampo("ciudad"),
                 precioHora: Number(valorCampo("precio-hora") || 50),
-                documentoAcreditativo: nombreDocumento
+                documentoAcreditativo: archivo.name,
+                documentoArchivo: contenidoDocumento
             })
         });
         mostrarMensaje("mensaje-registro",

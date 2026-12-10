@@ -360,3 +360,25 @@
 .acceso-pro:hover {
     background-color: #f0fffd;
 }
+
+/* Botón de videollamada en las citas online de la agenda */
+.cita-pro {
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.boton-video-cita {
+    flex-basis: 100%;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 14px;
+    background-color: var(--azul-oscuro);
+    color: #fff;
+    font-size: var(--texto-sm);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.boton-video-cita:hover {
+    background-color: var(--azul);
+}

@@ -1,7 +1,7 @@
 -- =====================================================================
 -- DesPreocúpate+ · Esquema de la base de datos (MySQL 8 · InnoDB)
 --
--- Crea las 10 tablas desde cero. Ejecútalo sobre el esquema al que se
+-- Crea las 12 tablas desde cero. Ejecútalo sobre el esquema al que se
 -- conecta la aplicación (spring.datasource.url en application.properties,
 -- ahora mismo "defaultdb" en Aiven).
 --
@@ -136,4 +136,23 @@ CREATE TABLE IF NOT EXISTS sesion (
     inicio      DATE,
     expiracion  DATE,
     FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 11. FOTO_USUARIO (foto de perfil; va aparte para no cargarla cada vez que se lee un usuario)
+CREATE TABLE IF NOT EXISTS foto_usuario (
+    id_usuario           INT PRIMARY KEY,
+    imagen               LONGBLOB NOT NULL,
+    tipo                 VARCHAR(50) NOT NULL,
+    fecha_actualizacion  DATETIME,
+    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 12. DOCUMENTO_PROFESIONAL (título o colegiación que sube el profesional al registrarse)
+CREATE TABLE IF NOT EXISTS documento_profesional (
+    id_profesional  INT PRIMARY KEY,
+    archivo         LONGBLOB NOT NULL,
+    nombre_archivo  VARCHAR(255) NOT NULL,
+    tipo            VARCHAR(100) NOT NULL,
+    fecha_subida    DATE,
+    FOREIGN KEY (id_profesional) REFERENCES profesional(id_profesional) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

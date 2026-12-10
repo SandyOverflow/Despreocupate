@@ -64,7 +64,8 @@ public class AuthController {
                     req.anyosExperiencia(),
                     req.ciudad(),
                     req.precioHora(),
-                    req.documentoAcreditativo()
+                    req.documentoAcreditativo(),
+                    req.documentoArchivo()
             );
 
             return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
@@ -164,7 +165,9 @@ public class AuthController {
             Integer anyosExperiencia,
             String ciudad,
             BigDecimal precioHora,
-            String documentoAcreditativo
+            String documentoAcreditativo,
+            // El archivo del título, tal y como lo lee el navegador ("data:application/pdf;base64,...")
+            String documentoArchivo
     ) {}
 
     public record LoginRequest(

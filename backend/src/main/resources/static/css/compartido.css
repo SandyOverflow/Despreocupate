@@ -403,3 +403,135 @@
     font-size: var(--texto-base);
     font-weight: bold;
 }
+
+/* Día de los mensajes en el chat ("Hoy", "Ayer"...) */
+.separador-dia {
+    align-self: center;
+    margin: 4px 0;
+    padding: 2px 12px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.7);
+    font-size: var(--texto-xs);
+    color: var(--texto-suave);
+}
+
+.lista-conversaciones .texto-vacio,
+.mensajes-chat .texto-vacio {
+    margin: 0;
+    text-align: center;
+    font-size: var(--texto-sm);
+    color: var(--texto-suave);
+}
+
+/* ---------- Ajustes de cuenta: paneles que se despliegan ---------- */
+.ajustes .panel-ajuste {
+    padding: 4px 0 14px;
+    gap: 8px;
+}
+
+.ajustes .panel-ajuste label {
+    display: block;
+    padding: 0;
+    font-weight: bold;
+}
+
+.ajustes .panel-ajuste input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 20px;
+    background-color: #fafafa;
+}
+
+/* Este botón no lleva la flecha de las opciones */
+.ajustes .boton-guardar-ajuste {
+    display: block;
+    width: auto;
+    align-self: flex-start;
+    margin-top: 6px;
+    padding: 8px 20px;
+    border-radius: 20px;
+    background-color: var(--azul-oscuro);
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.ajustes .boton-guardar-ajuste::after {
+    content: none;
+}
+
+.ajustes .opcion-ajuste[aria-expanded="true"]::after {
+    transform: rotate(90deg);
+}
+
+.aviso-ajuste {
+    margin: 0;
+    min-height: 18px;
+    font-size: var(--texto-sm);
+    font-weight: bold;
+    color: var(--verde-oscuro);
+}
+
+.nota-ajuste {
+    margin: 0 0 8px;
+    font-size: var(--texto-sm);
+    color: var(--texto-suave);
+}
+
+.total-pagos {
+    margin: 0 0 6px;
+    font-size: var(--texto-sm);
+    font-weight: bold;
+}
+
+.lista-pagos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.lista-pagos .fila-pago {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-top: 1px solid #eee;
+    font-size: var(--texto-sm);
+}
+
+.fila-pago strong,
+.fila-pago span {
+    display: block;
+}
+
+.fila-pago div span {
+    color: var(--texto-suave);
+    font-size: var(--texto-xs);
+}
+
+.importe-pago {
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.importe-pago.devuelto {
+    color: var(--texto-suave);
+    text-decoration: line-through;
+}
+
+.lista-pagos .texto-vacio {
+    padding: 6px 0;
+    font-size: var(--texto-sm);
+    color: var(--texto-suave);
+}
+
+.quitar-foto {
+    border: none;
+    background: none;
+    color: var(--texto-suave);
+    font-size: var(--texto-sm);
+    text-decoration: underline;
+    cursor: pointer;
+}

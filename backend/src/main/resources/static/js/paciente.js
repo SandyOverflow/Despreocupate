@@ -165,7 +165,7 @@ function normalizarCitaBackend(c) {
         idProfesional: c.idProfesional,
         nombre: nombreProf,
         detalle: c.observaciones || esp,
-        nota: c.nota || "4.8",
+        nota: c.nota || null,
         precio: c.precio || 50,
         servicio: c.servicio || ("Consulta de " + esp),
         especialidad: esp,
@@ -187,7 +187,7 @@ function tarjetaProfesional(p, esBoton) {
     if (esBoton) { tarjeta.type = "button"; }
 
     var foto = crear("div", "foto", iniciales(p.nombre));
-    ponerFotoPersona(foto, p.nombre);
+    ponerFotoPersona(foto, p.nombre, p);
     tarjeta.appendChild(foto);
 
     var info = crear("div", "info");
@@ -196,7 +196,11 @@ function tarjetaProfesional(p, esBoton) {
 
     var puntos = crear("div", "puntos");
     var nota = crear("span");
-    if (p.nota) {
+    if (p.notaMedia) {
+        // Nota media real de las valoraciones, con coma decimal: "★ 4,5 (2)"
+        nota.appendChild(crear("span", "estrella", "★ "));
+        nota.appendChild(document.createTextNode(String(p.notaMedia).replace(".", ",") + " (" + p.totalValoraciones + ")"));
+    } else if (p.nota) {
         nota.appendChild(crear("span", "estrella", "★ "));
         nota.appendChild(document.createTextNode(p.nota));
     } else if (p.anyosExperiencia !== undefined && p.anyosExperiencia !== null) {
@@ -313,9 +317,13 @@ function paginaReserva() {
             pintarProfesionales(lista.map(function (p) {
                 return {
                     idProfesional: p.idProfesional,
+                    idUsuario: p.idUsuario,
+                    conFoto: p.conFoto,
                     nombre: p.nombre,
                     detalle: p.descripcion || p.titulacion || p.especialidad,
                     anyosExperiencia: p.anyosExperiencia,
+                    notaMedia: p.notaMedia,
+                    totalValoraciones: p.totalValoraciones,
                     precio: Number(p.precioHora)
                 };
             }));
@@ -662,9 +670,12 @@ function paginaAgenda() {
                 }) : [];
                 if (activas.length > 0) {
                     citasCargadas = activas.map(normalizarCitaBackend);
+                    // Se abre en la próxima cita; si ya han pasado todas, en la última
+                    var hoy = new Date();
+                    hoy.setHours(0, 0, 0, 0);
                     var primeraActiva = citasCargadas.find(function (item) {
-                        return item.estado.toLowerCase() !== "cancelada";
-                    }) || citasCargadas[0];
+                        return new Date(item.anio, item.mes, item.dia) >= hoy;
+                    }) || citasCargadas[citasCargadas.length - 1];
 
                     anio = primeraActiva.anio;
                     mes = primeraActiva.mes;
@@ -682,20 +693,64 @@ function paginaAgenda() {
 //  Detalles de la cita 
 function paginaDetalles() {
     var cita = obtenerCita();
-    var correo = cita.nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase().replace(/\s+/g, "") + "@email.com";
+    var hayToken = typeof obtenerToken === "function" && obtenerToken();
 
-    document.getElementById("detalle-foto").textContent = iniciales(cita.nombre);
-    ponerFotoPersona(document.getElementById("detalle-foto"), cita.nombre);
+    ponerFotoPersona(document.getElementById("detalle-foto"), cita.nombre, cita);
     ponerTexto("detalle-nombre", cita.nombre);
     ponerTexto("detalle-especialidad-titulo", cita.especialidad);
-    ponerTexto("detalle-correo", correo);
     ponerTexto("detalle-fecha", conMayuscula(fechaLarga(cita.anio, cita.mes, cita.dia)));
     ponerTexto("detalle-hora", cita.hora);
     ponerTexto("detalle-especialidad", cita.especialidad);
     ponerTexto("detalle-tipo", cita.tipo);
     ponerTexto("detalle-estado", cita.estado);
 
+    // Escribir al profesional (abre su conversación)
+    if (cita.idProfesional) {
+        document.getElementById("detalle-escribir").href = "chat.html?con=" + encodeURIComponent(cita.idProfesional);
+    }
+
+    var hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    var diaCita = new Date(cita.anio, cita.mes, cita.dia);
+    var yaPasada = diaCita < hoy;
+    var confirmada = String(cita.estado).toLowerCase() === "confirmada";
+
+    // Una cita que ya ha pasado no se puede cancelar ni reagendar
+    if (yaPasada) {
+        document.getElementById("cancelar").hidden = true;
+        document.getElementById("reagendar").hidden = true;
+    }
+
+    // ---------- Videollamada (solo citas online confirmadas que no han pasado) ----------
+    var botonVideo = document.getElementById("boton-videollamada");
+    if (String(cita.tipo).toLowerCase() === "online" && cita.idCita && !yaPasada) {
+        botonVideo.hidden = false;
+        if (confirmada) {
+            ponerTexto("texto-videollamada", "Se abre en Jitsi Meet · " + fechaCorta(cita) + " a las " + cita.hora);
+        } else {
+            botonVideo.disabled = true;
+            ponerTexto("texto-videollamada", "Disponible cuando la cita esté confirmada");
+        }
+        botonVideo.addEventListener("click", function () {
+            // La ventana se abre ya, al pulsar, para que el navegador no la bloquee
+            var ventana = window.open("", "_blank");
+            apiFetch("/api/videollamada/cita/" + encodeURIComponent(cita.idCita))
+                .then(function (sala) {
+                    if (ventana) { ventana.location.href = sala.url; } else { window.location.href = sala.url; }
+                })
+                .catch(function (error) {
+                    if (ventana) { ventana.close(); }
+                    alert(error.message || "No se ha podido abrir la videollamada.");
+                });
+        });
+    }
+
+    // ---------- Valoración del profesional ----------
+    if (cita.idProfesional && hayToken && confirmada && yaPasadaOHoy(cita)) {
+        prepararValoracion(cita);
+    }
+
+    // ---------- Cancelar ----------
     var btnCancelar = document.getElementById("cancelar");
     btnCancelar.addEventListener("click", function () {
         if (!confirm("¿Seguro que quieres cancelar esta cita?")) {
@@ -720,6 +775,85 @@ function paginaDetalles() {
         } else {
             finalizarCancelacionLocal();
         }
+    });
+}
+
+// "lunes 8 dic."
+function fechaCorta(cita) {
+    return new Date(cita.anio, cita.mes, cita.dia)
+        .toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "short" });
+}
+
+function yaPasadaOHoy(cita) {
+    var manana = new Date();
+    manana.setHours(0, 0, 0, 0);
+    manana.setDate(manana.getDate() + 1);
+    return new Date(cita.anio, cita.mes, cita.dia) < manana;
+}
+
+// Estrellas de 1 a 5 y comentario. Si ya había valorado, se rellena con lo que puso y se puede cambiar.
+function prepararValoracion(cita) {
+    var seccion = document.getElementById("seccion-valorar");
+    var contenedor = document.getElementById("estrellas-valorar");
+    var comentario = document.getElementById("comentario-valoracion");
+    var boton = document.getElementById("enviar-valoracion");
+    var aviso = document.getElementById("aviso-valoracion");
+    var puntuacion = 0;
+
+    function pintarEstrellas() {
+        contenedor.querySelectorAll("button").forEach(function (b) {
+            var valor = Number(b.dataset.valor);
+            b.classList.toggle("marcada", valor <= puntuacion);
+            b.setAttribute("aria-checked", valor === puntuacion ? "true" : "false");
+        });
+    }
+
+    for (var i = 1; i <= 5; i++) {
+        var estrella = crear("button", "estrella-valorar", "★");
+        estrella.type = "button";
+        estrella.dataset.valor = String(i);
+        estrella.setAttribute("role", "radio");
+        estrella.setAttribute("aria-label", i + (i === 1 ? " estrella" : " estrellas"));
+        estrella.addEventListener("click", function () {
+            puntuacion = Number(this.dataset.valor);
+            pintarEstrellas();
+        });
+        contenedor.appendChild(estrella);
+    }
+
+    apiFetch("/api/valoraciones/mia?idProfesional=" + encodeURIComponent(cita.idProfesional))
+        .then(function (datos) {
+            if (!datos.puedeValorar) { return; }
+            seccion.hidden = false;
+            ponerTexto("titulo-valorar", "¿Qué tal fue la sesión con " + cita.nombre + "?");
+            if (datos.valoracion) {
+                puntuacion = datos.valoracion.puntuacion;
+                comentario.value = datos.valoracion.comentario || "";
+                boton.textContent = "Actualizar valoración";
+                aviso.textContent = "Ya valoraste a este profesional. Puedes cambiar tu valoración.";
+            }
+            pintarEstrellas();
+        })
+        .catch(function () { /* si falla, simplemente no se enseña */ });
+
+    boton.addEventListener("click", function () {
+        if (puntuacion === 0) {
+            aviso.textContent = "Elige de 1 a 5 estrellas.";
+            return;
+        }
+        boton.disabled = true;
+        apiFetch("/api/valoraciones", {
+            method: "POST",
+            body: JSON.stringify({ idProfesional: cita.idProfesional, puntuacion: puntuacion, comentario: comentario.value })
+        })
+            .then(function () {
+                aviso.textContent = "¡Gracias! Tu valoración se ha guardado.";
+                boton.textContent = "Actualizar valoración";
+            })
+            .catch(function (error) {
+                aviso.textContent = error.message || "No se ha podido guardar la valoración.";
+            })
+            .then(function () { boton.disabled = false; });
     });
 }
 

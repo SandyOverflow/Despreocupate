@@ -79,3 +79,23 @@ SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
               FROM information_schema.columns
              WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'emisor');
 PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
+
+
+-- ---------- Tablas nuevas: foto de perfil y documento del profesional ----------
+-- (si ya existen no se tocan)
+CREATE TABLE IF NOT EXISTS foto_usuario (
+    id_usuario           INT PRIMARY KEY,
+    imagen               LONGBLOB NOT NULL,
+    tipo                 VARCHAR(50) NOT NULL,
+    fecha_actualizacion  DATETIME,
+    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS documento_profesional (
+    id_profesional  INT PRIMARY KEY,
+    archivo         LONGBLOB NOT NULL,
+    nombre_archivo  VARCHAR(255) NOT NULL,
+    tipo            VARCHAR(100) NOT NULL,
+    fecha_subida    DATE,
+    FOREIGN KEY (id_profesional) REFERENCES profesional(id_profesional) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

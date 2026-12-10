@@ -6,6 +6,7 @@ import com.despreocupate.despreocupate.entity.Paciente;
 import com.despreocupate.despreocupate.entity.Profesional;
 import com.despreocupate.despreocupate.entity.Usuario;
 import com.despreocupate.despreocupate.repository.CitaRepository;
+import com.despreocupate.despreocupate.repository.FotoUsuarioRepository;
 import com.despreocupate.despreocupate.repository.HistorialBienestarRepository;
 import com.despreocupate.despreocupate.repository.PacienteRepository;
 import com.despreocupate.despreocupate.repository.ProfesionalRepository;
@@ -29,6 +30,7 @@ public class ProfesionalService {
     private final PacienteRepository pacienteRepository;
     private final CitaRepository citaRepository;
     private final HistorialBienestarRepository historialRepository;
+    private final FotoUsuarioRepository fotoUsuarioRepository;
 
     public ProfesionalService(
             AuthService authService,
@@ -36,7 +38,8 @@ public class ProfesionalService {
             ProfesionalRepository profesionalRepository,
             PacienteRepository pacienteRepository,
             CitaRepository citaRepository,
-            HistorialBienestarRepository historialRepository
+            HistorialBienestarRepository historialRepository,
+            FotoUsuarioRepository fotoUsuarioRepository
     ) {
         this.authService = authService;
         this.usuarioRepository = usuarioRepository;
@@ -44,6 +47,7 @@ public class ProfesionalService {
         this.pacienteRepository = pacienteRepository;
         this.citaRepository = citaRepository;
         this.historialRepository = historialRepository;
+        this.fotoUsuarioRepository = fotoUsuarioRepository;
     }
 
     @Transactional(readOnly = true)
@@ -243,6 +247,7 @@ public class ProfesionalService {
         Map<String, Object> datos = new LinkedHashMap<>();
         datos.put("idPaciente", paciente.getIdPaciente());
         datos.put("idUsuario", usuario.getIdUsuario());
+        datos.put("conFoto", fotoUsuarioRepository.existsById(usuario.getIdUsuario()));
         datos.put("nombre", usuario.getNombre());
         datos.put("apellidos", usuario.getApellidos());
         datos.put("email", usuario.getEmail());

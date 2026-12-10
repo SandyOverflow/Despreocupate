@@ -31,6 +31,11 @@ public class SecurityConfig {
 				.requestMatchers("/api/chatbot", "/api/chatbot/**").permitAll()
 				// Catálogo público de profesionales y reserva con pago (la reserva comprueba el token en PagoService)
 				.requestMatchers("/api/profesionales", "/api/profesionales/**", "/api/pagos/**").permitAll()
+				// Mensajes, valoraciones, opciones del perfil y videollamadas (cada servicio comprueba el token)
+				.requestMatchers("/api/mensajes", "/api/mensajes/**", "/api/valoraciones", "/api/valoraciones/**").permitAll()
+				.requestMatchers("/api/cuenta", "/api/cuenta/**", "/api/videollamada/**").permitAll()
+				// Fotos de perfil: son públicas, igual que la foto de una red social
+				.requestMatchers("/api/fotos/**").permitAll()
 				// Pantallas de paciente, profesional y administración (cada una comprueba el rol con sesion.js)
 				.requestMatchers("/paciente/**", "/profesional/**", "/admin/**").permitAll()
 				// Cualquier otra ruta requiere autenticación

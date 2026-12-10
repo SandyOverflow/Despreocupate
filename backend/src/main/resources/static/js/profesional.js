@@ -123,22 +123,6 @@
         }
     };
 
-    // Datos de prueba para las valoraciones del profesional
-    var RESENAS_PROFESIONAL = [
-        {
-            autor: "Andrés Carmona",
-            fecha: "06/02",
-            puntuacion: 4,
-            comentario: "Trato excelente y profesional. Repetiré."
-        },
-        {
-            autor: "Manuela Herrera",
-            fecha: "28/01",
-            puntuacion: 5,
-            comentario: "Me ayuda mucho a mejorar. Lo recomiendo al 100%."
-        }
-    ];
-
     // Días cerrados de la agenda, guardados como "2027-01-15"
     var CLAVE_DIAS_CERRADOS = "despreocupate_agenda_cerrada";
 
@@ -434,7 +418,7 @@
                 avatar.className = "avatar";
                 avatar.setAttribute("aria-hidden", "true");
                 avatar.textContent = obtenerIniciales(nombre);
-                ponerFotoPersona(avatar, nombre);
+                ponerFotoPersona(avatar, nombre, item);
 
                 var info = document.createElement("div");
                 var h3 = document.createElement("h3");
@@ -490,6 +474,20 @@
     // Agenda: calendario del mes con las citas del profesional.
     // Las citas se piden a /api/profesional/agenda. Si no hay sesión o el servidor no
     // responde, se enseñan las citas de prueba de febrero de 2026.
+    // Abre la sala de Jitsi Meet de la cita en otra pestaña
+    function abrirVideollamada(idCita) {
+        // La ventana se abre ya, al pulsar, para que el navegador no la bloquee
+        var ventana = window.open("", "_blank");
+        peticionApi("/api/videollamada/cita/" + encodeURIComponent(idCita))
+            .then(function (sala) {
+                if (ventana) { ventana.location.href = sala.url; } else { window.location.href = sala.url; }
+            })
+            .catch(function (err) {
+                if (ventana) { ventana.close(); }
+                alert(err.message || "No se ha podido abrir la videollamada.");
+            });
+    }
+
     function iniciarAgenda() {
         var cuerpoCalendario = document.getElementById("cuerpo-calendario");
         var fechaSeleccionadaEl = document.getElementById("fecha-seleccionada");
@@ -612,6 +610,17 @@
 
                     fila.appendChild(izq);
                     fila.appendChild(mod);
+                    if (cita.conVideo && cita.idCita) {
+                        var botonVideo = document.createElement("button");
+                        botonVideo.type = "button";
+                        botonVideo.className = "boton-video-cita";
+                        botonVideo.textContent = "Videollamada";
+                        botonVideo.setAttribute("aria-label", "Abrir la videollamada con " + cita.paciente);
+                        botonVideo.addEventListener("click", function () {
+                            abrirVideollamada(cita.idCita);
+                        });
+                        fila.appendChild(botonVideo);
+                    }
                     listaCitasEl.appendChild(fila);
                 });
             }
@@ -689,9 +698,12 @@
                         citasPorFecha[clave] = [];
                     }
                     citasPorFecha[clave].push({
+                        idCita: cita.idCita,
                         hora: horaCorta(cita.hora),
                         paciente: cita.pacienteNombre || "Paciente",
-                        modalidad: cita.tipo === "presencial" ? "Presencial" : "Online"
+                        modalidad: cita.tipo === "presencial" ? "Presencial" : "Online",
+                        // La videollamada solo se puede abrir en citas online confirmadas de hoy en adelante
+                        conVideo: cita.tipo !== "presencial" && cita.estado === "confirmada" && clave >= hoy
                     });
                     if (!proxima && clave >= hoy) {
                         proxima = clave;
@@ -716,41 +728,22 @@
             return;
         }
 
-        function renderizarResenas(listaDatos) {
-            var resenas = Array.isArray(listaDatos) ? listaDatos : [];
-            var total = resenas.length;
+        function renderizarResenas(datos) {
+            var resenas = datos.valoraciones || [];
+            totalResenasEl.textContent = String(datos.total || 0);
+            listaResenasEl.textContent = "";
 
-            totalResenasEl.textContent = String(total);
-
-            if (total === 0) {
+            if (resenas.length === 0) {
                 notaMediaEl.textContent = "0,0";
-                if (estrellasMediaEl) {
-                    estrellasMediaEl.textContent = "☆☆☆☆☆";
-                    estrellasMediaEl.setAttribute("aria-label", "Valoración media: 0 de 5");
-                }
-                listaResenasEl.textContent = "";
-                if (sinResenasEl) {
-                    sinResenasEl.hidden = false;
-                }
+                if (estrellasMediaEl) { estrellasMediaEl.textContent = "☆☆☆☆☆"; }
+                if (sinResenasEl) { sinResenasEl.hidden = false; }
                 return;
             }
+            if (sinResenasEl) { sinResenasEl.hidden = true; }
 
-            if (sinResenasEl) {
-                sinResenasEl.hidden = true;
-            }
-
-            var suma = resenas.reduce(function (acc, item) {
-                return acc + Number(item.puntuacion || 0);
-            }, 0);
-            var media = (suma / total).toFixed(1).replace(".", ",");
-
-            notaMediaEl.textContent = media;
-            if (estrellasMediaEl) {
-                estrellasMediaEl.textContent = formatearEstrellas(suma / total);
-                estrellasMediaEl.setAttribute("aria-label", "Valoración media: " + media + " de 5");
-            }
-
-            listaResenasEl.textContent = "";
+            // La media ya viene calculada del servidor con un decimal
+            notaMediaEl.textContent = Number(datos.media).toFixed(1).replace(".", ",");
+            if (estrellasMediaEl) { estrellasMediaEl.textContent = formatearEstrellas(Number(datos.media)); }
 
             resenas.forEach(function (item) {
                 var puntuacion = Math.max(0, Math.min(5, Number(item.puntuacion || 0)));
@@ -762,11 +755,11 @@
                 cabecera.className = "cabecera-resena";
 
                 var autorStrong = document.createElement("strong");
-                autorStrong.textContent = item.autor;
+                autorStrong.textContent = item.paciente;
 
                 var fechaSpan = document.createElement("span");
                 fechaSpan.className = "fecha-resena";
-                fechaSpan.textContent = item.fecha;
+                fechaSpan.textContent = item.fecha ? fechaCorta(item.fecha) : "";
 
                 cabecera.appendChild(autorStrong);
                 cabecera.appendChild(fechaSpan);
@@ -776,31 +769,30 @@
                 estrellasDiv.setAttribute("aria-label", puntuacion + " de 5 estrellas");
                 estrellasDiv.textContent = formatearEstrellas(puntuacion);
 
-                var comentarioP = document.createElement("p");
-                comentarioP.className = "comentario";
-                comentarioP.textContent = item.comentario;
-
                 articulo.appendChild(cabecera);
                 articulo.appendChild(estrellasDiv);
-                articulo.appendChild(comentarioP);
+
+                if (item.comentario) {
+                    var comentarioP = document.createElement("p");
+                    comentarioP.className = "comentario";
+                    comentarioP.textContent = item.comentario;
+                    articulo.appendChild(comentarioP);
+                }
 
                 listaResenasEl.appendChild(articulo);
             });
         }
 
-        renderizarResenas(RESENAS_PROFESIONAL);
-
-        peticionApi("/api/profesional/valoraciones")
-            .then(function (datos) {
-                var listaApi = Array.isArray(datos)
-                    ? datos
-                    : (datos && (Array.isArray(datos.valoraciones) ? datos.valoraciones : datos.contenido));
-                if (Array.isArray(listaApi)) {
-                    renderizarResenas(listaApi);
-                }
-            })
+        peticionApi("/api/valoraciones/recibidas")
+            .then(renderizarResenas)
             .catch(function (err) {
-                console.warn("Usando valoraciones de prueba; API no disponible:", err.message);
+                listaResenasEl.textContent = "";
+                var aviso = document.createElement("p");
+                aviso.className = "texto-vacio";
+                aviso.textContent = err.status === 401
+                    ? "Inicia sesión para ver tus valoraciones."
+                    : "No se han podido cargar las valoraciones. Inténtalo de nuevo más tarde.";
+                listaResenasEl.appendChild(aviso);
             });
     }
 

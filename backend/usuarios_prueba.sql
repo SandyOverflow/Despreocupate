@@ -23,6 +23,11 @@
 -- administrador se crea otro profesional (Andrés Molina, Nutrición) que
 -- queda pendiente de verificar.
 --
+-- Para probar los mensajes, las valoraciones y la videollamada hay una sesión
+-- ya pasada entre Laura y Alejandro y dos pacientes más (Andrés Carmona,
+-- paciente2.prueba@, y Manuela Herrera, paciente3.prueba@, con la contraseña
+-- Paciente2026) que ya le han valorado.
+--
 -- Se puede ejecutar varias veces: si un dato ya existe, no se duplica.
 -- En DBeaver: abrir el script sobre defaultdb y ejecutarlo entero (Alt+X).
 -- =====================================================================
@@ -201,6 +206,96 @@ INSERT INTO profesional (id_usuario, especialidad, numero_colegiado, titulacion,
 SELECT @id_usuario_entrena2, 'Entrenamiento', 'CAFD-6014', 'Grado en Ciencias de la Actividad Física y del Deporte',
        'Entrenadora personal especializada en movilidad y entrenamiento para mayores de 50.', TRUE, 8, 'Valencia', 38.00, 'titulo_entrenamiento_sara.pdf'
 WHERE NOT EXISTS (SELECT 1 FROM profesional WHERE id_usuario = @id_usuario_entrena2);
+
+-- ---------- Datos para probar mensajes, valoraciones y videollamada ----------
+-- Una sesión ya pasada entre Laura y Alejandro (con su pago), para que Laura pueda valorarle
+-- desde el detalle de esa cita. Además, dos pacientes más (contraseña Paciente2026) que ya han
+-- tenido sesión con Alejandro y le han valorado, y unos mensajes entre ellos.
+INSERT INTO cita (id_paciente, id_profesional, fecha, hora, observaciones, estado, tipo)
+SELECT @id_paciente, @id_profesional, '2026-11-20', '10:00:00', 'Pagada con tarjeta (Stripe)', 'confirmada', 'online'
+WHERE NOT EXISTS (SELECT 1 FROM cita WHERE id_paciente = @id_paciente AND id_profesional = @id_profesional AND fecha = '2026-11-20');
+
+SET @id_cita_paciente = (SELECT id_cita FROM cita WHERE id_paciente = @id_paciente AND id_profesional = @id_profesional AND fecha = '2026-11-20' LIMIT 1);
+
+INSERT INTO pago (id_paciente, id_profesional, id_cita, cantidad, metodo_pago, estado, fecha_pago)
+SELECT @id_paciente, @id_profesional, @id_cita_paciente, 50.00, 'Tarjeta (Stripe)', 'pagado', '2026-11-18'
+WHERE NOT EXISTS (SELECT 1 FROM pago WHERE id_cita = @id_cita_paciente);
+
+INSERT INTO usuario (nombre, apellidos, email, contrasenya, telefono, fecha_registro, rol)
+SELECT 'Andrés', 'Carmona López', 'paciente2.prueba@despreocupate.es',
+       '$2a$10$9L9aCN4buZg.TFg3HhYba..G0SyIxMbHkxAfmOOM5boiuSXglfUk2',
+       '622111222', CURDATE(), 'paciente'
+WHERE NOT EXISTS (SELECT 1 FROM usuario WHERE email = 'paciente2.prueba@despreocupate.es');
+
+SET @id_usuario_paciente2 = (SELECT id_usuario FROM usuario WHERE email = 'paciente2.prueba@despreocupate.es');
+
+INSERT INTO paciente (id_usuario, fecha_nacimiento, genero, objetivos_bienestar, tarjeta_sanitaria, codigo_postal)
+SELECT @id_usuario_paciente2, '1988-07-02', 'Hombre', 'Gestionar la ansiedad en el trabajo', 'BBBB987654321098', '28045'
+WHERE NOT EXISTS (SELECT 1 FROM paciente WHERE id_usuario = @id_usuario_paciente2);
+
+SET @id_paciente2 = (SELECT id_paciente FROM paciente WHERE id_usuario = @id_usuario_paciente2);
+
+INSERT INTO cita (id_paciente, id_profesional, fecha, hora, observaciones, estado, tipo)
+SELECT @id_paciente2, @id_profesional, '2026-11-12', '17:30:00', 'Pagada con tarjeta (Stripe)', 'confirmada', 'online'
+WHERE NOT EXISTS (SELECT 1 FROM cita WHERE id_paciente = @id_paciente2 AND id_profesional = @id_profesional AND fecha = '2026-11-12');
+
+SET @id_cita_paciente2 = (SELECT id_cita FROM cita WHERE id_paciente = @id_paciente2 AND id_profesional = @id_profesional AND fecha = '2026-11-12' LIMIT 1);
+
+INSERT INTO pago (id_paciente, id_profesional, id_cita, cantidad, metodo_pago, estado, fecha_pago)
+SELECT @id_paciente2, @id_profesional, @id_cita_paciente2, 50.00, 'Tarjeta (Stripe)', 'pagado', '2026-11-10'
+WHERE NOT EXISTS (SELECT 1 FROM pago WHERE id_cita = @id_cita_paciente2);
+
+INSERT INTO valoracion (id_paciente, id_profesional, puntuacion, comentario, fecha)
+SELECT @id_paciente2, @id_profesional, 4, 'Trato excelente y profesional. Repetiré.', '2026-11-13'
+WHERE NOT EXISTS (SELECT 1 FROM valoracion WHERE id_paciente = @id_paciente2 AND id_profesional = @id_profesional);
+
+INSERT INTO usuario (nombre, apellidos, email, contrasenya, telefono, fecha_registro, rol)
+SELECT 'Manuela', 'Herrera Gil', 'paciente3.prueba@despreocupate.es',
+       '$2a$10$9L9aCN4buZg.TFg3HhYba..G0SyIxMbHkxAfmOOM5boiuSXglfUk2',
+       '644555666', CURDATE(), 'paciente'
+WHERE NOT EXISTS (SELECT 1 FROM usuario WHERE email = 'paciente3.prueba@despreocupate.es');
+
+SET @id_usuario_paciente3 = (SELECT id_usuario FROM usuario WHERE email = 'paciente3.prueba@despreocupate.es');
+
+INSERT INTO paciente (id_usuario, fecha_nacimiento, genero, objetivos_bienestar, tarjeta_sanitaria, codigo_postal)
+SELECT @id_usuario_paciente3, '1979-01-23', 'Mujer', 'Mejorar el descanso', 'BBBB555566667777', '46002'
+WHERE NOT EXISTS (SELECT 1 FROM paciente WHERE id_usuario = @id_usuario_paciente3);
+
+SET @id_paciente3 = (SELECT id_paciente FROM paciente WHERE id_usuario = @id_usuario_paciente3);
+
+INSERT INTO cita (id_paciente, id_profesional, fecha, hora, observaciones, estado, tipo)
+SELECT @id_paciente3, @id_profesional, '2026-11-26', '11:30:00', 'Pagada con tarjeta (Stripe)', 'confirmada', 'online'
+WHERE NOT EXISTS (SELECT 1 FROM cita WHERE id_paciente = @id_paciente3 AND id_profesional = @id_profesional AND fecha = '2026-11-26');
+
+SET @id_cita_paciente3 = (SELECT id_cita FROM cita WHERE id_paciente = @id_paciente3 AND id_profesional = @id_profesional AND fecha = '2026-11-26' LIMIT 1);
+
+INSERT INTO pago (id_paciente, id_profesional, id_cita, cantidad, metodo_pago, estado, fecha_pago)
+SELECT @id_paciente3, @id_profesional, @id_cita_paciente3, 50.00, 'Tarjeta (Stripe)', 'pagado', '2026-11-24'
+WHERE NOT EXISTS (SELECT 1 FROM pago WHERE id_cita = @id_cita_paciente3);
+
+INSERT INTO valoracion (id_paciente, id_profesional, puntuacion, comentario, fecha)
+SELECT @id_paciente3, @id_profesional, 5, 'Me ayuda mucho a mejorar. Lo recomiendo al 100%.', '2026-11-27'
+WHERE NOT EXISTS (SELECT 1 FROM valoracion WHERE id_paciente = @id_paciente3 AND id_profesional = @id_profesional);
+
+-- Mensajes (solo si esa conversación todavía no tiene ninguno)
+INSERT INTO mensaje (id_paciente, id_profesional, contenido, fecha_envio, leido, emisor)
+SELECT @id_paciente, @id_profesional, t.contenido, t.fecha_envio, t.leido, t.emisor
+FROM (
+    SELECT 'Hola, Laura. ¿Qué tal has dormido esta semana con las pautas que vimos?' AS contenido,
+           '2026-12-01 18:00:00' AS fecha_envio, TRUE AS leido, 'profesional' AS emisor
+    UNION ALL
+    SELECT 'Bastante mejor, me cuesta menos dormirme. ¿La próxima sesión sigue siendo online?',
+           '2026-12-01 19:10:00', TRUE, 'paciente'
+    UNION ALL
+    SELECT 'Sí, online. Te aparecerá el botón de la videollamada en el detalle de la cita.',
+           '2026-12-02 09:05:00', FALSE, 'profesional'
+) AS t
+WHERE NOT EXISTS (SELECT 1 FROM mensaje WHERE id_paciente = @id_paciente AND id_profesional = @id_profesional);
+
+INSERT INTO mensaje (id_paciente, id_profesional, contenido, fecha_envio, leido, emisor)
+SELECT @id_paciente2, @id_profesional, 'Muchas gracias por la sesión de ayer, me ha ayudado mucho.',
+       '2026-11-13 10:20:00', FALSE, 'paciente'
+WHERE NOT EXISTS (SELECT 1 FROM mensaje WHERE id_paciente = @id_paciente2 AND id_profesional = @id_profesional);
 
 -- ---------- Administrador ----------
 -- El administrador solo tiene fila en usuario (no es paciente ni profesional)
