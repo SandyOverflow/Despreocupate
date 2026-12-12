@@ -6,11 +6,11 @@
     <title>Mis valoraciones</title>
     <link rel="stylesheet" href="../css/estilos.css">
     <link rel="stylesheet" href="../css/profesional.css">
-    <script src="../js/fotos.js" defer></script>
-    <script src="../js/mensajes.js" defer></script>
+    <script src="../js/api.js" defer></script>
     <script src="../js/profesional.js" defer></script>
+    <script src="../js/mensajes.js" defer></script>
 </head>
-<body data-pagina="valoraciones-pro">
+<body data-pagina="pro-valoraciones">
 
     <div class="contenedor-app">
         <header class="cabecera">
@@ -18,15 +18,13 @@
         </header>
 
         <main class="contenido-panel">
-            <section class="tarjeta-blanca resumen-valoraciones" id="resumen-valoraciones">
-                <div class="nota-media"><span id="nota-media-valor">–</span> <span class="nota-maxima">/ 5</span></div>
-                <div class="estrellas" id="estrellas-media" aria-hidden="true">☆☆☆☆☆</div>
-                <p class="total-resenas">Total de reseñas: <span id="total-resenas-valor">–</span></p>
+            <section class="tarjeta-blanca resumen-valoraciones">
+                <div class="nota-media" id="nota-media">— <span class="nota-maxima">/ 5</span></div>
+                <div class="estrellas" aria-hidden="true">★★★★★</div>
+                <p class="total-resenas" id="total-resenas"></p>
             </section>
 
-            <div id="lista-resenas"></div>
-
-            <p id="sin-resenas" class="texto-vacio" hidden>Todavía no tienes valoraciones registradas.</p>
+            <div id="lista-valoraciones"><p>Cargando…</p></div>
         </main>
 
         <nav class="menu-inferior" aria-label="Menú principal">

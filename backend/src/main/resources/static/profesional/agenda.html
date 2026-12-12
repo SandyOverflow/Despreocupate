@@ -6,11 +6,11 @@
     <title>Mi agenda</title>
     <link rel="stylesheet" href="../css/estilos.css">
     <link rel="stylesheet" href="../css/profesional.css">
-    <script src="../js/fotos.js" defer></script>
-    <script src="../js/mensajes.js" defer></script>
+    <script src="../js/api.js" defer></script>
     <script src="../js/profesional.js" defer></script>
+    <script src="../js/mensajes.js" defer></script>
 </head>
-<body data-pagina="agenda-pro">
+<body data-pagina="pro-agenda">
 
     <div class="contenedor-app">
         <header class="cabecera">
@@ -19,40 +19,25 @@
 
         <main class="contenido-panel">
             <section class="tarjeta-blanca calendario-pro">
-                <div class="cabecera-mes">
-                    <button type="button" id="mes-anterior" class="boton-mes" aria-label="Mes anterior">&lsaquo;</button>
-                    <h2 id="mes-agenda">Febrero 2026</h2>
-                    <button type="button" id="mes-siguiente" class="boton-mes" aria-label="Mes siguiente">&rsaquo;</button>
+                <div class="mes-pro">
+                    <button type="button" id="mes-anterior" aria-label="Mes anterior">‹</button>
+                    <h2 id="mes-actual"></h2>
+                    <button type="button" id="mes-siguiente" aria-label="Mes siguiente">›</button>
                 </div>
-                <table id="tabla-calendario">
+                <table>
                     <thead>
                         <tr><th>L</th><th>M</th><th>X</th><th>J</th><th>V</th><th>S</th><th>D</th></tr>
                     </thead>
-                    <tbody id="cuerpo-calendario">
-                        <tr><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td></tr>
-                        <tr><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr>
-                        <tr><td>9</td><td>10</td><td><span class="dia-activo">11</span></td><td>12</td><td>13</td><td>14</td><td>15</td></tr>
-                        <tr><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td></tr>
-                        <tr><td>23</td><td>24</td><td>25</td><td>26</td><td>27</td><td>28</td><td></td></tr>
-                    </tbody>
+                    <tbody id="cuerpo-calendario"></tbody>
                 </table>
             </section>
 
-            <section class="tarjeta-blanca" id="seccion-citas-dia">
-                <p class="fecha-agenda" id="fecha-seleccionada">Miércoles 11 de febrero</p>
-                <div id="lista-citas-dia">
-                    <div class="cita-pro">
-                        <span><strong>9:00</strong> - Marta S.</span>
-                        <span class="modalidad">(Presencial)</span>
-                    </div>
-                    <div class="cita-pro">
-                        <span><strong>11:30</strong> - Jorge G.</span>
-                        <span class="modalidad">(Online)</span>
-                    </div>
-                </div>
+            <section class="tarjeta-blanca">
+                <p class="fecha-agenda" id="fecha-agenda"></p>
+                <div id="lista-citas"><p>Cargando…</p></div>
             </section>
 
-            <button type="button" id="btn-cerrar-agenda" class="boton-oscuro">+ Cerrar agenda</button>
+            <button type="button" class="boton-oscuro">+ Cerrar agenda</button>
         </main>
 
         <nav class="menu-inferior" aria-label="Menú principal">
