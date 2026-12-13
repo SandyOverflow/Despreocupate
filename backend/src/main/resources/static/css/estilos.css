@@ -225,6 +225,12 @@ form {
     gap: 15px;
 }
 
+/* Sin esto, el display: flex de arriba anula el atributo hidden y el formulario
+   se ve aunque esté oculto (p. ej. "Cambiar contraseña" en el perfil) */
+form[hidden] {
+    display: none;
+}
+
 .grupo-formulario {
     display: flex;
     align-items: center;
