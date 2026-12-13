@@ -1,8 +1,9 @@
-// Panel de administración: lista los profesionales y permite verificarlos.
+// Panel de administración: lista los profesionales y permite verificarlos o cancelar su cuenta.
 // Usa las funciones de sesion.js (exigirRol, apiFetch, cerrarSesion).
 
 (function () {
-    var aviso, listaPendientes, listaVerificados;
+    var aviso, listaPendientes, listaVerificados, listaCancelados;
+    var MAXIMO_MOTIVO = 1000; // igual que en AdminService
 
     function texto(valor, porDefecto) {
         return (valor === null || valor === undefined || valor === "") ? porDefecto : String(valor);
@@ -27,8 +28,13 @@
         var nombre = document.createElement("h3");
         nombre.textContent = texto(profesional.nombre, "") + " " + texto(profesional.apellidos, "");
         var estado = document.createElement("span");
-        estado.className = "estado-admin " + (profesional.verificado ? "verificado" : "pendiente");
-        estado.textContent = profesional.verificado ? "Verificado" : "Pendiente";
+        if (profesional.cancelado) {
+            estado.className = "estado-admin cancelado";
+            estado.textContent = "Cancelado";
+        } else {
+            estado.className = "estado-admin " + (profesional.verificado ? "verificado" : "pendiente");
+            estado.textContent = profesional.verificado ? "Verificado" : "Pendiente";
+        }
         var persona = document.createElement("div");
         persona.className = "persona-admin";
         var foto = document.createElement("div");
@@ -63,21 +69,133 @@
             tarjeta.appendChild(verDocumento);
         }
 
-        var boton = document.createElement("button");
-        boton.type = "button";
-        if (profesional.verificado) {
-            boton.className = "boton-secundario-admin";
-            boton.textContent = "Quitar verificación";
+        if (profesional.cancelado) {
+            anadirZonaCancelado(tarjeta, profesional);
         } else {
-            boton.className = "boton-verificar";
-            boton.textContent = "Verificar profesional";
+            anadirBotones(tarjeta, profesional);
         }
-        boton.addEventListener("click", function () {
-            cambiarVerificacion(profesional, !profesional.verificado, boton);
-        });
-        tarjeta.appendChild(boton);
 
         return tarjeta;
+    }
+
+    function crearBoton(clase, textoBoton, alPulsar) {
+        var boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = clase;
+        boton.textContent = textoBoton;
+        boton.addEventListener("click", function () { alPulsar(boton); });
+        return boton;
+    }
+
+    // Pendientes y verificados: verificar (o quitar la verificación) y cancelar la cuenta
+    function anadirBotones(tarjeta, profesional) {
+        var botones = document.createElement("div");
+        botones.className = "botones-admin";
+        if (profesional.verificado) {
+            botones.appendChild(crearBoton("boton-secundario-admin", "Quitar verificación", function (boton) {
+                cambiarVerificacion(profesional, false, boton);
+            }));
+        } else {
+            botones.appendChild(crearBoton("boton-verificar", "Verificar profesional", function (boton) {
+                cambiarVerificacion(profesional, true, boton);
+            }));
+        }
+
+        var formulario = crearFormularioCancelar(profesional, botones);
+        botones.appendChild(crearBoton("boton-cancelar-admin", "Cancelar cuenta", function () {
+            botones.hidden = true;
+            formulario.hidden = false;
+            formulario.querySelector("textarea").focus();
+        }));
+
+        tarjeta.appendChild(botones);
+        tarjeta.appendChild(formulario);
+    }
+
+    // Caja para escribir el motivo. Está oculta hasta que se pulsa "Cancelar cuenta".
+    function crearFormularioCancelar(profesional, botones) {
+        var idCampo = "motivo-" + profesional.idProfesional;
+
+        var formulario = document.createElement("form");
+        formulario.className = "formulario-cancelar";
+        formulario.noValidate = true;
+        formulario.hidden = true;
+
+        var etiqueta = document.createElement("label");
+        etiqueta.htmlFor = idCampo;
+        etiqueta.textContent = "Motivo de la cancelación";
+
+        var campo = document.createElement("textarea");
+        campo.id = idCampo;
+        campo.name = "motivo";
+        campo.maxLength = MAXIMO_MOTIVO;
+        campo.required = true;
+        campo.placeholder = "Por ejemplo: el número de colegiado no coincide con el del colegio profesional…";
+
+        var ayuda = document.createElement("p");
+        ayuda.className = "ayuda-cancelar";
+        ayuda.textContent = "El profesional verá este motivo al intentar iniciar sesión.";
+
+        var error = document.createElement("p");
+        error.className = "error-cancelar";
+        error.setAttribute("role", "alert");
+
+        var acciones = document.createElement("div");
+        acciones.className = "botones-admin";
+        acciones.appendChild(crearBoton("boton-secundario-admin", "Volver", function () {
+            formulario.hidden = true;
+            error.textContent = "";
+            botones.hidden = false;
+        }));
+        var confirmar = document.createElement("button");
+        confirmar.type = "submit";
+        confirmar.className = "boton-cancelar-admin confirmar";
+        confirmar.textContent = "Confirmar cancelación";
+        acciones.appendChild(confirmar);
+
+        formulario.addEventListener("submit", function (evento) {
+            evento.preventDefault();
+            var motivo = campo.value.trim();
+            if (!motivo) {
+                error.textContent = "Escribe el motivo de la cancelación.";
+                campo.focus();
+                return;
+            }
+            error.textContent = "";
+            cancelarCuenta(profesional, motivo, confirmar, error);
+        });
+
+        formulario.appendChild(etiqueta);
+        formulario.appendChild(campo);
+        formulario.appendChild(ayuda);
+        formulario.appendChild(error);
+        formulario.appendChild(acciones);
+        return formulario;
+    }
+
+    // Cancelados: el motivo, la fecha y la opción de reactivar la cuenta
+    function anadirZonaCancelado(tarjeta, profesional) {
+        var nota = document.createElement("p");
+        nota.className = "motivo-cancelacion";
+        var titulo = document.createElement("strong");
+        titulo.textContent = "Cancelada" + (profesional.fechaCancelacion ? " el " + formatearFecha(profesional.fechaCancelacion) : "");
+        nota.appendChild(titulo);
+        nota.appendChild(document.createTextNode(texto(profesional.motivoCancelacion, "Sin motivo indicado.")));
+        tarjeta.appendChild(nota);
+
+        tarjeta.appendChild(crearBoton("boton-secundario-admin", "Reactivar cuenta", function (boton) {
+            reactivarCuenta(profesional, boton);
+        }));
+    }
+
+    // "2026-12-13" -> "13/12/2026"
+    function formatearFecha(fecha) {
+        var partes = String(fecha).split("-");
+        return partes.length === 3 ? partes[2] + "/" + partes[1] + "/" + partes[0] : String(fecha);
+    }
+
+    function nombreCompleto(profesional) {
+        return texto(profesional.nombre, "") + " " + texto(profesional.apellidos, "");
     }
 
     function abrirDocumento(profesional) {
@@ -106,11 +224,16 @@
     function pintar(profesionales) {
         listaPendientes.innerHTML = "";
         listaVerificados.innerHTML = "";
+        listaCancelados.innerHTML = "";
         var pendientes = 0;
         var verificados = 0;
+        var cancelados = 0;
 
         profesionales.forEach(function (profesional) {
-            if (profesional.verificado) {
+            if (profesional.cancelado) {
+                listaCancelados.appendChild(crearTarjeta(profesional));
+                cancelados++;
+            } else if (profesional.verificado) {
                 listaVerificados.appendChild(crearTarjeta(profesional));
                 verificados++;
             } else {
@@ -121,12 +244,16 @@
 
         document.getElementById("contador-pendientes").textContent = pendientes;
         document.getElementById("contador-verificados").textContent = verificados;
+        document.getElementById("contador-cancelados").textContent = cancelados;
 
         if (pendientes === 0) {
             listaPendientes.innerHTML = '<p class="vacio-admin">No hay profesionales pendientes.</p>';
         }
         if (verificados === 0) {
             listaVerificados.innerHTML = '<p class="vacio-admin">Todavía no hay profesionales verificados.</p>';
+        }
+        if (cancelados === 0) {
+            listaCancelados.innerHTML = '<p class="vacio-admin">No hay cuentas canceladas.</p>';
         }
     }
 
@@ -145,7 +272,7 @@
             body: JSON.stringify({ verificado: verificado })
         })
             .then(function () {
-                var nombre = texto(profesional.nombre, "") + " " + texto(profesional.apellidos, "");
+                var nombre = nombreCompleto(profesional);
                 aviso.textContent = verificado
                     ? nombre + " ya está verificado."
                     : nombre + " ha vuelto a pendiente de verificar.";
@@ -153,6 +280,35 @@
             })
             .catch(function (error) {
                 aviso.textContent = "No se ha podido guardar el cambio: " + error.message;
+                boton.disabled = false;
+            });
+    }
+
+    function cancelarCuenta(profesional, motivo, boton, error) {
+        boton.disabled = true;
+        apiFetch("/api/admin/profesionales/" + profesional.idProfesional + "/cancelacion", {
+            method: "POST",
+            body: JSON.stringify({ motivo: motivo })
+        })
+            .then(function () {
+                aviso.textContent = "Se ha cancelado la cuenta de " + nombreCompleto(profesional) + ".";
+                cargar();
+            })
+            .catch(function (fallo) {
+                error.textContent = "No se ha podido cancelar la cuenta: " + fallo.message;
+                boton.disabled = false;
+            });
+    }
+
+    function reactivarCuenta(profesional, boton) {
+        boton.disabled = true;
+        apiFetch("/api/admin/profesionales/" + profesional.idProfesional + "/cancelacion", { method: "DELETE" })
+            .then(function () {
+                aviso.textContent = "Se ha reactivado la cuenta de " + nombreCompleto(profesional) + ". Ha vuelto a pendiente de verificar.";
+                cargar();
+            })
+            .catch(function (fallo) {
+                aviso.textContent = "No se ha podido reactivar la cuenta: " + fallo.message;
                 boton.disabled = false;
             });
     }
@@ -167,6 +323,7 @@
         aviso = document.getElementById("aviso-admin");
         listaPendientes = document.getElementById("lista-pendientes");
         listaVerificados = document.getElementById("lista-verificados");
+        listaCancelados = document.getElementById("lista-cancelados");
 
         document.getElementById("nombre-admin").textContent = usuario.nombre || "administrador";
         document.getElementById("cerrar-sesion-admin").addEventListener("click", function () {

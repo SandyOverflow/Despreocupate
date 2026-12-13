@@ -58,6 +58,25 @@ SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
              WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'documento_acreditativo');
 PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
 
+-- Cancelación de la cuenta por el administrador (con el motivo)
+SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
+                      CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN cancelado BOOLEAN NOT NULL DEFAULT FALSE'))
+              FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'cancelado');
+PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
+
+SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
+                      CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN motivo_cancelacion TEXT NULL'))
+              FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'motivo_cancelacion');
+PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
+
+SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
+                      CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN fecha_cancelacion DATE NULL'))
+              FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'fecha_cancelacion');
+PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
+
 
 -- ---------- CITA: modalidad de la sesión ----------
 SET @tabla = (SELECT table_name FROM information_schema.tables

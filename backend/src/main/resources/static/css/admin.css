@@ -106,6 +106,11 @@
     color: var(--verde-oscuro);
 }
 
+.estado-admin.cancelado {
+    background-color: #fbe4e2;
+    color: var(--rojo);
+}
+
 .tarjeta-admin dl {
     display: grid;
     grid-template-columns: 100px 1fr;
@@ -149,9 +154,96 @@
 }
 
 .boton-verificar:disabled,
-.boton-secundario-admin:disabled {
+.boton-secundario-admin:disabled,
+.boton-cancelar-admin:disabled {
     opacity: 0.6;
     cursor: default;
+}
+
+/* ---------- Cancelar la cuenta de un profesional ---------- */
+.botones-admin {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.botones-admin[hidden] {
+    display: none;
+}
+
+.botones-admin > button {
+    flex: 1 1 140px;
+}
+
+.boton-cancelar-admin {
+    border: 1px solid var(--rojo);
+    border-radius: 20px;
+    padding: 9px 16px;
+    background-color: #fff;
+    color: var(--rojo);
+    font-size: var(--texto-sm);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.boton-cancelar-admin.confirmar {
+    background-color: var(--rojo);
+    color: #fff;
+}
+
+.formulario-cancelar {
+    gap: 8px;
+    padding: 12px;
+    border-radius: 12px;
+    background-color: #fdf3f2;
+}
+
+.formulario-cancelar label {
+    font-size: var(--texto-sm);
+    font-weight: bold;
+}
+
+.formulario-cancelar textarea {
+    width: 100%;
+    min-height: 90px;
+    padding: 9px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    font: inherit;
+    font-size: var(--texto-sm);
+    resize: vertical;
+}
+
+.formulario-cancelar .ayuda-cancelar {
+    margin: 0;
+    color: var(--texto-suave);
+    font-size: var(--texto-xs);
+}
+
+.formulario-cancelar .error-cancelar {
+    margin: 0;
+    color: var(--rojo);
+    font-size: var(--texto-sm);
+}
+
+.formulario-cancelar .error-cancelar:empty {
+    display: none;
+}
+
+.motivo-cancelacion {
+    margin: 0;
+    padding: 10px 12px;
+    border-left: 3px solid var(--rojo);
+    border-radius: 4px;
+    background-color: #fdf3f2;
+    font-size: var(--texto-sm);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.motivo-cancelacion strong {
+    display: block;
+    margin-bottom: 2px;
 }
 
 .boton-documento-admin {

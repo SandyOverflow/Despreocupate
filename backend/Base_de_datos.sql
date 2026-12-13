@@ -46,6 +46,9 @@ CREATE TABLE IF NOT EXISTS profesional (
     ciudad                   VARCHAR(100),
     precio_hora              DECIMAL(6,2) NOT NULL DEFAULT 50.00,
     documento_acreditativo   VARCHAR(255),
+    cancelado                BOOLEAN NOT NULL DEFAULT FALSE,   -- cuenta cancelada por el administrador
+    motivo_cancelacion       TEXT,
+    fecha_cancelacion        DATE,
     FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

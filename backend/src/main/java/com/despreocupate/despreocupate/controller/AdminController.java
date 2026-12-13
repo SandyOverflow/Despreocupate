@@ -49,6 +49,34 @@ public class AdminController {
         }
     }
 
+    // Cancela la cuenta del profesional. Cuerpo: {"motivo": "..."} (obligatorio)
+    @PostMapping("/profesionales/{idProfesional}/cancelacion")
+    public ResponseEntity<?> cancelarCuenta(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @PathVariable Integer idProfesional,
+            @RequestBody CancelarCuentaRequest req
+    ) {
+        try {
+            return ResponseEntity.ok(adminService.cancelarCuenta(
+                    extraerToken(authHeader), idProfesional, req.motivo()));
+        } catch (IllegalArgumentException e) {
+            return responderError(e);
+        }
+    }
+
+    // Reactiva una cuenta cancelada (vuelve a pendiente de verificar)
+    @DeleteMapping("/profesionales/{idProfesional}/cancelacion")
+    public ResponseEntity<?> reactivarCuenta(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @PathVariable Integer idProfesional
+    ) {
+        try {
+            return ResponseEntity.ok(adminService.reactivarCuenta(extraerToken(authHeader), idProfesional));
+        } catch (IllegalArgumentException e) {
+            return responderError(e);
+        }
+    }
+
     // Devuelve el archivo tal cual (PDF o imagen) para que el administrador lo vea en el navegador
     @GetMapping("/profesionales/{idProfesional}/documento")
     public ResponseEntity<?> verDocumento(
@@ -92,4 +120,6 @@ public class AdminController {
     }
 
     public record CambiarVerificacionRequest(Boolean verificado) {}
+
+    public record CancelarCuentaRequest(String motivo) {}
 }

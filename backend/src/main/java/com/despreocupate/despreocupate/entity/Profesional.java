@@ -2,6 +2,7 @@ package com.despreocupate.despreocupate.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "profesional")
@@ -43,10 +44,23 @@ public class Profesional {
     @Column(name = "documento_acreditativo", length = 255)
     private String documentoAcreditativo;
 
+    // Cuenta cancelada por el administrador: no puede iniciar sesión y se le muestra el motivo
+    @Column(nullable = false)
+    private Boolean cancelado = false;
+
+    @Column(name = "motivo_cancelacion", columnDefinition = "TEXT")
+    private String motivoCancelacion;
+
+    @Column(name = "fecha_cancelacion")
+    private LocalDate fechaCancelacion;
+
     @PrePersist
     protected void onCreate() {
         if (this.verificado == null) {
             this.verificado = false;
+        }
+        if (this.cancelado == null) {
+            this.cancelado = false;
         }
         if (this.anyosExperiencia == null) {
             this.anyosExperiencia = 0;
@@ -88,4 +102,13 @@ public class Profesional {
 
     public String getDocumentoAcreditativo() { return documentoAcreditativo; }
     public void setDocumentoAcreditativo(String documentoAcreditativo) { this.documentoAcreditativo = documentoAcreditativo; }
+
+    public Boolean getCancelado() { return cancelado; }
+    public void setCancelado(Boolean cancelado) { this.cancelado = cancelado; }
+
+    public String getMotivoCancelacion() { return motivoCancelacion; }
+    public void setMotivoCancelacion(String motivoCancelacion) { this.motivoCancelacion = motivoCancelacion; }
+
+    public LocalDate getFechaCancelacion() { return fechaCancelacion; }
+    public void setFechaCancelacion(LocalDate fechaCancelacion) { this.fechaCancelacion = fechaCancelacion; }
 }

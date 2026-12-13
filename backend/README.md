@@ -132,6 +132,8 @@ Todo va contra la base de datos y comprueba el token igual que el resto de la AP
 | `GET /api/videollamada/cita/{idCita}` | Sala de la cita (solo online y confirmada). |
 | `GET /api/videollamada/contacto/{idContacto}` | Sala de la próxima cita online con esa persona (botón de la cámara del chat). |
 | `GET /api/admin/profesionales/{id}/documento` | El documento acreditativo que subió el profesional al registrarse. |
+| `POST /api/admin/profesionales/{id}/cancelacion` | Cancelar la cuenta del profesional `{"motivo": "..."}` (obligatorio, máximo 1000 caracteres). Pierde la verificación, se cierran sus sesiones y, al intentar entrar, el login le muestra el motivo. |
+| `DELETE /api/admin/profesionales/{id}/cancelacion` | Reactivar una cuenta cancelada: vuelve a pendiente de verificar. |
 
 Quién puede escribir a quién: el paciente puede escribir a los profesionales verificados y a los que tiene cita; el profesional solo a sus pacientes (con cita o que ya le han escrito).
 

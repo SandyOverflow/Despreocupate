@@ -143,6 +143,18 @@ public class AuthService {
             throw new IllegalArgumentException("Credenciales no válidas.");
         }
 
+        // Una cuenta de profesional cancelada por el administrador no puede entrar.
+        // Se comprueba después de la contraseña para no dar el motivo a cualquiera que sepa el correo.
+        if ("profesional".equalsIgnoreCase(usuario.getRol())) {
+            profesionalRepository.findByUsuarioIdUsuario(usuario.getIdUsuario())
+                    .filter(profesional -> Boolean.TRUE.equals(profesional.getCancelado()))
+                    .ifPresent(profesional -> {
+                        String motivo = profesional.getMotivoCancelacion();
+                        throw new IllegalArgumentException("Tu cuenta de profesional ha sido cancelada."
+                                + (motivo != null && !motivo.isBlank() ? " Motivo: " + motivo : ""));
+                    });
+        }
+
         Sesion sesion = new Sesion();
         sesion.setUsuario(usuario);
         sesion.setToken(UUID.randomUUID().toString());
