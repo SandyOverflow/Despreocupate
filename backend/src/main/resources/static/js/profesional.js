@@ -1,9 +1,7 @@
-// Uso de datos de prueba locales para poder probar la interfaz
-// se tiene que conectar con los endpoints REST del backend.
+// Datos de prueba para probar la interfaz sin el backend
 (function () {
 
-    // URL base vacía porque el frontend se sirve desde Spring Boot (static/)
-    // y las rutas relativas apuntan directamente al mismo origen.
+    // URL base vacía porque el frontend lo sirve Spring Boot
     var API_BASE = "";
 
     function peticionApi(ruta, opciones) {
@@ -13,7 +11,7 @@
             config.headers || {}
         );
 
-        // Token de la sesión (lo guarda sesion.js al iniciar sesión)
+        // Token de la sesión (de sesion.js)
         var token = null;
         try { token = localStorage.getItem("despreocupate_token"); } catch (e) { token = null; }
         if (token && !headers["Authorization"]) {
@@ -62,7 +60,7 @@
         });
     }
 
-    // Datos de prueba para el panel de inicio del profesional
+    // Datos de prueba del inicio
     var RESUMEN_INICIO_PRO = {
         nombreProfesional: "Dr. Alejandro Agud",
         citasHoy: 3,
@@ -74,7 +72,7 @@
         }
     };
 
-    // Datos de prueba alineados con los pacientes que aparecen en pacientes.html
+    // Pacientes de prueba (los de pacientes.html)
     var FICHAS_PACIENTES = {
         andres: {
             nombre: "Andrés Carmona",
@@ -99,7 +97,7 @@
         }
     };
 
-    // Datos de prueba para la agenda de febrero de 2026
+    // Agenda de prueba (febrero de 2026)
     var CITAS_FEBRERO_2026 = {
         11: {
             etiqueta: "Miércoles 11 de febrero",
@@ -123,7 +121,7 @@
         }
     };
 
-    // Días cerrados de la agenda, guardados como "2027-01-15"
+    // Días cerrados de la agenda, como "2027-01-15"
     var CLAVE_DIAS_CERRADOS = "despreocupate_agenda_cerrada";
 
     function normalizarTexto(texto) {
@@ -138,18 +136,18 @@
         return (numero < 10 ? "0" : "") + numero;
     }
 
-    // Fecha de hoy (u otra) en formato "2027-01-15", igual que la devuelve la API
+    // Fecha en formato "2027-01-15", como la API
     function fechaIso(fecha) {
         return fecha.getFullYear() + "-" + dosCifras(fecha.getMonth() + 1) + "-" + dosCifras(fecha.getDate());
     }
 
-    // "2027-01-15" -> "15/01/2027"
+    // Fecha en formato dd/mm/aaaa
     function fechaCorta(iso) {
         var partes = String(iso).split("-");
         return partes.length === 3 ? partes[2] + "/" + partes[1] + "/" + partes[0] : String(iso);
     }
 
-    // "10:00:00" -> "10:00"
+    // Hora sin segundos
     function horaCorta(hora) {
         return String(hora || "").slice(0, 5);
     }
@@ -245,7 +243,7 @@
 
         renderizarResumen(RESUMEN_INICIO_PRO);
 
-        // No hay una ruta de "resumen": lo calculamos con el perfil y la agenda del profesional
+        // No hay ruta de resumen, se calcula con el perfil y la agenda
         Promise.all([peticionApi("/api/profesional/perfil"), peticionApi("/api/profesional/agenda")])
             .then(function (respuestas) {
                 var perfil = respuestas[0] || {};
@@ -259,7 +257,7 @@
                 var citasHoy = activas.filter(function (cita) {
                     return String(cita.fecha) === hoy;
                 }).length;
-                // La API las devuelve ordenadas, así que la primera que no ha pasado es la siguiente
+                // Vienen ordenadas, la primera que no ha pasado es la siguiente
                 var siguiente = activas.filter(function (cita) {
                     return String(cita.fecha) + " " + horaCorta(cita.hora) >= ahora;
                 })[0];
@@ -342,7 +340,7 @@
                 panelFicha.hidden = false;
                 peticionApi("/api/profesional/pacientes/" + ficha.idPaciente + "/historial")
                     .then(function (historial) {
-                        // Quita el punto final para no repetirlo al juntar los textos
+                        // Quitar el punto final para no repetirlo
                         function frase(texto) {
                             return (texto || "sin datos").trim().replace(/\.+$/, "") + ". ";
                         }
@@ -390,7 +388,7 @@
             listaPacientesEl.textContent = "";
 
             lista.forEach(function (item, idx) {
-                // La API devuelve idPaciente, nombre y apellidos por separado
+                // La API manda nombre y apellidos por separado
                 var id = String(item.idPaciente || item.id || item.pacienteId || ("pac_" + idx));
                 var nombre = [item.nombre, item.apellidos].filter(Boolean).join(" ") || "Paciente";
                 var ultimaCita = item.ultimaCita || "Sin registro";
@@ -402,7 +400,7 @@
                     modalidad: modalidad,
                     motivo: item.motivo || "Seguimiento general",
                     notas: item.notas || "Sin notas clínicas adicionales.",
-                    // Si viene de la API, la ficha se carga con su historial real
+                    // Si viene de la API, se carga su historial real
                     idPaciente: item.idPaciente || null,
                     objetivos: item.objetivosBienestar || ""
                 };
@@ -471,12 +469,10 @@
             });
     }
 
-    // Agenda: calendario del mes con las citas del profesional.
-    // Las citas se piden a /api/profesional/agenda. Si no hay sesión o el servidor no
-    // responde, se enseñan las citas de prueba de febrero de 2026.
-    // Abre la sala de Jitsi Meet de la cita en otra pestaña
+    // Agenda (sin sesión o sin servidor se usan las citas de prueba)
+    // Abrir la sala de Jitsi en otra pestaña
     function abrirVideollamada(idCita) {
-        // La ventana se abre ya, al pulsar, para que el navegador no la bloquee
+        // Abrir ya la ventana para que no la bloquee el navegador
         var ventana = window.open("", "_blank");
         peticionApi("/api/videollamada/cita/" + encodeURIComponent(idCita))
             .then(function (sala) {
@@ -531,7 +527,7 @@
             }
         }
 
-        // Dibuja las semanas del mes (empezando en lunes)
+        // Semanas del mes, empezando en lunes
         function pintarMes() {
             if (mesAgendaEl) {
                 mesAgendaEl.textContent = MESES[mes] + " " + anio;
@@ -627,7 +623,7 @@
             actualizarBotonCerrar(false);
         }
 
-        // Cambia al mes de esa fecha y la deja seleccionada
+        // Ir al mes de esa fecha y seleccionarla
         function irA(clave) {
             var partes = clave.split("-");
             anio = Number(partes[0]);
@@ -688,7 +684,7 @@
                 citasPorFecha = {};
                 var hoy = fechaIso(new Date());
                 var proxima = null;
-                // La API las devuelve ordenadas por fecha y hora
+                // Vienen ordenadas por fecha y hora
                 citas.forEach(function (cita) {
                     if (cita.estado === "cancelada") {
                         return;
@@ -702,14 +698,14 @@
                         hora: horaCorta(cita.hora),
                         paciente: cita.pacienteNombre || "Paciente",
                         modalidad: cita.tipo === "presencial" ? "Presencial" : "Online",
-                        // La videollamada solo se puede abrir en citas online confirmadas de hoy en adelante
+                        // Videollamada solo en citas online confirmadas desde hoy
                         conVideo: cita.tipo !== "presencial" && cita.estado === "confirmada" && clave >= hoy
                     });
                     if (!proxima && clave >= hoy) {
                         proxima = clave;
                     }
                 });
-                // Se abre en el día de la próxima cita (o en hoy si no hay ninguna)
+                // Abrir en el día de la próxima cita o en hoy
                 irA(proxima || hoy);
             })
             .catch(function (err) {
@@ -741,7 +737,7 @@
             }
             if (sinResenasEl) { sinResenasEl.hidden = true; }
 
-            // La media ya viene calculada del servidor con un decimal
+            // La media ya viene calculada del servidor
             notaMediaEl.textContent = Number(datos.media).toFixed(1).replace(".", ",");
             if (estrellasMediaEl) { estrellasMediaEl.textContent = formatearEstrellas(Number(datos.media)); }
 

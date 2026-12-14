@@ -4,8 +4,7 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-// Pago de una cita. Se cobra con Stripe (modo de prueba): se guarda como "pendiente"
-// al empezar el pago y pasa a "pagado" cuando Stripe lo confirma (ver PagoService).
+// Pago con Stripe: "pendiente" hasta que Stripe lo confirma, luego "pagado"
 @Entity
 @Table(name = "pago")
 public class Pago {

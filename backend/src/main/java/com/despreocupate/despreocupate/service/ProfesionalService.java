@@ -193,8 +193,7 @@ public class ProfesionalService {
         return mapearHistorial(historialRepository.save(historial));
     }
 
-    // Un profesional solo puede ver y completar el historial de los pacientes que tienen
-    // (o han tenido) alguna cita con él. Así nadie puede abrir otro historial cambiando el id en la URL.
+    // Solo el historial de pacientes con alguna cita con él
     private void comprobarQueEsSuPaciente(Profesional profesional, Paciente paciente) {
         boolean tieneCita = citaRepository.existsByPacienteIdPacienteAndProfesionalIdProfesional(
                 paciente.getIdPaciente(), profesional.getIdProfesional());

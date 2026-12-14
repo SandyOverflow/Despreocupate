@@ -20,21 +20,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Mensajes entre pacientes y profesionales.
- *
- * El mismo servicio sirve para los dos roles. El "contacto" es la otra persona de la conversación:
- * para un paciente es un profesional (idProfesional) y para un profesional es un paciente (idPaciente).
- *
- * Quién puede escribir a quién:
- * - un paciente puede escribir a cualquier profesional verificado (por ejemplo, para preguntar antes de reservar);
- * - un profesional solo puede escribir a sus pacientes (los que tienen o han tenido cita con él)
- *   o a quien ya le haya escrito antes.
- */
+// Mensajes entre pacientes y profesionales (contacto = la otra persona)
+// El paciente escribe a cualquier verificado; el profesional solo a sus pacientes o a quien le escribió
 @Service
 public class MensajeService {
 
-    // El servidor puede estar en otra zona horaria: las horas de los mensajes se guardan en la de España
+    // Hora de España
     private static final ZoneId ZONA = ZoneId.of("Europe/Madrid");
     private static final int LONGITUD_MAXIMA = 2000;
 
@@ -61,10 +52,9 @@ public class MensajeService {
         this.fotoUsuarioRepository = fotoUsuarioRepository;
     }
 
-    // ---------- Bandeja ----------
+    // Bandeja
 
-    // Una entrada por contacto: último mensaje, cuántos sin leer, y también los contactos con cita
-    // con los que todavía no hay mensajes (para poder empezar a hablar).
+    // Una entrada por contacto, también los que tienen cita pero aún no hay mensajes
     @Transactional(readOnly = true)
     public List<Map<String, Object>> listarConversaciones(String token) {
         Usuario usuario = authService.validarSesion(token);
@@ -72,7 +62,7 @@ public class MensajeService {
 
         if (esPaciente(usuario)) {
             Paciente paciente = obtenerPaciente(usuario);
-            // Los mensajes vienen del más nuevo al más antiguo: el primero de cada contacto es el último
+            // Vienen del más nuevo al más antiguo
             for (Mensaje m : mensajeRepository.findByPacienteIdPacienteOrderByFechaEnvioDesc(paciente.getIdPaciente())) {
                 Integer id = m.getProfesional().getIdProfesional();
                 Map<String, Object> conversacion = porContacto.get(id);
@@ -121,7 +111,7 @@ public class MensajeService {
         return new ArrayList<>(porContacto.values());
     }
 
-    // Número total de mensajes sin leer (el globito rojo del menú)
+    // Sin leer (aviso del menú)
     @Transactional(readOnly = true)
     public long contarSinLeer(String token) {
         Usuario usuario = authService.validarSesion(token);
@@ -136,9 +126,9 @@ public class MensajeService {
         return 0;
     }
 
-    // ---------- Chat ----------
+    // Chat
 
-    // Mensajes con un contacto. Los que ha recibido el usuario se marcan como leídos.
+    // Chat con un contacto, marca como leídos los recibidos
     @Transactional
     public Map<String, Object> obtenerConversacion(String token, Integer idContacto) {
         Usuario usuario = authService.validarSesion(token);
@@ -188,9 +178,9 @@ public class MensajeService {
         return mapearMensaje(mensaje, true);
     }
 
-    // ---------- Auxiliares ----------
+    // Auxiliares
 
-    // El paciente y el profesional de la conversación, comprobando que pueden hablar entre ellos
+    // Paciente y profesional, comprobando que pueden hablar
     private Pareja resolverPareja(Usuario usuario, Integer idContacto) {
         if (idContacto == null) {
             throw new IllegalArgumentException("Falta la persona con la que hablas.");
@@ -279,7 +269,6 @@ public class MensajeService {
                 .orElseThrow(() -> new IllegalArgumentException("Ficha de profesional no encontrada."));
     }
 
-    // Las dos personas de una conversación y el rol de quien está usando la app
     private record Pareja(Paciente paciente, Profesional profesional, String rolUsuario) {
         boolean esPaciente() {
             return "paciente".equals(rolUsuario);

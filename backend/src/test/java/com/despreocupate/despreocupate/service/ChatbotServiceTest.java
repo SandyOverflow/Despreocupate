@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import com.despreocupate.despreocupate.dto.RespuestaChatbot;
 
-// Pruebas unitarias del asistente. No necesitan arrancar Spring ni la base de datos.
+// Pruebas del chatbot, sin Spring ni base de datos
 class ChatbotServiceTest {
 
 	private final ChatbotService chatbot = new ChatbotService();
@@ -62,7 +62,7 @@ class ChatbotServiceTest {
 
 	@Test
 	void laUrgenciaVaAntesQueCualquierOtroTema() {
-		// Aunque hable de una cita, si hay una palabra de urgencia se responde con los teléfonos
+		// La urgencia tiene prioridad
 		RespuestaChatbot respuesta = chatbot.responder("no puedo ir a la cita, quiero hacerme daño");
 
 		assertTrue(respuesta.urgente());
@@ -87,7 +87,7 @@ class ChatbotServiceTest {
 
 	@Test
 	void todasLasSugerenciasTienenRespuesta() {
-		// Si una sugerencia no se entendiera, el usuario pulsaría un botón y le diríamos "No he entendido"
+		// Todas las sugerencias deben entenderse
 		for (String sugerencia : ChatbotService.SUGERENCIAS_INICIALES) {
 			RespuestaChatbot respuesta = chatbot.responder(sugerencia);
 			assertFalse(respuesta.texto().startsWith("No he entendido"), "Sin respuesta para: " + sugerencia);

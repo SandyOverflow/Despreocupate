@@ -1,41 +1,14 @@
--- =====================================================================
--- DesPreocúpate+ · Usuarios de prueba (uno por rol)
---
---   Rol           Correo                                  Contraseña
+-- Usuarios de prueba
 --   paciente      paciente.prueba@despreocupate.es        Paciente2026
 --   profesional   profesional.prueba@despreocupate.es     Profesional2026
 --   admin         admin@despreocupate.es                  Admin2026
---
--- Además hay dos profesionales verificados de cada especialidad para que el
--- paciente pueda elegir al reservar (contraseña Profesional2026):
---   Psicología      profesional.prueba@ (Alejandro Agud) y psicologia.prueba@ (Lucía Ferrer)
---   Nutrición       nutricion1.prueba@ (Marta Ortega) y nutricion2.prueba@ (Javier Romero)
---   Fisioterapia    fisioterapia1.prueba@ (Sergio Navarro) y fisioterapia2.prueba@ (Elena Castro)
---   Entrenamiento   entrenamiento1.prueba@ (Daniel Iglesias) y entrenamiento2.prueba@ (Sara Méndez)
---
--- Las contraseñas se guardan cifradas con BCrypt (igual que al registrarse
--- desde la aplicación), así que aquí solo aparece el cifrado.
---
--- Además se crea una cita entre el paciente y el profesional y el historial
--- del paciente, para que el profesional lo tenga en "Mis pacientes" y pueda
--- abrir su historial. El profesional de prueba queda verificado, para que el
--- paciente pueda reservar y pagar con él. Para probar el panel del
--- administrador se crea otro profesional (Andrés Molina, Nutrición) que
--- queda pendiente de verificar.
---
--- Para probar los mensajes, las valoraciones y la videollamada hay una sesión
--- ya pasada entre Laura y Alejandro y dos pacientes más (Andrés Carmona,
--- paciente2.prueba@, y Manuela Herrera, paciente3.prueba@, con la contraseña
--- Paciente2026) que ya le han valorado.
---
--- Se puede ejecutar varias veces: si un dato ya existe, no se duplica.
--- En DBeaver: abrir el script sobre defaultdb y ejecutarlo entero (Alt+X).
--- =====================================================================
+-- El resto de pacientes y profesionales usan las mismas contraseñas.
+-- Se puede ejecutar varias veces. En DBeaver, sobre defaultdb con Alt+X.
 
--- Para que las tildes se guarden bien sea cual sea el programa con el que se ejecute
+-- Para que se guarden bien las tildes
 SET NAMES utf8mb4;
 
--- ---------- Paciente ----------
+-- PACIENTE
 INSERT INTO usuario (nombre, apellidos, email, contrasenya, telefono, fecha_registro, rol)
 SELECT 'Laura', 'Sánchez Ruiz', 'paciente.prueba@despreocupate.es',
        '$2a$10$9L9aCN4buZg.TFg3HhYba..G0SyIxMbHkxAfmOOM5boiuSXglfUk2',
@@ -56,7 +29,7 @@ SELECT @id_paciente, 'Sin antecedentes de interés.', 'Dormir mejor y reducir el
        'Primera consulta pendiente.', CURDATE()
 WHERE NOT EXISTS (SELECT 1 FROM historial_bienestar WHERE id_paciente = @id_paciente);
 
--- ---------- Profesional ----------
+-- PROFESIONAL
 INSERT INTO usuario (nombre, apellidos, email, contrasenya, telefono, fecha_registro, rol)
 SELECT 'Alejandro', 'Agud', 'profesional.prueba@despreocupate.es',
        '$2a$10$wpXIOdrJY/rIIpND1NGNHuy6ShxLVCeKBHD4pbftGVImjXcdKfMZK',
@@ -71,18 +44,17 @@ SELECT @id_usuario_profesional, 'Psicología', 'M-12345', 'Grado en Psicología'
        'Psicólogo especializado en ansiedad y estrés.', TRUE, 8, 'Madrid', 50.00, 'titulo_psicologia.pdf'
 WHERE NOT EXISTS (SELECT 1 FROM profesional WHERE id_usuario = @id_usuario_profesional);
 
--- Si ya existía de una ejecución anterior (entonces empezaba sin verificar), se verifica ahora
+-- Por si se creó antes sin verificar
 UPDATE profesional SET verificado = TRUE WHERE id_usuario = @id_usuario_profesional;
 
 SET @id_profesional = (SELECT id_profesional FROM profesional WHERE id_usuario = @id_usuario_profesional);
 
--- Cita que relaciona al paciente con el profesional
+-- Cita entre el paciente y el profesional
 INSERT INTO cita (id_paciente, id_profesional, fecha, hora, observaciones, estado, tipo)
 SELECT @id_paciente, @id_profesional, '2027-01-15', '10:00:00', 'Primera sesión', 'confirmada', 'online'
 WHERE NOT EXISTS (SELECT 1 FROM cita WHERE id_paciente = @id_paciente AND id_profesional = @id_profesional);
 
--- ---------- Segundo profesional, pendiente de verificar (para el panel del administrador) ----------
--- Misma contraseña que el profesional de prueba: Profesional2026
+-- PROFESIONAL SIN VERIFICAR (para el panel del administrador)
 INSERT INTO usuario (nombre, apellidos, email, contrasenya, telefono, fecha_registro, rol)
 SELECT 'Andrés', 'Molina', 'nutricion.prueba@despreocupate.es',
        '$2a$10$wpXIOdrJY/rIIpND1NGNHuy6ShxLVCeKBHD4pbftGVImjXcdKfMZK',
@@ -97,12 +69,9 @@ SELECT @id_usuario_nutricion, 'Nutrición', 'NUT-778', 'Grado en Nutrición Huma
        'Nutricionista especializado en alimentación saludable.', FALSE, 5, 'Valencia', 45.00, 'titulo_nutricion.pdf'
 WHERE NOT EXISTS (SELECT 1 FROM profesional WHERE id_usuario = @id_usuario_nutricion);
 
--- ---------- Más profesionales verificados (dos de cada especialidad) ----------
--- Para que el paciente pueda elegir entre varios al reservar. Psicología ya tiene
--- a Alejandro Agud, así que se añade una psicóloga más y dos de cada una de las
--- otras especialidades. Todos usan la contraseña Profesional2026.
+-- MÁS PROFESIONALES VERIFICADOS (dos por especialidad)
 
--- Lucía Ferrer Gil · Psicología
+-- Lucía Ferrer Gil (Psicología)
 INSERT INTO usuario (nombre, apellidos, email, contrasenya, telefono, fecha_registro, rol)
 SELECT 'Lucía', 'Ferrer Gil', 'psicologia.prueba@despreocupate.es',
        '$2a$10$wpXIOdrJY/rIIpND1NGNHuy6ShxLVCeKBHD4pbftGVImjXcdKfMZK',
@@ -117,7 +86,7 @@ SELECT @id_usuario_psicologia2, 'Psicología', 'B-23456', 'Grado en Psicología 
        'Psicóloga especializada en autoestima y relaciones de pareja.', TRUE, 11, 'Barcelona', 55.00, 'titulo_psicologia_lucia.pdf'
 WHERE NOT EXISTS (SELECT 1 FROM profesional WHERE id_usuario = @id_usuario_psicologia2);
 
--- Marta Ortega Ruiz · Nutrición
+-- Marta Ortega Ruiz (Nutrición)
 INSERT INTO usuario (nombre, apellidos, email, contrasenya, telefono, fecha_registro, rol)
 SELECT 'Marta', 'Ortega Ruiz', 'nutricion1.prueba@despreocupate.es',
        '$2a$10$wpXIOdrJY/rIIpND1NGNHuy6ShxLVCeKBHD4pbftGVImjXcdKfMZK',
@@ -132,7 +101,7 @@ SELECT @id_usuario_nutricion1, 'Nutrición', 'NUT-1023', 'Grado en Nutrición Hu
        'Nutricionista especializada en pérdida de peso y hábitos saludables.', TRUE, 6, 'Madrid', 40.00, 'titulo_nutricion_marta.pdf'
 WHERE NOT EXISTS (SELECT 1 FROM profesional WHERE id_usuario = @id_usuario_nutricion1);
 
--- Javier Romero Sanz · Nutrición
+-- Javier Romero Sanz (Nutrición)
 INSERT INTO usuario (nombre, apellidos, email, contrasenya, telefono, fecha_registro, rol)
 SELECT 'Javier', 'Romero Sanz', 'nutricion2.prueba@despreocupate.es',
        '$2a$10$wpXIOdrJY/rIIpND1NGNHuy6ShxLVCeKBHD4pbftGVImjXcdKfMZK',
@@ -147,7 +116,7 @@ SELECT @id_usuario_nutricion2, 'Nutrición', 'NUT-2087', 'Grado en Nutrición Hu
        'Nutricionista deportivo, ayuda a mejorar el rendimiento con la alimentación.', TRUE, 9, 'Sevilla', 45.00, 'titulo_nutricion_javier.pdf'
 WHERE NOT EXISTS (SELECT 1 FROM profesional WHERE id_usuario = @id_usuario_nutricion2);
 
--- Sergio Navarro Díaz · Fisioterapia
+-- Sergio Navarro Díaz (Fisioterapia)
 INSERT INTO usuario (nombre, apellidos, email, contrasenya, telefono, fecha_registro, rol)
 SELECT 'Sergio', 'Navarro Díaz', 'fisioterapia1.prueba@despreocupate.es',
        '$2a$10$wpXIOdrJY/rIIpND1NGNHuy6ShxLVCeKBHD4pbftGVImjXcdKfMZK',
@@ -162,7 +131,7 @@ SELECT @id_usuario_fisio1, 'Fisioterapia', 'FIS-3341', 'Grado en Fisioterapia',
        'Fisioterapeuta especializado en lesiones deportivas y dolor de espalda.', TRUE, 7, 'Madrid', 45.00, 'titulo_fisioterapia_sergio.pdf'
 WHERE NOT EXISTS (SELECT 1 FROM profesional WHERE id_usuario = @id_usuario_fisio1);
 
--- Elena Castro Vidal · Fisioterapia
+-- Elena Castro Vidal (Fisioterapia)
 INSERT INTO usuario (nombre, apellidos, email, contrasenya, telefono, fecha_registro, rol)
 SELECT 'Elena', 'Castro Vidal', 'fisioterapia2.prueba@despreocupate.es',
        '$2a$10$wpXIOdrJY/rIIpND1NGNHuy6ShxLVCeKBHD4pbftGVImjXcdKfMZK',
@@ -177,7 +146,7 @@ SELECT @id_usuario_fisio2, 'Fisioterapia', 'FIS-4120', 'Grado en Fisioterapia',
        'Fisioterapeuta especializada en rehabilitación y suelo pélvico.', TRUE, 12, 'Zaragoza', 42.00, 'titulo_fisioterapia_elena.pdf'
 WHERE NOT EXISTS (SELECT 1 FROM profesional WHERE id_usuario = @id_usuario_fisio2);
 
--- Daniel Iglesias Moreno · Entrenamiento
+-- Daniel Iglesias Moreno (Entrenamiento)
 INSERT INTO usuario (nombre, apellidos, email, contrasenya, telefono, fecha_registro, rol)
 SELECT 'Daniel', 'Iglesias Moreno', 'entrenamiento1.prueba@despreocupate.es',
        '$2a$10$wpXIOdrJY/rIIpND1NGNHuy6ShxLVCeKBHD4pbftGVImjXcdKfMZK',
@@ -192,7 +161,7 @@ SELECT @id_usuario_entrena1, 'Entrenamiento', 'CAFD-5532', 'Grado en Ciencias de
        'Entrenador personal centrado en fuerza y pérdida de grasa.', TRUE, 5, 'Madrid', 35.00, 'titulo_entrenamiento_daniel.pdf'
 WHERE NOT EXISTS (SELECT 1 FROM profesional WHERE id_usuario = @id_usuario_entrena1);
 
--- Sara Méndez León · Entrenamiento
+-- Sara Méndez León (Entrenamiento)
 INSERT INTO usuario (nombre, apellidos, email, contrasenya, telefono, fecha_registro, rol)
 SELECT 'Sara', 'Méndez León', 'entrenamiento2.prueba@despreocupate.es',
        '$2a$10$wpXIOdrJY/rIIpND1NGNHuy6ShxLVCeKBHD4pbftGVImjXcdKfMZK',
@@ -207,10 +176,8 @@ SELECT @id_usuario_entrena2, 'Entrenamiento', 'CAFD-6014', 'Grado en Ciencias de
        'Entrenadora personal especializada en movilidad y entrenamiento para mayores de 50.', TRUE, 8, 'Valencia', 38.00, 'titulo_entrenamiento_sara.pdf'
 WHERE NOT EXISTS (SELECT 1 FROM profesional WHERE id_usuario = @id_usuario_entrena2);
 
--- ---------- Datos para probar mensajes, valoraciones y videollamada ----------
--- Una sesión ya pasada entre Laura y Alejandro (con su pago), para que Laura pueda valorarle
--- desde el detalle de esa cita. Además, dos pacientes más (contraseña Paciente2026) que ya han
--- tenido sesión con Alejandro y le han valorado, y unos mensajes entre ellos.
+-- DATOS PARA PROBAR MENSAJES, VALORACIONES Y VIDEOLLAMADA
+-- Sesión pasada de Laura con Alejandro y dos pacientes más que ya le han valorado
 INSERT INTO cita (id_paciente, id_profesional, fecha, hora, observaciones, estado, tipo)
 SELECT @id_paciente, @id_profesional, '2026-11-20', '10:00:00', 'Pagada con tarjeta (Stripe)', 'confirmada', 'online'
 WHERE NOT EXISTS (SELECT 1 FROM cita WHERE id_paciente = @id_paciente AND id_profesional = @id_profesional AND fecha = '2026-11-20');
@@ -277,7 +244,7 @@ INSERT INTO valoracion (id_paciente, id_profesional, puntuacion, comentario, fec
 SELECT @id_paciente3, @id_profesional, 5, 'Me ayuda mucho a mejorar. Lo recomiendo al 100%.', '2026-11-27'
 WHERE NOT EXISTS (SELECT 1 FROM valoracion WHERE id_paciente = @id_paciente3 AND id_profesional = @id_profesional);
 
--- Mensajes (solo si esa conversación todavía no tiene ninguno)
+-- Mensajes (si la conversación está vacía)
 INSERT INTO mensaje (id_paciente, id_profesional, contenido, fecha_envio, leido, emisor)
 SELECT @id_paciente, @id_profesional, t.contenido, t.fecha_envio, t.leido, t.emisor
 FROM (
@@ -297,15 +264,15 @@ SELECT @id_paciente2, @id_profesional, 'Muchas gracias por la sesión de ayer, m
        '2026-11-13 10:20:00', FALSE, 'paciente'
 WHERE NOT EXISTS (SELECT 1 FROM mensaje WHERE id_paciente = @id_paciente2 AND id_profesional = @id_profesional);
 
--- ---------- Administrador ----------
--- El administrador solo tiene fila en usuario (no es paciente ni profesional)
+-- ADMINISTRADOR
+-- Solo tiene fila en usuario
 INSERT INTO usuario (nombre, apellidos, email, contrasenya, telefono, fecha_registro, rol)
 SELECT 'Administración', 'DesPreocúpate+', 'admin@despreocupate.es',
        '$2a$10$PaKxQGGVoRHzubp6DhPihelIq/khFiO080hCmTlX1XEmBYWGfbUpC',
        NULL, CURDATE(), 'admin'
 WHERE NOT EXISTS (SELECT 1 FROM usuario WHERE email = 'admin@despreocupate.es');
 
--- Comprobación: profesionales por especialidad (Andrés Molina sale sin verificar)
+-- Comprobación: profesionales por especialidad
 SELECT p.especialidad, u.nombre, u.apellidos, u.email, p.precio_hora, p.verificado
 FROM profesional p JOIN usuario u ON u.id_usuario = p.id_usuario
 WHERE u.email LIKE '%.prueba@despreocupate.es'

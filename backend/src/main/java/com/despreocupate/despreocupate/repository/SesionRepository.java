@@ -8,6 +8,6 @@ public interface SesionRepository extends JpaRepository<Sesion, Integer> {
     Optional<Sesion> findByToken(String token);
     void deleteByToken(String token);
 
-    // Cierra todas las sesiones de un usuario (por ejemplo, al cancelar su cuenta)
+    // Al cancelar una cuenta
     void deleteByUsuarioIdUsuario(Integer idUsuario);
 }

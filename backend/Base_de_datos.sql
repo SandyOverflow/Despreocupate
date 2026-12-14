@@ -1,13 +1,6 @@
--- =====================================================================
--- DesPreocúpate+ · Esquema de la base de datos (MySQL 8 · InnoDB)
---
--- Crea las 12 tablas desde cero. Ejecútalo sobre el esquema al que se
--- conecta la aplicación (spring.datasource.url en application.properties,
--- ahora mismo "defaultdb" en Aiven).
---
--- Si la base de datos ya existe y tiene datos, NO uses este script:
--- usa actualizar_bd.sql, que solo añade lo que falta.
--- =====================================================================
+-- Base de datos de DesPreocúpate+ (MySQL 8)
+-- Crea las 12 tablas desde cero en defaultdb (Aiven).
+-- Si ya hay datos no usar este script, usar actualizar_bd.sql.
 
 -- 1. USUARIO (base para pacientes y profesionales)
 CREATE TABLE IF NOT EXISTS usuario (
@@ -66,7 +59,7 @@ CREATE TABLE IF NOT EXISTS cita (
     FOREIGN KEY (id_profesional) REFERENCES profesional(id_profesional)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 5. HISTORIAL_BIENESTAR (coordinación multidisciplinar: uno por paciente)
+-- 5. HISTORIAL_BIENESTAR (uno por paciente)
 CREATE TABLE IF NOT EXISTS historial_bienestar (
     id_historial             INT AUTO_INCREMENT PRIMARY KEY,
     id_paciente              INT NOT NULL UNIQUE,
@@ -77,7 +70,7 @@ CREATE TABLE IF NOT EXISTS historial_bienestar (
     FOREIGN KEY (id_paciente) REFERENCES paciente(id_paciente)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 6. DOCUMENTO (dietas, rutinas, informes… que comparten los profesionales)
+-- 6. DOCUMENTO (dietas, rutinas, informes, etc.)
 CREATE TABLE IF NOT EXISTS documento (
     id_documento    INT AUTO_INCREMENT PRIMARY KEY,
     id_historial    INT NOT NULL,
@@ -105,7 +98,7 @@ CREATE TABLE IF NOT EXISTS pago (
     FOREIGN KEY (id_cita)        REFERENCES cita(id_cita)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 8. MENSAJE (chat paciente ↔ profesional; "emisor" indica quién lo envía)
+-- 8. MENSAJE (chat entre paciente y profesional)
 CREATE TABLE IF NOT EXISTS mensaje (
     id_mensaje      INT AUTO_INCREMENT PRIMARY KEY,
     id_paciente     INT NOT NULL,
@@ -141,7 +134,7 @@ CREATE TABLE IF NOT EXISTS sesion (
     FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 11. FOTO_USUARIO (foto de perfil; va aparte para no cargarla cada vez que se lee un usuario)
+-- 11. FOTO_USUARIO (aparte para no cargarla con cada usuario)
 CREATE TABLE IF NOT EXISTS foto_usuario (
     id_usuario           INT PRIMARY KEY,
     imagen               LONGBLOB NOT NULL,
@@ -150,7 +143,7 @@ CREATE TABLE IF NOT EXISTS foto_usuario (
     FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 12. DOCUMENTO_PROFESIONAL (título o colegiación que sube el profesional al registrarse)
+-- 12. DOCUMENTO_PROFESIONAL (título o colegiación)
 CREATE TABLE IF NOT EXISTS documento_profesional (
     id_profesional  INT PRIMARY KEY,
     archivo         LONGBLOB NOT NULL,

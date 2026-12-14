@@ -7,33 +7,23 @@ import org.springframework.stereotype.Service;
 
 import com.despreocupate.despreocupate.dto.RespuestaChatbot;
 
-/**
- * Asistente de preguntas frecuentes de la zona del paciente.
- *
- * Funciona por palabras clave: cada tema tiene una lista de palabras y una respuesta.
- * Se busca qué tema tiene más palabras dentro de la pregunta y se devuelve su respuesta.
- * Si no coincide ninguno, se devuelve una respuesta por defecto con sugerencias.
- *
- * Las palabras se escriben sin tildes y en minúsculas porque la pregunta se normaliza
- * antes de compararla (así "Cancelación" y "cancelacion" valen igual).
- * Algunas palabras están cortadas a propósito ("reserv", "psicolog") para que sirvan
- * para varias formas: reservar, reserva, reservé...
- */
+// Chatbot de preguntas frecuentes por palabras clave
+// Palabras sin tildes, en minúsculas y algunas cortadas ("reserv") para que valgan varias formas
 @Service
 public class ChatbotService {
 
-	// Un tema de conversación: palabras que lo activan, respuesta y preguntas sugeridas
+	// Tema: palabras clave, respuesta y sugerencias
 	private record Tema(List<String> palabras, String respuesta, List<String> sugerencias) {
 	}
 
-	// Sugerencias que se enseñan al abrir el asistente o cuando no se entiende la pregunta
+	// Sugerencias iniciales
 	public static final List<String> SUGERENCIAS_INICIALES = List.of(
 			"¿Cómo reservo una cita?",
 			"Quiero cancelar una cita",
 			"¿Qué profesional necesito?",
 			"¿Dónde veo mi historial?");
 
-	// Si aparece alguna de estas palabras no se busca tema: se responde siempre con los teléfonos de urgencias
+	// Urgencias: se responde siempre con los teléfonos
 	private static final List<String> PALABRAS_URGENCIA = List.of(
 			"suicid", "matarme", "quitarme la vida", "no quiero vivir", "hacerme dano", "autolesion",
 			"urgencia", "emergencia", "no puedo respirar", "dolor en el pecho", "infarto");
@@ -49,9 +39,7 @@ public class ChatbotService {
 			+ "los profesionales, tu historial o tu cuenta. Prueba con otras palabras "
 			+ "o elige una de estas opciones:";
 
-	// El orden importa: si dos temas empatan, gana el que está antes en la lista.
-	// Por eso "cancelar" va antes que "reservar" (en "cancelar la reserva" salen los dos)
-	// y "privacidad" antes que "historial" (en "¿quién puede ver mi historial?").
+	// El orden importa: si empatan gana el primero ("cancelar" antes que "reservar")
 	private final List<Tema> temas = List.of(
 			new Tema(
 					List.of("cancel", "anular", "reagend", "cambiar la cita", "cambiar mi cita",
@@ -147,14 +135,14 @@ public class ChatbotService {
 			return new RespuestaChatbot(RESPUESTA_POR_DEFECTO, SUGERENCIAS_INICIALES, false);
 		}
 
-		// Lo primero, comprobar si es una urgencia
+		// Urgencias primero
 		for (String palabra : PALABRAS_URGENCIA) {
 			if (texto.contains(palabra)) {
 				return new RespuestaChatbot(RESPUESTA_URGENCIA, List.of(), true);
 			}
 		}
 
-		// Buscamos el tema con más palabras clave dentro de la pregunta
+		// Tema con más coincidencias
 		Tema mejorTema = null;
 		int mejorPuntuacion = 0;
 
@@ -165,7 +153,7 @@ public class ChatbotService {
 					puntuacion++;
 				}
 			}
-			// Con ">" (y no ">=") en caso de empate se queda el primero de la lista
+			// Con empate se queda el primero
 			if (puntuacion > mejorPuntuacion) {
 				mejorPuntuacion = puntuacion;
 				mejorTema = tema;
@@ -179,8 +167,7 @@ public class ChatbotService {
 		return new RespuestaChatbot(mejorTema.respuesta(), mejorTema.sugerencias(), false);
 	}
 
-	// Pasa el texto a minúsculas y le quita las tildes (á -> a, ñ -> n)
-	// para que dé igual cómo escriba el usuario
+	// Minúsculas y sin tildes
 	private String normalizar(String texto) {
 		if (texto == null) {
 			return "";

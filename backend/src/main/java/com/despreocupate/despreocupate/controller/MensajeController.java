@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
-// Mensajes entre paciente y profesional (mensajes.html y chat.html de las dos zonas).
-// El {idContacto} es el idProfesional si escribe un paciente, o el idPaciente si escribe un profesional.
+// Mensajes entre paciente y profesional
+// idContacto: idProfesional si escribe un paciente, idPaciente si escribe un profesional
 @RestController
 @RequestMapping("/api/mensajes")
 public class MensajeController {

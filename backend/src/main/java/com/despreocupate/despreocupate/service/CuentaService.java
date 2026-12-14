@@ -20,16 +20,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Opciones de "Mi perfil" que son iguales para pacientes y profesionales:
- * cambiar la contraseña, la foto de perfil y el historial de pagos (paciente) o de cobros (profesional).
- */
+// Mi perfil: contraseña, foto y pagos/cobros
 @Service
 public class CuentaService {
 
     private static final List<String> TIPOS_FOTO = List.of("image/jpeg", "image/png", "image/webp");
     private static final int MAXIMO_FOTO = 2 * 1024 * 1024;
-    // La misma regla que al registrarse (AuthService)
+    // Igual que en AuthService
     private static final int LONGITUD_MINIMA_CONTRASENA = 6;
 
     private final AuthService authService;
@@ -56,7 +53,7 @@ public class CuentaService {
         this.pagoRepository = pagoRepository;
     }
 
-    // ---------- Contraseña ----------
+    // Contraseña
 
     @Transactional
     public void cambiarContrasena(String token, String actual, String nueva) {
@@ -76,7 +73,7 @@ public class CuentaService {
         usuarioRepository.save(usuario);
     }
 
-    // ---------- Foto de perfil ----------
+    // Foto de perfil
 
     @Transactional
     public void guardarFoto(String token, String imagenDataUrl) {
@@ -99,14 +96,14 @@ public class CuentaService {
         }
     }
 
-    // La foto de cualquier usuario (se ve en las tarjetas de los profesionales, en los mensajes...)
+    // Foto de cualquier usuario
     @Transactional(readOnly = true)
     public FotoUsuario obtenerFoto(Integer idUsuario) {
         return fotoUsuarioRepository.findById(idUsuario)
                 .orElseThrow(() -> new IllegalArgumentException("Este usuario no tiene foto."));
     }
 
-    // Datos de la propia cuenta para la pantalla de perfil (de momento, si tiene foto)
+    // Datos para la pantalla de perfil
     @Transactional(readOnly = true)
     public Map<String, Object> resumenCuenta(String token) {
         Usuario usuario = authService.validarSesion(token);
@@ -117,9 +114,9 @@ public class CuentaService {
         return datos;
     }
 
-    // ---------- Pagos y cobros ----------
+    // Pagos y cobros
 
-    // Paciente: lo que ha pagado. Profesional: lo que ha cobrado por sus citas.
+    // Pagos del paciente o cobros del profesional
     @Transactional(readOnly = true)
     public Map<String, Object> listarPagos(String token) {
         Usuario usuario = authService.validarSesion(token);
@@ -143,7 +140,7 @@ public class CuentaService {
         BigDecimal total = BigDecimal.ZERO;
         List<Map<String, Object>> lista = new ArrayList<>();
         for (Pago pago : pagos) {
-            // Los intentos que no se llegaron a pagar no interesan
+            // Saltar los no pagados
             if (!"pagado".equals(pago.getEstado()) && !"reembolsado".equals(pago.getEstado())) {
                 continue;
             }

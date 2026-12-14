@@ -1,8 +1,6 @@
-/* Estilos de las pantallas del PROFESIONAL de DesPreocúpate+.
-   Se usa junto con estilos.css, igual que las pantallas del paciente:
-   la letra, los tamaños, los colores, la cabecera y el menú inferior salen de ahí. */
+/* PROFESIONAL (va junto con estilos.css) */
 
-/* ---------- Botones ---------- */
+/* BOTONES */
 .boton-oscuro {
     width: 100%;
     padding: 12px;
@@ -37,7 +35,7 @@
     background-color: var(--azul-hover);
 }
 
-/* ---------- Agenda ---------- */
+/* AGENDA */
 .calendario-pro {
     text-align: center;
 }
@@ -66,7 +64,7 @@
     cursor: pointer;
 }
 
-/* Puntito debajo de los días que tienen alguna cita */
+/* Punto en los días con citas */
 .calendario-pro td.con-citas span {
     position: relative;
 }
@@ -150,7 +148,7 @@
     color: var(--texto-suave);
 }
 
-/* ---------- Pacientes ---------- */
+/* PACIENTES */
 .buscador {
     position: relative;
 }
@@ -194,7 +192,7 @@
     min-width: 0;
 }
 
-/* Iniciales en lugar de foto, igual que en las pantallas del paciente */
+/* Iniciales en lugar de foto */
 .avatar {
     width: 46px;
     height: 46px;
@@ -219,7 +217,7 @@
     color: var(--texto-suave);
 }
 
-/* ---------- Valoraciones ---------- */
+/* VALORACIONES */
 .resumen-valoraciones {
     text-align: center;
     padding: 20px;
@@ -272,7 +270,7 @@
     font-size: var(--texto-sm);
 }
 
-/* ---------- Inicio del profesional ---------- */
+/* INICIO */
 .saludo-pro {
     margin: 0;
     font-size: var(--texto-xl);
@@ -361,7 +359,7 @@
     background-color: #f0fffd;
 }
 
-/* Botón de videollamada en las citas online de la agenda */
+/* Videollamada en citas online */
 .cita-pro {
     flex-wrap: wrap;
     gap: 6px;

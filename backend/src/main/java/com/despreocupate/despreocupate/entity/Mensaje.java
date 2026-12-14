@@ -3,8 +3,7 @@ package com.despreocupate.despreocupate.entity;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
-// Mensaje del chat entre un paciente y un profesional.
-// "emisor" indica quién lo ha escrito (paciente o profesional).
+// Mensaje del chat, emisor: "paciente" o "profesional"
 @Entity
 @Table(name = "mensaje")
 public class Mensaje {

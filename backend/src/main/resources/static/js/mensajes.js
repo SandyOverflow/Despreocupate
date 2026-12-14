@@ -1,15 +1,9 @@
-// Mensajes de DesPreocúpate+ (bandeja y chat), para paciente y profesional.
-// Todo se lee y se guarda en el servidor a través de la API /api/mensajes.
-// La API sabe por el token si el usuario es paciente o profesional.
-//
-// Además, en todas las pantallas con menú actualiza el globito rojo de "Mensajes"
-// con el número de mensajes sin leer.
-//
-// Va dentro de una función para no chocar con las variables de paciente.js,
-// porque las pantallas del paciente cargan los dos archivos.
+// Mensajes (bandeja y chat) de paciente y profesional, contra /api/mensajes
+// También actualiza el contador de no leídos del menú
+// Dentro de una función para no chocar con paciente.js
 (function () {
 
-    // Cada cuántos segundos se miran los mensajes nuevos en el chat abierto
+    // Segundos entre cada consulta de mensajes nuevos
     var SEGUNDOS_REFRESCO = 5;
 
     function obtenerTokenGuardado() {
@@ -45,7 +39,7 @@
             });
     }
 
-    // ---------- Utilidades ----------
+    // Utilidades
     function crear(etiqueta, clase, texto) {
         var el = document.createElement(etiqueta);
         if (clase) { el.className = clase; }
@@ -61,7 +55,7 @@
         return String(numero).padStart(2, "0");
     }
 
-    // "2026-12-09T10:05:00" -> Date (la API devuelve la hora de España sin zona)
+    // Fecha de la API a Date (hora de España sin zona)
     function leerFecha(texto) {
         if (!texto) { return null; }
         var partes = String(texto).split(/[-T:]/);
@@ -73,7 +67,7 @@
         return fecha ? dosCifras(fecha.getHours()) + ":" + dosCifras(fecha.getMinutes()) : "";
     }
 
-    // Texto corto para la bandeja: "Hace 5 min", "Ayer", "Hace 3 días", "02/12"
+    // Fecha corta para la bandeja, tipo "Hace 5 min"
     function cuandoFue(fecha) {
         if (!fecha) { return ""; }
         var ahora = new Date();
@@ -90,7 +84,7 @@
         return dosCifras(fecha.getDate()) + "/" + dosCifras(fecha.getMonth() + 1);
     }
 
-    // Separador de días en el chat: "Hoy", "Ayer" o "martes, 1 de diciembre"
+    // Separador de días del chat
     function textoDia(fecha) {
         var hoy = new Date();
         var ayer = new Date(); ayer.setDate(hoy.getDate() - 1);
@@ -99,13 +93,13 @@
         return fecha.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
     }
 
-    // ---------- Contador del menú ----------
+    // Contador del menú
     function pintarContador(total) {
         document.querySelectorAll(".menu-inferior .insignia").forEach(function (insignia) {
             insignia.textContent = String(total);
             insignia.hidden = total === 0;
         });
-        // Acceso directo de la pantalla de inicio del profesional
+        // Acceso directo del inicio del profesional
         var contadorInicio = document.getElementById("contador-sin-leer");
         if (contadorInicio) { contadorInicio.textContent = String(total); }
     }
@@ -120,7 +114,7 @@
             .catch(function () { pintarContador(0); });
     }
 
-    // ---------- Bandeja de mensajes ----------
+    // Bandeja
     function paginaBandeja() {
         var aviso = document.getElementById("aviso-nuevos");
         var lista = document.getElementById("lista-conversaciones");
@@ -180,7 +174,7 @@
             });
     }
 
-    // ---------- Chat ----------
+    // Chat
     function paginaChat() {
         var idContacto = new URLSearchParams(window.location.search).get("con");
         if (!idContacto) {
@@ -229,7 +223,7 @@
             });
         }
 
-        // Baja hasta el último mensaje (en el móvil se desplaza la zona central, en el ordenador la página)
+        // Bajar al último mensaje
         function bajarAlFinal() {
             zona.scrollTop = zona.scrollHeight;
             var panel = zona.closest(".contenido-chat");
@@ -243,7 +237,7 @@
                     if (!cabeceraPintada) { pintarCabecera(datos.contacto); }
                     var mensajes = datos.mensajes || [];
                     var idNuevo = mensajes.length ? mensajes[mensajes.length - 1].idMensaje : 0;
-                    // Solo se vuelve a pintar si ha llegado algo nuevo
+                    // Solo se repinta si hay algo nuevo
                     if (idNuevo !== ultimoId) {
                         ultimoId = idNuevo;
                         pintarMensajes(mensajes);
@@ -262,7 +256,7 @@
         });
 
         setInterval(function () {
-            if (!document.hidden) { cargar().catch(function () { /* se vuelve a intentar en el siguiente turno */ }); }
+            if (!document.hidden) { cargar().catch(function () { /* se reintenta en el siguiente turno */ }); }
         }, SEGUNDOS_REFRESCO * 1000);
 
         if (formulario && campo) {
@@ -287,11 +281,11 @@
             });
         }
 
-        // Botón de la cámara: abre la videollamada de la próxima cita online con esta persona
+        // Botón de la cámara: videollamada de la próxima cita online
         if (botonVideo) {
             botonVideo.addEventListener("click", function (evento) {
                 evento.preventDefault();
-                // La ventana se abre ya, al pulsar, para que el navegador no la bloquee
+                // Abrir ya la ventana para que no la bloquee el navegador
                 var ventana = window.open("", "_blank");
                 peticionApi("/api/videollamada/contacto/" + encodeURIComponent(idContacto))
                     .then(function (sala) {
@@ -305,7 +299,7 @@
         }
     }
 
-    // ---------- Arranque ----------
+    // Arranque
     document.addEventListener("DOMContentLoaded", function () {
         var pagina = document.body.dataset.pagina;
         if (pagina === "mensajes") { paginaBandeja(); }

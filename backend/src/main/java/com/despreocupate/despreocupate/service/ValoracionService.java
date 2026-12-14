@@ -20,13 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Valoraciones de los profesionales.
- *
- * Un paciente solo puede valorar a un profesional con el que ya ha tenido una sesión
- * (una cita confirmada de hoy o de un día anterior). Cada paciente deja como mucho una
- * valoración por profesional: si vuelve a valorar, se actualiza la que tenía.
- */
+// Valoraciones: solo tras una sesión y una por profesional (si repite se actualiza)
 @Service
 public class ValoracionService {
 
@@ -52,9 +46,9 @@ public class ValoracionService {
         this.valoracionRepository = valoracionRepository;
     }
 
-    // ---------- Paciente ----------
+    // Paciente
 
-    // Para la pantalla de detalle de la cita: si puede valorar y la valoración que ya dejó
+    // Detalle de la cita: si puede valorar y su valoración
     @Transactional(readOnly = true)
     public Map<String, Object> consultarMiValoracion(String token, Integer idProfesional) {
         Paciente paciente = obtenerPaciente(token);
@@ -97,9 +91,9 @@ public class ValoracionService {
         return mapear(valoracion);
     }
 
-    // ---------- Profesional ----------
+    // Profesional
 
-    // Pantalla "Mis valoraciones" y la nota del perfil
+    // Mis valoraciones
     @Transactional(readOnly = true)
     public Map<String, Object> listarRecibidas(String token) {
         Usuario usuario = authService.validarSesion(token);
@@ -121,9 +115,9 @@ public class ValoracionService {
         return datos;
     }
 
-    // ---------- Para otros servicios ----------
+    // Para otros servicios
 
-    // Nota media (con un decimal) y número de valoraciones de un profesional
+    // Nota media y número de valoraciones
     @Transactional(readOnly = true)
     public Map<String, Object> resumenDe(Integer idProfesional) {
         return resumen(valoracionRepository.findByProfesionalIdProfesionalOrderByFechaDescIdValoracionDesc(idProfesional));
@@ -145,9 +139,9 @@ public class ValoracionService {
         return datos;
     }
 
-    // ---------- Auxiliares ----------
+    // Auxiliares
 
-    // Tiene al menos una cita confirmada con el profesional que ya ha llegado (hoy o antes)
+    // Alguna cita confirmada de hoy o antes
     private boolean haTenidoSesion(Paciente paciente, Profesional profesional) {
         LocalDate hoy = LocalDate.now();
         for (Cita cita : citaRepository.findByPacienteIdPacienteOrderByFechaAscHoraAsc(paciente.getIdPaciente())) {

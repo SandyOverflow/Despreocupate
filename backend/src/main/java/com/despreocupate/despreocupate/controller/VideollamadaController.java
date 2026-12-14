@@ -4,7 +4,7 @@ import com.despreocupate.despreocupate.service.VideollamadaService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-// Dirección de la sala de Jitsi de una cita online
+// Sala de Jitsi de una cita online
 @RestController
 @RequestMapping("/api/videollamada")
 public class VideollamadaController {
@@ -28,7 +28,7 @@ public class VideollamadaController {
         }
     }
 
-    // GET /api/videollamada/contacto/5  (botón de vídeo del chat: la próxima cita online con esa persona)
+    // GET /api/videollamada/contacto/5 (botón de vídeo del chat)
     @GetMapping("/contacto/{idContacto}")
     public ResponseEntity<?> salaConContacto(
             @RequestHeader(value = "Authorization", required = false) String authHeader,

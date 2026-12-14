@@ -1,8 +1,7 @@
-// Cada página indica cuál es con <body data-pagina="...">.
+// Cada página se identifica con data-pagina en el body
 
 //  Datos de ejemplo  
-// Los profesionales de aquí solo se usan si no se puede conectar con el servidor
-// (por ejemplo, abriendo el HTML con Live Server). Con el backend se cargan los reales.
+// Solo se usan si no hay conexión con el servidor
 var CATEGORIAS = {
     entrenadores: {
         especialidadApi: "Entrenamiento",
@@ -59,7 +58,7 @@ var ABREV_DIA = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 var NOMBRES_MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
     "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
-// Cita que se enseña si el paciente todavía no ha reservado ninguna (es la del Figma).
+// Cita de ejemplo si todavía no ha reservado ninguna
 var CITA_DEMO = {
     nombre: "Laura Márquez",
     detalle: "Ansiedad y estrés",
@@ -197,7 +196,7 @@ function tarjetaProfesional(p, esBoton) {
     var puntos = crear("div", "puntos");
     var nota = crear("span");
     if (p.notaMedia) {
-        // Nota media real de las valoraciones, con coma decimal: "★ 4,5 (2)"
+        // Nota media con coma decimal
         nota.appendChild(crear("span", "estrella", "★ "));
         nota.appendChild(document.createTextNode(String(p.notaMedia).replace(".", ",") + " (" + p.totalValoraciones + ")"));
     } else if (p.nota) {
@@ -229,7 +228,7 @@ function paginaInicio() {
 
     pintarProximaCita(obtenerCita());
 
-    // Con sesión iniciada: saludo con su nombre y su próxima cita real
+    // Con sesión: saludo y próxima cita
     var usuario = typeof obtenerUsuarioSesion === "function" ? obtenerUsuarioSesion() : null;
     var saludo = document.querySelector(".saludo");
     if (usuario && usuario.nombre && saludo && saludo.firstChild) {
@@ -252,7 +251,7 @@ function paginaInicio() {
             var citas = lista.map(normalizarCitaBackend).filter(function (c) {
                 return c.estado.toLowerCase() !== "cancelada";
             });
-            // La API las devuelve ordenadas: la primera que no ha pasado es la próxima
+            // Vienen ordenadas, la primera que no ha pasado es la próxima
             var proxima = citas.find(function (c) {
                 return new Date(c.anio, c.mes, c.dia) >= hoy;
             }) || citas[citas.length - 1];
@@ -262,12 +261,12 @@ function paginaInicio() {
             }
         })
         .catch(function () {
-            // Si falla, se queda la cita guardada en el navegador
+            // Si falla, se queda la cita guardada
         });
 }
 
 //  Reserva (profesional, día y hora) 
-// Horas de consulta que se ofrecen cada día
+// Horas de consulta de cada día
 var HORAS_CONSULTA = ["09:00", "10:00", "11:30", "13:00", "16:00", "17:30", "19:00"];
 
 function paginaReserva() {
@@ -282,7 +281,7 @@ function paginaReserva() {
     ponerTexto("titulo-pagina", categoria.titulo);
 
     var elegido = { profesional: null, fecha: null, hora: null, tipo: "online" };
-    var modoReal = false;   // true si los profesionales vienen de la base de datos
+    var modoReal = false;   // true si vienen de la base de datos
     var aviso = document.getElementById("aviso");
 
     // 1. Profesionales
@@ -333,7 +332,7 @@ function paginaReserva() {
             pintarProfesionales(categoria.profesionales);
         });
 
-    // 2. Días: las dos próximas semanas a partir de mañana (los domingos no hay consulta)
+    // 2. Días: próximas dos semanas, sin domingos
     var listaDias = document.getElementById("lista-dias");
     var hoy = new Date();
     for (var n = 1; n <= 14; n++) {
@@ -359,7 +358,7 @@ function paginaReserva() {
     document.getElementById("dias-izq").addEventListener("click", function () { listaDias.scrollLeft -= 120; });
     document.getElementById("dias-der").addEventListener("click", function () { listaDias.scrollLeft += 120; });
 
-    // 3. Horas: se marcan como ocupadas las que ya tiene reservadas el profesional ese día
+    // 3. Horas (se marcan las ocupadas)
     var listaHoras = document.getElementById("lista-horas");
 
     function pintarHoras(ocupadas) {
@@ -436,9 +435,7 @@ function paginaReserva() {
 }
 
 //  Pago con Stripe
-// El paciente paga en la página de Stripe (Checkout), así que los datos de la tarjeta nunca
-// pasan por nuestra aplicación. Aquí solo se pide al servidor que prepare el pago y se
-// redirige a la página de Stripe. Al volver, pago-exitoso.html comprueba cómo ha ido.
+// Se paga en la página de Stripe, aquí solo se prepara el pago y se redirige
 function paginaPago() {
     var reserva = leer(sessionStorage, "despreocupate_reserva");
     if (!reserva) {
@@ -455,7 +452,7 @@ function paginaPago() {
     var aviso = document.getElementById("aviso");
     var boton = document.getElementById("boton-pagar");
 
-    // Si viene de pulsar "volver" en Stripe, se anula ese intento para liberar la hora
+    // Si vuelve de Stripe sin pagar, se anula el intento para liberar la hora
     var cancelado = new URLSearchParams(window.location.search).get("cancelado");
     if (cancelado && typeof obtenerToken === "function" && obtenerToken()) {
         apiFetch("/api/pagos/" + encodeURIComponent(cancelado) + "/cancelar", { method: "POST" })
@@ -466,7 +463,7 @@ function paginaPago() {
     boton.addEventListener("click", function () {
         aviso.textContent = "";
 
-        // Sin servidor (profesionales de ejemplo): la reserva se guarda solo en el navegador
+        // Sin servidor: la reserva se guarda solo en el navegador
         if (!reserva.modoReal) {
             guardar(localStorage, "despreocupate_cita", reserva);
             borrar(sessionStorage, "despreocupate_reserva");
@@ -514,7 +511,7 @@ function mostrarCitaPagada(cita) {
 function paginaPagoExitoso() {
     var idSesion = new URLSearchParams(window.location.search).get("session_id");
 
-    // Reserva guardada solo en el navegador (profesionales de ejemplo)
+    // Reserva guardada solo en el navegador
     if (!idSesion) {
         mostrarCitaPagada(obtenerCita());
         return;
@@ -524,7 +521,7 @@ function paginaPagoExitoso() {
     var intentos = 0;
     ponerTexto("exito-titulo", "Comprobando el pago…");
 
-    // Stripe puede tardar unos segundos en confirmar el pago, así que se pregunta varias veces
+    // Stripe puede tardar en confirmar, así que se pregunta varias veces
     function comprobar() {
         intentos++;
         apiFetch("/api/pagos/confirmar?session_id=" + encodeURIComponent(idSesion))
@@ -664,13 +661,13 @@ function paginaAgenda() {
     if (tieneToken && typeof apiFetch === "function") {
         apiFetch("/api/paciente/citas", { method: "GET" })
             .then(function (lista) {
-                // Las citas canceladas (o los pagos que no se completaron) no se enseñan en la agenda
+                // Sin citas canceladas ni pagos sin completar
                 var activas = Array.isArray(lista) ? lista.filter(function (item) {
                     return String(item.estado || "").toLowerCase() !== "cancelada";
                 }) : [];
                 if (activas.length > 0) {
                     citasCargadas = activas.map(normalizarCitaBackend);
-                    // Se abre en la próxima cita; si ya han pasado todas, en la última
+                    // Abrir en la próxima cita o en la última
                     var hoy = new Date();
                     hoy.setHours(0, 0, 0, 0);
                     var primeraActiva = citasCargadas.find(function (item) {
@@ -685,7 +682,7 @@ function paginaAgenda() {
                 }
             })
             .catch(function () {
-                // Si no hay citas o falla la red, se mantiene la cita local/demo
+                // Si no hay citas o falla, se queda la cita local
             });
     }
 }
@@ -704,7 +701,7 @@ function paginaDetalles() {
     ponerTexto("detalle-tipo", cita.tipo);
     ponerTexto("detalle-estado", cita.estado);
 
-    // Escribir al profesional (abre su conversación)
+    // Escribir al profesional
     if (cita.idProfesional) {
         document.getElementById("detalle-escribir").href = "chat.html?con=" + encodeURIComponent(cita.idProfesional);
     }
@@ -715,13 +712,13 @@ function paginaDetalles() {
     var yaPasada = diaCita < hoy;
     var confirmada = String(cita.estado).toLowerCase() === "confirmada";
 
-    // Una cita que ya ha pasado no se puede cancelar ni reagendar
+    // Una cita pasada no se puede cancelar ni reagendar
     if (yaPasada) {
         document.getElementById("cancelar").hidden = true;
         document.getElementById("reagendar").hidden = true;
     }
 
-    // ---------- Videollamada (solo citas online confirmadas que no han pasado) ----------
+    // Videollamada (solo citas online confirmadas y futuras)
     var botonVideo = document.getElementById("boton-videollamada");
     if (String(cita.tipo).toLowerCase() === "online" && cita.idCita && !yaPasada) {
         botonVideo.hidden = false;
@@ -732,7 +729,7 @@ function paginaDetalles() {
             ponerTexto("texto-videollamada", "Disponible cuando la cita esté confirmada");
         }
         botonVideo.addEventListener("click", function () {
-            // La ventana se abre ya, al pulsar, para que el navegador no la bloquee
+            // Abrir ya la ventana para que no la bloquee el navegador
             var ventana = window.open("", "_blank");
             apiFetch("/api/videollamada/cita/" + encodeURIComponent(cita.idCita))
                 .then(function (sala) {
@@ -745,12 +742,12 @@ function paginaDetalles() {
         });
     }
 
-    // ---------- Valoración del profesional ----------
+    // Valoración del profesional
     if (cita.idProfesional && hayToken && confirmada && yaPasadaOHoy(cita)) {
         prepararValoracion(cita);
     }
 
-    // ---------- Cancelar ----------
+    // Cancelar
     var btnCancelar = document.getElementById("cancelar");
     btnCancelar.addEventListener("click", function () {
         if (!confirm("¿Seguro que quieres cancelar esta cita?")) {
@@ -791,7 +788,7 @@ function yaPasadaOHoy(cita) {
     return new Date(cita.anio, cita.mes, cita.dia) < manana;
 }
 
-// Estrellas de 1 a 5 y comentario. Si ya había valorado, se rellena con lo que puso y se puede cambiar.
+// Valoración: estrellas y comentario (se rellena si ya había valorado)
 function prepararValoracion(cita) {
     var seccion = document.getElementById("seccion-valorar");
     var contenedor = document.getElementById("estrellas-valorar");

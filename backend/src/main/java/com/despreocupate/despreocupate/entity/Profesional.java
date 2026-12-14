@@ -44,7 +44,7 @@ public class Profesional {
     @Column(name = "documento_acreditativo", length = 255)
     private String documentoAcreditativo;
 
-    // Cuenta cancelada por el administrador: no puede iniciar sesión y se le muestra el motivo
+    // Cancelada por el admin, no puede iniciar sesión
     @Column(nullable = false)
     private Boolean cancelado = false;
 

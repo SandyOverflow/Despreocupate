@@ -12,8 +12,7 @@ import com.despreocupate.despreocupate.service.ChatbotService;
 
 import jakarta.validation.Valid;
 
-// API del asistente de la zona del paciente.
-// El frontend (js/chatbot.js) llama aquí con fetch.
+// Chatbot de la zona del paciente
 @RestController
 @RequestMapping("/api/chatbot")
 public class ChatbotController {
@@ -24,14 +23,13 @@ public class ChatbotController {
 		this.chatbotService = chatbotService;
 	}
 
-	// GET /api/chatbot -> saludo inicial con las sugerencias
+	// GET /api/chatbot (saludo y sugerencias)
 	@GetMapping
 	public RespuestaChatbot saludo() {
 		return chatbotService.responder("hola");
 	}
 
-	// POST /api/chatbot con {"texto": "..."} -> respuesta a la pregunta
-	// Si el texto está vacío o pasa de 500 caracteres, @Valid devuelve un 400
+	// POST /api/chatbot con {"texto": "..."}, máximo 500 caracteres
 	@PostMapping
 	public RespuestaChatbot preguntar(@Valid @RequestBody PreguntaChatbot pregunta) {
 		return chatbotService.responder(pregunta.texto());

@@ -19,14 +19,7 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Videollamadas de las citas online, con Jitsi Meet (meet.jit.si).
- *
- * No hace falta crear nada en Jitsi: una sala existe en cuanto alguien entra en su dirección.
- * Por eso el nombre de la sala se calcula a partir de los datos de la cita (con un resumen SHA-256),
- * de forma que el paciente y el profesional entran en la misma sala y nadie más puede adivinarla.
- * La sala solo se da a las dos personas de la cita, y solo si la cita es online y está confirmada.
- */
+// Videollamadas con Jitsi Meet. Sala sacada de la cita con SHA-256, solo citas online confirmadas
 @Service
 public class VideollamadaService {
 
@@ -49,7 +42,7 @@ public class VideollamadaService {
         this.profesionalRepository = profesionalRepository;
     }
 
-    // Sala de una cita concreta (detalle de la cita del paciente, agenda del profesional)
+    // Sala de una cita
     @Transactional(readOnly = true)
     public Map<String, Object> salaDeCita(String token, Integer idCita) {
         Usuario usuario = authService.validarSesion(token);
@@ -64,7 +57,7 @@ public class VideollamadaService {
         return datosSala(cita, usuario);
     }
 
-    // Próxima cita online con un contacto (botón de vídeo del chat)
+    // Próxima cita online (botón de vídeo del chat)
     @Transactional(readOnly = true)
     public Map<String, Object> salaConContacto(String token, Integer idContacto) {
         Usuario usuario = authService.validarSesion(token);
@@ -103,7 +96,7 @@ public class VideollamadaService {
 
         String sala = nombreSala(cita);
         String nombre = usuario.getNombre() + " " + usuario.getApellidos();
-        // Jitsi lee estas opciones de la parte final (#) de la dirección
+        // Opciones de Jitsi tras el #
         String url = SERVIDOR_JITSI + sala
                 + "#userInfo.displayName=%22" + URLEncoder.encode(nombre, StandardCharsets.UTF_8).replace("+", "%20") + "%22"
                 + "&config.prejoinPageEnabled=true";
@@ -121,7 +114,7 @@ public class VideollamadaService {
         return "online".equals(cita.getTipo()) && "confirmada".equals(cita.getEstado());
     }
 
-    // Siempre el mismo nombre para la misma cita, pero imposible de adivinar sin conocer sus datos
+    // Mismo nombre para la misma cita, difícil de adivinar
     String nombreSala(Cita cita) {
         String datos = "despreocupate|" + cita.getIdCita()
                 + "|" + cita.getPaciente().getUsuario().getEmail()

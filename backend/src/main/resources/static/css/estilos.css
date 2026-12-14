@@ -1,12 +1,10 @@
-/* Estilos comunes de DesPreocúpate+.
-   Todas las páginas cargan este archivo primero. Aquí están la letra,
-   los tamaños de texto y los colores, para que sean iguales en toda la app. */
+/* ESTILOS COMUNES (lo cargan todas las páginas) */
 
 :root {
-    /* Una sola familia de letra para toda la aplicación */
+    /* Letra */
     --fuente: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-    /* Escala de tamaños de texto (no usar nada por debajo de --texto-xs) */
+    /* Tamaños de texto (mínimo --texto-xs) */
     --texto-xs: 0.75rem;     /* 12px: menú inferior y etiquetas pequeñas */
     --texto-sm: 0.875rem;    /* 14px: textos secundarios */
     --texto-base: 1rem;      /* 16px: texto normal, botones e inputs */
@@ -48,7 +46,7 @@ body {
     margin: 0;
 }
 
-/* Los botones e inputs no heredan la letra por defecto */
+/* Botones e inputs no heredan la letra */
 button,
 input,
 select,
@@ -57,7 +55,7 @@ textarea {
     font-size: var(--texto-base);
 }
 
-/* ---------- Estructura de todas las pantallas ---------- */
+/* ESTRUCTURA */
 .contenedor-app {
     width: 100%;
     max-width: 400px;
@@ -70,8 +68,7 @@ textarea {
     overflow: hidden;
 }
 
-/* Las pantallas con menú inferior miden siempre lo mismo: si el contenido no cabe,
-   se desplaza solo la parte central y la cabecera y el menú se quedan en su sitio */
+/* Altura fija: solo hace scroll la parte central */
 .contenedor-app:has(> .contenido-panel) {
     height: 700px;
 }
@@ -81,7 +78,7 @@ textarea {
     overflow-y: auto;
 }
 
-/* En el móvil la app ocupa toda la pantalla */
+/* En móvil, pantalla completa */
 @media (max-width: 480px) {
     body {
         align-items: stretch;
@@ -108,7 +105,7 @@ textarea {
     position: relative;
 }
 
-/* Texto oscuro sobre el turquesa: el blanco no tenía contraste suficiente */
+/* Texto oscuro, el blanco no contrastaba con el turquesa */
 .cabecera h1 {
     color: var(--azul-oscuro-hover);
     font-size: var(--texto-xl);
@@ -117,7 +114,7 @@ textarea {
     font-weight: bold;
 }
 
-/* Flecha para volver atrás */
+/* Flecha de volver */
 .cabecera .atras {
     position: absolute;
     left: 18px;
@@ -145,7 +142,7 @@ textarea {
     margin-bottom: 24px;
 }
 
-/* Contenido de las pantallas de paciente y profesional */
+/* Contenido de paciente y profesional */
 .contenido-panel {
     flex-grow: 1;
     padding: 18px 16px;
@@ -167,7 +164,7 @@ textarea {
     padding: 14px;
 }
 
-/* ---------- Menú inferior (paciente y profesional) ---------- */
+/* MENÚ INFERIOR */
 .menu-inferior {
     margin-top: auto;
     display: flex;
@@ -217,7 +214,7 @@ textarea {
     text-align: center;
 }
 
-/* ---------- Formularios ---------- */
+/* FORMULARIOS */
 form {
     width: 100%;
     display: flex;
@@ -225,8 +222,7 @@ form {
     gap: 15px;
 }
 
-/* Sin esto, el display: flex de arriba anula el atributo hidden y el formulario
-   se ve aunque esté oculto (p. ej. "Cambiar contraseña" en el perfil) */
+/* Si no, el display: flex anula el atributo hidden */
 form[hidden] {
     display: none;
 }
@@ -336,7 +332,7 @@ form[hidden] {
     color: var(--azul-oscuro);
 }
 
-/* ---------- Portada (index.html) ---------- */
+/* PORTADA */
 .contenido-inicio {
     flex-grow: 1;
     display: flex;
@@ -371,12 +367,12 @@ form[hidden] {
     background-color: var(--azul-oscuro-hover);
 }
 
-/* Títulos dentro de un formulario largo (registro de profesional) */
+/* Títulos dentro de formularios largos */
 .contenido form h2 {
     margin: 10px 0 0;
 }
 
-/* Aviso debajo de los formularios de acceso y registro */
+/* Aviso bajo los formularios de acceso */
 .mensaje-formulario {
     margin: 0;
     font-size: var(--texto-sm);
@@ -409,7 +405,7 @@ form[hidden] {
     box-shadow: 0 0 0 2px rgba(47, 111, 159, 0.25);
 }
 
-/* Foto de una persona (sustituye a las iniciales) */
+/* Foto de perfil en vez de iniciales */
 .con-foto {
     background-color: #e8f3ee;
     background-size: cover;

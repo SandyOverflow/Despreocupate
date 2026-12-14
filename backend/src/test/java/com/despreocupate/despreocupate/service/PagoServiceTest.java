@@ -28,8 +28,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
-// Pruebas de la reserva con pago por Stripe. No se conecta ni a la base de datos ni a Stripe:
-// los repositorios y la clase PagoStripe son "mocks" de Mockito.
+// Pruebas del pago con Stripe (repositorios y PagoStripe con mocks)
 class PagoServiceTest {
 
     private static final String TOKEN = "token-de-prueba";
@@ -81,7 +80,7 @@ class PagoServiceTest {
         when(citaRepository.findByProfesionalIdProfesionalAndFechaAndHoraAndEstadoNot(
                 eq(7), any(), any(), eq("cancelada"))).thenReturn(List.of());
 
-        // Al guardar, la base de datos les daría un id
+        // Simular el id de la base de datos
         when(citaRepository.save(any(Cita.class))).thenAnswer(invocacion -> {
             Cita cita = invocacion.getArgument(0);
             if (cita.getIdCita() == null) { cita.setIdCita(50); }
@@ -99,7 +98,7 @@ class PagoServiceTest {
         when(pagoStripe.crearSesion(any(SessionCreateParams.class))).thenReturn(sesionCreada);
     }
 
-    // Un pago pendiente de una cita pendiente, como el que deja iniciarPago
+    // Pago pendiente, como el de iniciarPago
     private Pago pagoPendiente() {
         Cita cita = new Cita();
         cita.setIdCita(50);
@@ -240,7 +239,7 @@ class PagoServiceTest {
         assertEquals("confirmada", pago.getCita().getEstado());
         assertEquals("Alejandro Agud", resumen.get("profesionalNombre"));
 
-        // Si se confirma otra vez (por ejemplo, llega también el aviso de Stripe) no cambia nada
+        // Confirmar dos veces no cambia nada
         pagoService.confirmarPago(TOKEN, "cs_test_123");
         verify(pagoRepository, times(1)).save(pago);
     }

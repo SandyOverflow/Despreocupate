@@ -17,8 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-// Tareas del administrador: revisar a los profesionales que se registran, marcarlos como
-// verificados cuando se ha comprobado su titulación y colegiación, o cancelar su cuenta.
+// Verificar y cancelar profesionales (admin)
 @Service
 public class AdminService {
 
@@ -44,7 +43,7 @@ public class AdminService {
         this.sesionRepository = sesionRepository;
     }
 
-    // Primero los pendientes de verificar y, dentro de cada grupo, por orden de registro
+    // Primero los pendientes, luego por orden de registro
     @Transactional(readOnly = true)
     public List<Map<String, Object>> listarProfesionales(String token) {
         comprobarAdmin(token);
@@ -70,8 +69,7 @@ public class AdminService {
         return mapearProfesional(profesionalRepository.save(profesional));
     }
 
-    // Cancela la cuenta: deja de estar verificado (los pacientes ya no lo ven), se cierran
-    // sus sesiones y no puede volver a entrar. Al intentarlo, el login le muestra el motivo.
+    // Cancelar cuenta: deja de salir a los pacientes y se cierran sus sesiones
     @Transactional
     public Map<String, Object> cancelarCuenta(String token, Integer idProfesional, String motivo) {
         comprobarAdmin(token);
@@ -94,7 +92,7 @@ public class AdminService {
         return mapearProfesional(guardado);
     }
 
-    // Deshace la cancelación: la cuenta vuelve a "pendiente de verificar"
+    // Reactivar: vuelve a pendiente de verificar
     @Transactional
     public Map<String, Object> reactivarCuenta(String token, Integer idProfesional) {
         comprobarAdmin(token);
@@ -110,7 +108,7 @@ public class AdminService {
                 .orElseThrow(() -> new IllegalArgumentException("Profesional no encontrado."));
     }
 
-    // El título o la colegiación que subió el profesional al registrarse
+    // Documento que subió al registrarse
     @Transactional(readOnly = true)
     public DocumentoProfesional obtenerDocumento(String token, Integer idProfesional) {
         comprobarAdmin(token);

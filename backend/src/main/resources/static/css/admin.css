@@ -1,4 +1,4 @@
-/* Panel de administración (admin/inicio.html) */
+/* PANEL DE ADMINISTRACIÓN */
 
 .saludo-admin {
     display: flex;
@@ -160,7 +160,7 @@
     cursor: default;
 }
 
-/* ---------- Cancelar la cuenta de un profesional ---------- */
+/* CANCELAR CUENTA DE PROFESIONAL */
 .botones-admin {
     display: flex;
     flex-wrap: wrap;

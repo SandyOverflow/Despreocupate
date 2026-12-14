@@ -3,8 +3,7 @@ package com.despreocupate.despreocupate.entity;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
-// Foto de perfil de un usuario. Está en una tabla aparte para que la imagen
-// solo se cargue cuando se pide, y no cada vez que se lee un usuario.
+// En tabla aparte para no cargar la foto cada vez que se lee un usuario
 @Entity
 @Table(name = "foto_usuario")
 public class FotoUsuario {

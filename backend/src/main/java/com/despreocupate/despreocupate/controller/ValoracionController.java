@@ -4,7 +4,7 @@ import com.despreocupate.despreocupate.service.ValoracionService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-// Valoraciones: el paciente valora desde el detalle de la cita y el profesional las ve en "Mis valoraciones"
+// Valoraciones de los profesionales
 @RestController
 @RequestMapping("/api/valoraciones")
 public class ValoracionController {
@@ -42,7 +42,7 @@ public class ValoracionController {
         }
     }
 
-    // Profesional: nota media, número de valoraciones y la lista
+    // Profesional: media, total y lista
     @GetMapping("/recibidas")
     public ResponseEntity<?> listarRecibidas(@RequestHeader(value = "Authorization", required = false) String authHeader) {
         try {

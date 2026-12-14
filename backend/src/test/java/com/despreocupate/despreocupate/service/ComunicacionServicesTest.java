@@ -30,8 +30,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-// Pruebas de mensajes, valoraciones, cuenta y videollamada.
-// Igual que en PagoServiceTest, los repositorios son mocks y no hace falta base de datos.
+// Pruebas de mensajes, valoraciones, cuenta y videollamada (repositorios con mocks)
 class ComunicacionServicesTest {
 
     private static final String TOKEN_PACIENTE = "token-paciente";
@@ -96,7 +95,7 @@ class ComunicacionServicesTest {
         return cita;
     }
 
-    // ---------- Mensajes ----------
+    // Mensajes
 
     private MensajeService mensajeService(MensajeRepository mensajeRepository) {
         return new MensajeService(authService, pacienteRepository, profesionalRepository,
@@ -126,7 +125,7 @@ class ComunicacionServicesTest {
     @Test
     void elProfesionalSoloEscribeASusPacientes() {
         MensajeRepository mensajeRepository = mock(MensajeRepository.class);
-        // Sin citas ni mensajes anteriores con ese paciente
+        // Sin citas ni mensajes con ese paciente
         IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
                 () -> mensajeService(mensajeRepository).enviar(TOKEN_PROFESIONAL, 10, "Hola"));
         assertTrue(error.getMessage().contains("tus pacientes"));
@@ -140,7 +139,7 @@ class ComunicacionServicesTest {
                 () -> mensajeService(mock(MensajeRepository.class)).enviar(TOKEN_PACIENTE, 7, "Hola"));
     }
 
-    // ---------- Valoraciones ----------
+    // Valoraciones
 
     private ValoracionService valoracionService(ValoracionRepository valoracionRepository) {
         return new ValoracionService(authService, pacienteRepository, profesionalRepository,
@@ -150,7 +149,7 @@ class ComunicacionServicesTest {
     @Test
     void soloSeValoraDespuesDeUnaSesion() {
         ValoracionRepository valoracionRepository = mock(ValoracionRepository.class);
-        // La única cita es de mañana: todavía no puede valorar
+        // Cita de mañana: aún no puede valorar
         when(citaRepository.findByPacienteIdPacienteOrderByFechaAscHoraAsc(10))
                 .thenReturn(List.of(cita(LocalDate.now().plusDays(1), "online", "confirmada")));
 
@@ -206,7 +205,7 @@ class ComunicacionServicesTest {
         assertEquals("4.7", resumen.get("media").toString());
     }
 
-    // ---------- Cuenta ----------
+    // Cuenta
 
     private CuentaService cuentaService(UsuarioRepository usuarioRepository, FotoUsuarioRepository fotoRepository) {
         return new CuentaService(authService, usuarioRepository, fotoRepository,
@@ -245,7 +244,7 @@ class ComunicacionServicesTest {
         verify(fotoRepository).save(any());
     }
 
-    // ---------- Videollamada ----------
+    // Videollamada
 
     private VideollamadaService videollamadaService() {
         return new VideollamadaService(authService, citaRepository, pacienteRepository, profesionalRepository);

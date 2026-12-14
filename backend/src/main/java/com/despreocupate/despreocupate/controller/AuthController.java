@@ -166,7 +166,7 @@ public class AuthController {
             String ciudad,
             BigDecimal precioHora,
             String documentoAcreditativo,
-            // El archivo del título, tal y como lo lee el navegador ("data:application/pdf;base64,...")
+            // Título en base64 ("data:application/pdf;base64,...")
             String documentoArchivo
     ) {}
 

@@ -59,19 +59,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Pruebas de permisos de la API: quién puede llamar a cada ruta y a los datos de quién.
- *
- * SecurityConfig deja pasar las rutas /api/** y cada servicio comprueba el token y el rol a mano.
- * Por eso aquí se prueba la cadena real (petición HTTP → SecurityConfig → controlador → servicio)
- * y solo se simulan los repositorios: no hace falta base de datos.
- *
- * Personas de prueba:
- *  - Admin
- *  - Laura (paciente 100) tiene una cita con Alejandro (profesional 200): la cita 5.
- *  - Bruno (paciente 101) tiene una cita con Yolanda (profesional 201, sin verificar): la cita 6.
- * Laura y Alejandro nunca deberían poder tocar los datos de Bruno ni de Yolanda.
- */
+// Pruebas de permisos de la API (repositorios simulados)
+// Laura (paciente 100) tiene la cita 5 con Alejandro (profesional 200)
+// Bruno (paciente 101) tiene la cita 6 con Yolanda (profesional 201, sin verificar)
+// Laura y Alejandro no pueden ver los datos de Bruno ni de Yolanda
 @WebMvcTest
 @Import({
         SecurityConfig.class,
@@ -148,11 +139,9 @@ class PermisosApiTest {
         when(citaRepository.save(any(Cita.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
     }
 
-    // ---------------------------------------------------------------------------------------
     // Sesión: sin token, con un token inventado o con uno caducado no se entra en ningún sitio
-    // ---------------------------------------------------------------------------------------
 
-    // Todas las rutas que necesitan haber iniciado sesión
+    // Rutas que necesitan sesión (añadir aquí las nuevas)
     static Stream<Arguments> rutasProtegidas() {
         return Stream.of(
                 Arguments.of("GET", "/api/auth/me"),
@@ -220,9 +209,7 @@ class PermisosApiTest {
                 .andExpect(status().isOk());
     }
 
-    // ---------------------------------------------------------------------------------------
     // Login: no debe revelar si un correo está registrado
-    // ---------------------------------------------------------------------------------------
 
     @Test
     void elLoginDaElMismoErrorConCorreoDesconocidoQueConContrasenaIncorrecta() throws Exception {
@@ -239,9 +226,7 @@ class PermisosApiTest {
         verify(sesionRepository, never()).save(any());
     }
 
-    // ---------------------------------------------------------------------------------------
     // Panel del administrador: solo el rol admin
-    // ---------------------------------------------------------------------------------------
 
     @Nested
     class Administrador {
@@ -284,9 +269,7 @@ class PermisosApiTest {
         }
     }
 
-    // ---------------------------------------------------------------------------------------
     // Zona del paciente
-    // ---------------------------------------------------------------------------------------
 
     @Nested
     class ZonaPaciente {
@@ -332,9 +315,7 @@ class PermisosApiTest {
         }
     }
 
-    // ---------------------------------------------------------------------------------------
     // Zona del profesional
-    // ---------------------------------------------------------------------------------------
 
     @Nested
     class ZonaProfesional {
@@ -379,9 +360,7 @@ class PermisosApiTest {
         }
     }
 
-    // ---------------------------------------------------------------------------------------
     // Mensajes, valoraciones, videollamadas y cuenta
-    // ---------------------------------------------------------------------------------------
 
     @Nested
     class Comunicacion {
@@ -452,9 +431,7 @@ class PermisosApiTest {
         }
     }
 
-    // ---------------------------------------------------------------------------------------
     // Rutas públicas: abiertas, pero sin datos personales
-    // ---------------------------------------------------------------------------------------
 
     @Nested
     class RutasPublicas {
@@ -480,9 +457,7 @@ class PermisosApiTest {
         }
     }
 
-    // ---------------------------------------------------------------------------------------
     // Ayudas
-    // ---------------------------------------------------------------------------------------
 
     private ResultActions llamar(String metodo, String ruta, String token) throws Exception {
         HttpMethod httpMethod = HttpMethod.valueOf(metodo);

@@ -91,7 +91,7 @@ public class AuthService {
             String documentoAcreditativo,
             String documentoArchivo
     ) {
-        // Se comprueba el archivo antes de crear nada, para no dejar la cuenta a medias si no es válido
+        // Validar el archivo antes de crear la cuenta
         ArchivoSubido archivo = null;
         if (documentoArchivo != null && !documentoArchivo.isBlank()) {
             archivo = ArchivoSubido.desdeDataUrl(documentoArchivo, TIPOS_DOCUMENTO, MAXIMO_DOCUMENTO);
@@ -108,7 +108,7 @@ public class AuthService {
         profesional.setVerificado(false);
         profesional.setAnyosExperiencia(anyosExperiencia != null ? anyosExperiencia : 0);
         profesional.setCiudad(ciudad);
-        // Si no indica tarifa (o no es válida) se queda la de por defecto: 50 €
+        // Tarifa por defecto: 50 €
         if (precioHora != null && precioHora.compareTo(BigDecimal.ZERO) > 0) {
             profesional.setPrecioHora(precioHora);
         }
@@ -143,8 +143,7 @@ public class AuthService {
             throw new IllegalArgumentException("Credenciales no válidas.");
         }
 
-        // Una cuenta de profesional cancelada por el administrador no puede entrar.
-        // Se comprueba después de la contraseña para no dar el motivo a cualquiera que sepa el correo.
+        // Cuenta cancelada (después de la contraseña para no dar el motivo a cualquiera)
         if ("profesional".equalsIgnoreCase(usuario.getRol())) {
             profesionalRepository.findByUsuarioIdUsuario(usuario.getIdUsuario())
                     .filter(profesional -> Boolean.TRUE.equals(profesional.getCancelado()))

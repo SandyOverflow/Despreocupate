@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
-// Consulta pública de profesionales para la pantalla de reserva (paciente/reserva.html)
+// Catálogo público de profesionales
 @RestController
 @RequestMapping("/api/profesionales")
 public class CatalogoController {
@@ -27,7 +27,7 @@ public class CatalogoController {
         }
     }
 
-    // GET /api/profesionales/5/horas-ocupadas?fecha=2027-01-15 -> ["10:00", "17:30"]
+    // GET /api/profesionales/5/horas-ocupadas?fecha=2027-01-15
     @GetMapping("/{idProfesional}/horas-ocupadas")
     public ResponseEntity<?> horasOcupadas(@PathVariable Integer idProfesional, @RequestParam(required = false) String fecha) {
         try {

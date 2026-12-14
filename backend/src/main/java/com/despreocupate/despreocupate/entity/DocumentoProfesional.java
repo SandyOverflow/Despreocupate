@@ -3,8 +3,7 @@ package com.despreocupate.despreocupate.entity;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
-// Documento acreditativo (título o colegiación) que sube el profesional al registrarse.
-// El administrador lo revisa antes de verificarlo.
+// Título o colegiación que sube el profesional al registrarse
 @Entity
 @Table(name = "documento_profesional")
 public class DocumentoProfesional {

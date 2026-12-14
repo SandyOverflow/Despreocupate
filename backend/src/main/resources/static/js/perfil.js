@@ -1,6 +1,5 @@
-// Pantalla "Mi perfil" de DesPreocúpate+ (paciente y profesional).
-// Los datos personales, la foto, la contraseña y los pagos van contra la API.
-// Solo la opción de notificaciones se guarda en el navegador (es una preferencia de cada dispositivo).
+// Mi perfil (paciente y profesional)
+// Todo va contra la API menos las notificaciones, que se guardan en el navegador
 (function () {
 
     var API_BASE = "";
@@ -14,7 +13,7 @@
             config.headers || {}
         );
 
-        // Token de la sesión (lo guarda sesion.js al iniciar sesión)
+        // Token de la sesión (de sesion.js)
         var token = null;
         try { token = localStorage.getItem("despreocupate_token"); } catch (e) { token = null; }
         if (token && !headers["Authorization"]) {
@@ -89,7 +88,7 @@
         foto.textContent = "";
     }
 
-    // Foto subida si la hay; si no, la ilustración que le toca por su nombre
+    // Foto subida o ilustración por nombre
     function pintarFotoPerfil() {
         var foto = document.getElementById("foto-perfil");
         if (!foto || !cuenta) { return; }
@@ -98,7 +97,7 @@
         if (quitar) { quitar.hidden = !cuenta.conFoto; }
     }
 
-    // La imagen se recorta en cuadrado y se reduce a 400 px antes de enviarla al servidor
+    // Recortar en cuadrado y reducir a 400 px antes de subir
     function cambiarFoto(archivo) {
         var aviso = document.getElementById("aviso-perfil");
         if (!archivo.type.startsWith("image/")) {
@@ -115,7 +114,7 @@
                 lienzo.width = lado;
                 lienzo.height = lado;
 
-                // Recorte cuadrado desde el centro de la imagen
+                // Recorte cuadrado centrado
                 var minimo = Math.min(imagen.width, imagen.height);
                 var x = (imagen.width - minimo) / 2;
                 var y = (imagen.height - minimo) / 2;
@@ -156,7 +155,7 @@
             });
     }
 
-    // ---------- Ajustes: abrir y cerrar cada panel ----------
+    // Ajustes: abrir y cerrar paneles
     function prepararPanel(idBoton, alAbrir) {
         var boton = document.getElementById(idBoton);
         if (!boton) { return; }
@@ -173,7 +172,7 @@
         });
     }
 
-    // ---------- Cambiar contraseña ----------
+    // Cambiar contraseña
     function prepararContrasena() {
         var formulario = document.getElementById("panel-contrasena");
         if (!formulario) { return; }
@@ -209,7 +208,7 @@
         });
     }
 
-    // ---------- Pagos (paciente) o cobros (profesional) ----------
+    // Pagos (paciente) o cobros (profesional)
     function cargarPagos() {
         var lista = document.getElementById("lista-pagos");
         var total = document.getElementById("total-pagos");
@@ -254,12 +253,12 @@
         return el;
     }
 
-    // 50 -> "50,00 €"
+    // Formato de dinero: 50,00 €
     function formatearEuros(cantidad) {
         return Number(cantidad || 0).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
     }
 
-    // ---------- Valoraciones del profesional (estrellas de la cabecera) ----------
+    // Valoraciones del profesional
     function cargarNotaProfesional() {
         var estrellas = document.getElementById("perfil-estrellas");
         var resumen = document.getElementById("perfil-nota-resumen");
@@ -282,7 +281,7 @@
             .catch(function () { resumen.textContent = ""; });
     }
 
-    // Escribe un dato del perfil; si viene vacío se indica en lugar de dejar el del HTML
+    // Si el dato viene vacío se indica
     function ponerDato(id, valor) {
         var el = document.getElementById(id);
         if (!el) { return; }
@@ -290,20 +289,20 @@
         el.textContent = texto !== "" ? texto : "Sin indicar";
     }
 
-    // "1995-03-14" -> "14/03/1995"
+    // Fecha en formato dd/mm/aaaa
     function formatearFecha(fecha) {
         if (!fecha) { return ""; }
         var partes = String(fecha).split("-");
         return partes.length === 3 ? partes[2] + "/" + partes[1] + "/" + partes[0] : String(fecha);
     }
 
-    // "600123456" -> "600 123 456"
+    // Teléfono en grupos de 3
     function formatearTelefono(telefono) {
         var numeros = String(telefono || "").replace(/\s/g, "");
         return /^\d{9}$/.test(numeros) ? numeros.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3") : numeros;
     }
 
-    // La tarjeta sanitaria se enseña en grupos de 4 para que se lea mejor
+    // Tarjeta sanitaria en grupos de 4
     function formatearTarjeta(tarjeta) {
         var texto = String(tarjeta || "").replace(/\s/g, "");
         return texto.replace(/(.{4})(?=.)/g, "$1 ");
@@ -322,7 +321,7 @@
         var apellidos = perfil.apellidos ? String(perfil.apellidos).trim() : "";
         nombreCompleto = (String(perfil.nombre || "") + " " + apellidos).trim();
 
-        // Arriba se pone el nombre y el primer apellido
+        // Nombre y primer apellido arriba
         actualizarTextoSiExiste("perfil-nombre", (String(perfil.nombre || "") + " " + apellidos.split(" ")[0]).trim());
         pintarFotoPerfil();
 
@@ -351,7 +350,7 @@
             });
         }
 
-        // Interruptor de notificaciones (activadas por defecto)
+        // Notificaciones (activadas por defecto)
         var notificaciones = document.getElementById("notificaciones");
         var aviso = document.getElementById("aviso-perfil");
         if (notificaciones) {
@@ -376,7 +375,7 @@
         prepararContrasena();
         prepararPanel("btn-pagos", cargarPagos);
 
-        // Carga los datos de la cuenta (si tiene foto) y los datos personales del usuario
+        // Cargar cuenta y datos personales
         Promise.all([peticionApi("/api/cuenta"), peticionApi("/api/" + rol + "/perfil")])
             .then(function (respuestas) {
                 cuenta = respuestas[0];

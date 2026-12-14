@@ -1,9 +1,9 @@
-// Iconos del ojo (abierto = contraseña oculta, cerrado = contraseña visible)
+// Iconos del ojo
 const svgOjoAbierto = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
 
 const svgOjoCerrado = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>';
 
-// Muestra u oculta la contraseña de un campo y cambia el icono
+// Mostrar u ocultar contraseña
 function togglePassword(inputId, iconoElement) {
     const input = document.getElementById(inputId);
 
@@ -16,16 +16,16 @@ function togglePassword(inputId, iconoElement) {
     }
 }
 
-// Al cargar la página se pone el icono del ojo en todos los campos de contraseña
+// Poner el icono del ojo al cargar
 document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll(".icono-toggle").forEach(function (icono) {
         icono.innerHTML = svgOjoAbierto;
     });
 });
 
-// ---------- Mensajes de los formularios de acceso ----------
+// Mensajes de los formularios de acceso
 
-// Muestra un aviso debajo del formulario (en rojo si es un error)
+// Aviso debajo del formulario (rojo si es error)
 function mostrarMensaje(idElemento, texto, esError) {
     const elemento = document.getElementById(idElemento);
     if (!elemento) {
@@ -45,10 +45,9 @@ function contrasenasIguales(idMensaje) {
     return true;
 }
 
-// Las tres funciones siguientes usan apiFetch y guardarSesion de sesion.js,
-// así que las páginas que las usan cargan sesion.js antes que este archivo.
+// Estas funciones necesitan sesion.js cargado antes
 
-// Inicio de sesión: si es correcto, guarda el token y lleva a cada rol a su zona
+// Inicio de sesión: guarda el token y redirige según el rol
 async function iniciarSesion(evento) {
     evento.preventDefault();
     const boton = evento.target.querySelector("button[type='submit']");
@@ -79,14 +78,14 @@ async function iniciarSesion(evento) {
     }
 }
 
-// Devuelve el valor de un campo sin espacios, o null si está vacío
+// Valor del campo sin espacios, o null si está vacío
 function valorCampo(id) {
     const campo = document.getElementById(id);
     const valor = campo ? campo.value.trim() : "";
     return valor === "" ? null : valor;
 }
 
-// Registro de paciente: crea el usuario y su ficha de paciente en la base de datos
+// Registro de paciente
 async function registrarPaciente(evento) {
     evento.preventDefault();
     if (!contrasenasIguales("mensaje-registro")) {
@@ -121,7 +120,7 @@ async function registrarPaciente(evento) {
     }
 }
 
-// Lee un archivo del formulario como "data:tipo;base64,..." para mandarlo en el JSON
+// Leer un archivo como data URL para mandarlo en el JSON
 function leerComoDataUrl(archivo) {
     return new Promise(function (resolver, rechazar) {
         const lector = new FileReader();
@@ -131,7 +130,7 @@ function leerComoDataUrl(archivo) {
     });
 }
 
-// Registro de profesional: crea el usuario y su ficha de profesional (pendiente de verificar)
+// Registro de profesional (queda pendiente de verificar)
 async function registrarProfesional(evento) {
     evento.preventDefault();
     if (!contrasenasIguales("mensaje-registro")) {
@@ -139,7 +138,7 @@ async function registrarProfesional(evento) {
     }
     const boton = evento.target.querySelector("button[type='submit']");
 
-    // El documento acreditativo (PDF o imagen) se manda entero para que el administrador pueda revisarlo
+    // El documento acreditativo se manda entero para que lo revise el administrador
     const documento = document.getElementById("documento");
     const archivo = documento && documento.files.length > 0 ? documento.files[0] : null;
     if (!archivo) {

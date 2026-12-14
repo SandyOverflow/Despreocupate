@@ -1,8 +1,6 @@
-/* Estilos de las pantallas del PACIENTE de DesPreocúpate+.
-   Se usa junto con estilos.css, que define la letra, los tamaños, los colores,
-   la estructura (.contenedor-app, .cabecera, .contenido-panel) y el menú inferior. */
+/* PACIENTE (va junto con estilos.css) */
 
-/* ---------- Botones ---------- */
+/* BOTONES */
 .boton-azul {
     display: inline-block;
     background-color: var(--azul);
@@ -25,7 +23,7 @@
     align-self: center;
 }
 
-/* ---------- Inicio ---------- */
+/* INICIO */
 .cabecera-inicio {
     background-color: var(--turquesa);
     padding: 14px 0 12px;
@@ -152,7 +150,7 @@
     font-size: var(--texto-sm);
 }
 
-/* ---------- Buscador (categorías) ---------- */
+/* BUSCADOR */
 .rejilla-categorias {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -174,7 +172,7 @@
     text-decoration: none;
 }
 
-/* Marco turquesa con la ilustración (sustituir por <img> si se exportan las del Figma) */
+/* Marco de la ilustración */
 .categoria .ilustracion {
     width: 100%;
     aspect-ratio: 1 / 1;
@@ -196,7 +194,7 @@
     background-color: #f0fffd;
 }
 
-/* ---------- Reserva ---------- */
+/* RESERVA */
 .rejilla-profesionales {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -369,7 +367,7 @@
     text-align: center;
 }
 
-/* ---------- Pago ---------- */
+/* PAGO */
 .resumen {
     display: flex;
     flex-direction: column;
@@ -395,7 +393,7 @@
     text-align: center;
 }
 
-/* ---------- Confirmación de pago ---------- */
+/* CONFIRMACIÓN DE PAGO */
 .exito {
     text-align: center;
     display: flex;
@@ -417,7 +415,7 @@
     line-height: 1.5;
 }
 
-/* ---------- Agenda ---------- */
+/* AGENDA */
 .calendario {
     background-color: #fff;
     border: 1px solid var(--azul);
@@ -521,7 +519,7 @@
     text-align: center;
 }
 
-/* ---------- Detalles de la cita ---------- */
+/* DETALLES DE LA CITA */
 .ficha-cita {
     background-color: var(--turquesa-suave);
     border: 1px solid var(--turquesa-claro);
@@ -619,7 +617,7 @@
     border-color: #76c4f5;
 }
 
-/* ---------- Historial ---------- */
+/* HISTORIAL */
 .fila-dato {
     display: flex;
     align-items: center;
@@ -656,7 +654,7 @@
     color: var(--texto);
 }
 
-/* ---------- Mi historial (formulario conectado a la API) ---------- */
+/* MI HISTORIAL */
 .info-historial {
     display: flex;
     align-items: center;
@@ -734,7 +732,7 @@
     display: none;
 }
 
-/* ---------- Reserva y pago ---------- */
+/* RESERVA Y PAGO */
 .lista-horas {
     flex-wrap: wrap;
 }
@@ -750,7 +748,7 @@
     color: var(--texto-suave);
 }
 
-/* ---------- Detalle de la cita: mensaje, videollamada y valoración ---------- */
+/* MENSAJE, VIDEOLLAMADA Y VALORACIÓN */
 .enlace-mensaje {
     display: inline-block;
     padding: 6px 16px;
@@ -766,7 +764,7 @@
     background-color: #eefafb;
 }
 
-/* La tarjeta de la videollamada ahora es un botón */
+/* Videollamada como botón */
 button.videollamada {
     width: 100%;
     border: none;
@@ -843,7 +841,7 @@ button.videollamada:disabled {
     color: var(--verde-oscuro);
 }
 
-/* Las clases de arriba ponen display:flex y si no, se seguirían viendo aunque estén ocultas */
+/* Si no, el display: flex las deja visibles */
 .videollamada[hidden],
 .valorar[hidden],
 .boton-ancho[hidden] {

@@ -132,7 +132,7 @@ public class ProfesionalController {
 
     private ResponseEntity<?> responderError(IllegalArgumentException e) {
         String msg = e.getMessage() != null ? e.getMessage() : "Solicitud no válida.";
-        // Historial de un paciente que no es suyo, o ha iniciado sesión pero no es profesional: 403 (prohibido)
+        // Paciente que no es suyo o sin rol de profesional: 403
         if (msg.startsWith("No tienes acceso") || msg.contains("rol de")) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", msg));
         }

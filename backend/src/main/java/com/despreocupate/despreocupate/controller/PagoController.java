@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
-// Reserva y pago de las citas con Stripe. Lo usan paciente/pago.html y paciente/pago-exitoso.html
+// Reserva y pago de citas con Stripe
 @RestController
 @RequestMapping("/api/pagos")
 public class PagoController {
@@ -19,7 +19,7 @@ public class PagoController {
     }
 
     // POST /api/pagos/checkout con {"idProfesional": 5, "fecha": "2027-01-15", "hora": "10:00:00", "tipo": "online"}
-    // Devuelve la URL de la página de pago de Stripe a la que hay que ir
+    // Devuelve la URL de pago de Stripe
     @PostMapping("/checkout")
     public ResponseEntity<?> iniciarPago(
             @RequestHeader(value = "Authorization", required = false) String authHeader,
@@ -33,7 +33,7 @@ public class PagoController {
         }
     }
 
-    // GET /api/pagos/confirmar?session_id=cs_test_...  (al volver de Stripe)
+    // GET /api/pagos/confirmar?session_id=cs_test_... (al volver de Stripe)
     @GetMapping("/confirmar")
     public ResponseEntity<?> confirmarPago(
             @RequestHeader(value = "Authorization", required = false) String authHeader,
@@ -46,7 +46,7 @@ public class PagoController {
         }
     }
 
-    // POST /api/pagos/7/cancelar  (el paciente ha vuelto atrás desde Stripe sin pagar)
+    // POST /api/pagos/7/cancelar (vuelve atrás sin pagar)
     @PostMapping("/{idPago}/cancelar")
     public ResponseEntity<?> cancelarPago(
             @RequestHeader(value = "Authorization", required = false) String authHeader,
@@ -59,8 +59,8 @@ public class PagoController {
         }
     }
 
-    // POST /api/pagos/webhook  (avisos de Stripe: pago completado, caducado...)
-    // No lleva token: se comprueba la firma que manda Stripe en la cabecera Stripe-Signature
+    // POST /api/pagos/webhook (avisos de Stripe)
+    // Sin token, se comprueba la cabecera Stripe-Signature
     @PostMapping("/webhook")
     public ResponseEntity<?> avisoStripe(
             @RequestBody String cuerpo,

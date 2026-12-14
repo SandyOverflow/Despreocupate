@@ -1,19 +1,10 @@
--- =====================================================================
--- DesPreocúpate+ · Actualización de una base de datos existente
---
--- Lleva una base creada con la versión anterior de Base_de_datos.sql
--- al esquema actual SIN borrar datos. Para cada columna nueva se mira
--- primero si ya existe y solo se añade si falta, así que el script se
--- puede ejecutar varias veces sin problema.
---
--- Uso: conectado a la base de datos (defaultdb en Aiven), ejecutar el
--- script completo. En DBeaver: Alt + X ("Ejecutar script").
--- Funciona tanto si las tablas se crearon en mayúsculas (USUARIO) como
--- en minúsculas (usuario).
--- =====================================================================
+-- Actualiza la base de datos sin borrar datos (solo añade lo que falta).
+-- Ejecutar entero conectado a defaultdb (Aiven). En DBeaver: Alt + X.
+-- Se puede ejecutar varias veces.
+-- Vale con tablas en mayúsculas o en minúsculas.
 
 
--- ---------- PACIENTE ----------
+-- PACIENTE
 SET @tabla = (SELECT table_name FROM information_schema.tables
                WHERE table_schema = DATABASE() AND LOWER(table_name) = 'paciente');
 
@@ -30,7 +21,7 @@ SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
 PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
 
 
--- ---------- PROFESIONAL ----------
+-- PROFESIONAL
 SET @tabla = (SELECT table_name FROM information_schema.tables
                WHERE table_schema = DATABASE() AND LOWER(table_name) = 'profesional');
 
@@ -58,7 +49,7 @@ SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
              WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'documento_acreditativo');
 PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
 
--- Cancelación de la cuenta por el administrador (con el motivo)
+-- Cancelación de cuenta por el administrador
 SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
                       CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN cancelado BOOLEAN NOT NULL DEFAULT FALSE'))
               FROM information_schema.columns
@@ -78,7 +69,7 @@ SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
 PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
 
 
--- ---------- CITA: modalidad de la sesión ----------
+-- CITA: modalidad
 SET @tabla = (SELECT table_name FROM information_schema.tables
                WHERE table_schema = DATABASE() AND LOWER(table_name) = 'cita');
 
@@ -89,7 +80,7 @@ SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
 PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
 
 
--- ---------- MENSAJE: quién envía cada mensaje ----------
+-- MENSAJE: emisor
 SET @tabla = (SELECT table_name FROM information_schema.tables
                WHERE table_schema = DATABASE() AND LOWER(table_name) = 'mensaje');
 
@@ -100,8 +91,7 @@ SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
 PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
 
 
--- ---------- Tablas nuevas: foto de perfil y documento del profesional ----------
--- (si ya existen no se tocan)
+-- Tablas nuevas: FOTO_USUARIO y DOCUMENTO_PROFESIONAL
 CREATE TABLE IF NOT EXISTS foto_usuario (
     id_usuario           INT PRIMARY KEY,
     imagen               LONGBLOB NOT NULL,

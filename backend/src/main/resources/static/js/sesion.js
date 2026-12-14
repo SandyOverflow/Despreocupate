@@ -1,4 +1,4 @@
-// Vacío = el mismo servidor que sirve la página (vale en local y en Northflank)
+// Vacío = mismo servidor que sirve la página (local y Northflank)
 const API_BASE_URL = "";
 const CLAVE_TOKEN = "despreocupate_token";
 const CLAVE_USUARIO = "despreocupate_usuario";

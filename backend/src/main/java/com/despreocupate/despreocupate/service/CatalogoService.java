@@ -16,8 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-// Datos públicos para reservar: qué profesionales hay y qué horas tienen ocupadas.
-// No devuelve nada privado (ni correo ni teléfono, ni quién tiene las citas).
+// Datos públicos para reservar, sin datos privados
 @Service
 public class CatalogoService {
 
@@ -66,7 +65,7 @@ public class CatalogoService {
         return resultado;
     }
 
-    // Horas ya reservadas de un profesional en un día, en formato "10:00"
+    // Horas ocupadas de un día, formato "10:00"
     @Transactional(readOnly = true)
     public List<String> horasOcupadas(Integer idProfesional, String fechaTexto) {
         LocalDate fecha;

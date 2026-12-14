@@ -20,8 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-// Pruebas de la cancelación de cuentas de profesional desde el panel del administrador.
-// Igual que en el resto de pruebas de servicios, los repositorios son mocks y no hace falta base de datos.
+// Pruebas de cancelación de profesionales (repositorios con mocks)
 class CancelacionProfesionalTest {
 
     private static final String TOKEN_ADMIN = "token-admin";

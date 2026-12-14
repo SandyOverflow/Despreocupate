@@ -8,6 +8,6 @@ import java.util.Optional;
 public interface ProfesionalRepository extends JpaRepository<Profesional, Integer> {
     Optional<Profesional> findByUsuarioIdUsuario(Integer idUsuario);
 
-    // Profesionales verificados de una especialidad (los que ve el paciente al reservar)
+    // Verificados de una especialidad, para la reserva
     List<Profesional> findByVerificadoTrueAndEspecialidadIgnoreCaseOrderByIdProfesionalAsc(String especialidad);
 }

@@ -1,10 +1,6 @@
-/* ==========================================================
-   Asistente de la zona del paciente (js/chatbot.js)
-   El botón y el panel van fijos en la pantalla, alineados con
-   el contenedor de la app (400px de ancho como máximo).
-   ========================================================== */
+/* CHATBOT DEL PACIENTE */
 
-/* Texto solo para lectores de pantalla (la etiqueta del campo) */
+/* Solo para lectores de pantalla */
 .solo-lectores {
     position: absolute;
     width: 1px;
@@ -14,9 +10,9 @@
     white-space: nowrap;
 }
 
-/* ---------- Botón flotante ---------- */
+/* BOTÓN FLOTANTE */
 .boton-asistente {
-    /* bottom y right los calcula chatbot.js para que quede encima del menú */
+    /* bottom y right se calculan en chatbot.js */
     position: fixed;
     bottom: 84px;
     right: 16px;
@@ -49,7 +45,7 @@
     height: 28px;
 }
 
-/* ---------- Panel ---------- */
+/* PANEL */
 .panel-asistente {
     position: fixed;
     bottom: 0;
@@ -58,7 +54,7 @@
     z-index: 30;
     width: 100%;
     max-width: 400px;
-    /* chatbot.js ajusta bottom y height al tamaño de la caja de la app */
+    /* bottom y height se calculan en chatbot.js */
     height: min(600px, 100vh);
     display: flex;
     flex-direction: column;
@@ -68,7 +64,7 @@
     overflow: hidden;
 }
 
-/* El atributo hidden tiene que ganar al display: flex */
+/* Para que hidden gane al display: flex */
 .panel-asistente[hidden],
 .boton-asistente[hidden] {
     display: none;
@@ -108,7 +104,7 @@
     flex-shrink: 0;
 }
 
-/* ---------- Mensajes ---------- */
+/* MENSAJES */
 .mensajes-asistente {
     flex-grow: 1;
     overflow-y: auto;
@@ -130,7 +126,7 @@
     margin: 0;
     font-size: var(--texto-base);
     line-height: 1.4;
-    /* Respeta los saltos de línea de las respuestas con listas */
+    /* Saltos de línea de las respuestas */
     white-space: pre-line;
 }
 
@@ -149,7 +145,7 @@
     font-style: italic;
 }
 
-/* ---------- Sugerencias ---------- */
+/* SUGERENCIAS */
 .sugerencias-asistente {
     display: flex;
     flex-wrap: wrap;
@@ -175,7 +171,7 @@
     background-color: #eaf3fb;
 }
 
-/* ---------- Formulario ---------- */
+/* FORMULARIO */
 .formulario-asistente {
     flex-direction: row;
     align-items: center;

@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
-// API del panel de administración (admin/inicio.html)
+// Panel de administración
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {
@@ -34,7 +34,7 @@ public class AdminController {
         }
     }
 
-    // Cuerpo: {"verificado": true} para verificar o {"verificado": false} para quitar la verificación
+    // Cuerpo: {"verificado": true} o {"verificado": false}
     @PatchMapping("/profesionales/{idProfesional}/verificacion")
     public ResponseEntity<?> cambiarVerificacion(
             @RequestHeader(value = "Authorization", required = false) String authHeader,
@@ -49,7 +49,7 @@ public class AdminController {
         }
     }
 
-    // Cancela la cuenta del profesional. Cuerpo: {"motivo": "..."} (obligatorio)
+    // Cuerpo: {"motivo": "..."}, el motivo es obligatorio
     @PostMapping("/profesionales/{idProfesional}/cancelacion")
     public ResponseEntity<?> cancelarCuenta(
             @RequestHeader(value = "Authorization", required = false) String authHeader,
@@ -64,7 +64,7 @@ public class AdminController {
         }
     }
 
-    // Reactiva una cuenta cancelada (vuelve a pendiente de verificar)
+    // Vuelve a pendiente de verificar
     @DeleteMapping("/profesionales/{idProfesional}/cancelacion")
     public ResponseEntity<?> reactivarCuenta(
             @RequestHeader(value = "Authorization", required = false) String authHeader,
@@ -77,7 +77,7 @@ public class AdminController {
         }
     }
 
-    // Devuelve el archivo tal cual (PDF o imagen) para que el administrador lo vea en el navegador
+    // PDF o imagen, para verlo en el navegador
     @GetMapping("/profesionales/{idProfesional}/documento")
     public ResponseEntity<?> verDocumento(
             @RequestHeader(value = "Authorization", required = false) String authHeader,

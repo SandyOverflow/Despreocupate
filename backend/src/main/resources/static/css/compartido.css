@@ -1,8 +1,6 @@
-/* Pantallas que tienen tanto el paciente como el profesional:
-   bandeja de mensajes, chat y "Mi perfil".
-   Se usa junto con estilos.css (letra, tamaños, colores y menú inferior). */
+/* COMÚN A PACIENTE Y PROFESIONAL: MENSAJES, CHAT Y PERFIL */
 
-/* ---------- Bandeja de mensajes ---------- */
+/* BANDEJA DE MENSAJES */
 .aviso-nuevos {
     align-self: center;
     margin: 0;
@@ -37,7 +35,7 @@
     background-color: #f0fffd;
 }
 
-/* Iniciales en lugar de foto, como en el resto de la app */
+/* Iniciales en lugar de foto */
 .avatar-chat {
     width: 52px;
     height: 52px;
@@ -73,7 +71,7 @@
     flex-shrink: 0;
 }
 
-/* El último mensaje se corta a dos líneas */
+/* Último mensaje en dos líneas como máximo */
 .ultimo-mensaje {
     margin: 2px 0 0;
     font-size: var(--texto-sm);
@@ -94,7 +92,7 @@
     font-weight: bold;
 }
 
-/* ---------- Chat ---------- */
+/* CHAT */
 .contenido-chat {
     flex-grow: 1;
     display: flex;
@@ -176,7 +174,7 @@
     margin-top: 4px;
 }
 
-/* Mensajes enviados por el usuario */
+/* Mensajes propios */
 .burbuja.mia {
     align-self: flex-end;
     background-color: var(--turquesa-claro);
@@ -233,7 +231,7 @@
     height: 20px;
 }
 
-/* ---------- Mi perfil ---------- */
+/* MI PERFIL */
 .cabecera-perfil {
     display: flex;
     flex-direction: column;
@@ -275,7 +273,7 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
-/* El input de archivo está oculto: se pulsa la etiqueta "Editar foto" */
+/* Input oculto, se usa la etiqueta "Editar foto" */
 .archivo-oculto {
     position: absolute;
     width: 1px;
@@ -311,7 +309,7 @@
     text-align: center;
 }
 
-/* Bloques desplegables (Datos personales y Ajustes de cuenta) */
+/* Bloques desplegables */
 .bloque-perfil {
     background-color: #fff;
     border-radius: 16px;
@@ -404,7 +402,7 @@
     font-weight: bold;
 }
 
-/* Día de los mensajes en el chat ("Hoy", "Ayer"...) */
+/* Separador de día en el chat */
 .separador-dia {
     align-self: center;
     margin: 4px 0;
@@ -423,7 +421,7 @@
     color: var(--texto-suave);
 }
 
-/* ---------- Ajustes de cuenta: paneles que se despliegan ---------- */
+/* AJUSTES DE CUENTA */
 .ajustes .panel-ajuste {
     padding: 4px 0 14px;
     gap: 8px;
@@ -443,7 +441,7 @@
     background-color: #fafafa;
 }
 
-/* Este botón no lleva la flecha de las opciones */
+/* Sin la flecha de las opciones */
 .ajustes .boton-guardar-ajuste {
     display: block;
     width: auto;

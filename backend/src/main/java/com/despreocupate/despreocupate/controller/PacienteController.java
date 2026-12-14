@@ -137,7 +137,7 @@ public class PacienteController {
 
     private ResponseEntity<?> responderError(IllegalArgumentException e) {
         String msg = e.getMessage() != null ? e.getMessage() : "Solicitud no válida.";
-        // Ha iniciado sesión pero no es paciente: 403 (prohibido), no 401
+        // Con sesión pero sin rol de paciente: 403
         if (msg.contains("rol de")) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", msg));
         }

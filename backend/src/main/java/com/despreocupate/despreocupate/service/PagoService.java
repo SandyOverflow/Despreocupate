@@ -30,22 +30,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Reserva y pago de una cita con Stripe Checkout (modo de prueba).
- *
- * 1. iniciarPago: comprueba la reserva, guarda la cita y el pago como "pendiente" y crea
- *    la página de pago de Stripe. El paciente paga en la web de Stripe, así que los datos
- *    de la tarjeta nunca pasan por nuestro servidor.
- * 2. Cuando Stripe confirma el pago (aviso/webhook o al volver a pago-exitoso.html),
- *    la cita pasa a "confirmada" y el pago a "pagado". Las dos vías llaman a completarPago,
- *    que no hace nada si el pago ya estaba confirmado.
- * 3. Si el paciente cancela o la página de pago caduca (30 minutos), la cita se cancela
- *    y la hora vuelve a quedar libre.
- */
+// Reserva y pago de citas con Stripe Checkout (modo prueba)
 @Service
 public class PagoService {
 
-    // Etiqueta para reconocer estos pagos en el panel de Stripe
+    // Etiqueta en el panel de Stripe
     private static final String ETIQUETA_STRIPE = "despreocupate_citas_qhzmrvta";
     private static final long MINUTOS_PARA_PAGAR = 30;
 
@@ -75,7 +64,7 @@ public class PagoService {
         this.urlPublica = urlPublica.endsWith("/") ? urlPublica.substring(0, urlPublica.length() - 1) : urlPublica;
     }
 
-    // ---------- 1. Empezar el pago ----------
+    // 1. Empezar el pago
 
     @Transactional
     public Map<String, Object> iniciarPago(
@@ -114,9 +103,7 @@ public class PagoService {
             throw new IllegalArgumentException("Este profesional todavía no está verificado.");
         }
 
-        // Que nadie más tenga ya esa hora (las citas canceladas no cuentan).
-        // Si es el mismo paciente con un pago a medias (por ejemplo, volvió atrás desde Stripe),
-        // se anula ese intento y se empieza uno nuevo.
+        // Hora ocupada. Si es un pago a medias del mismo paciente se anula y se empieza otro
         List<Cita> ocupadas = citaRepository.findByProfesionalIdProfesionalAndFechaAndHoraAndEstadoNot(
                 profesional.getIdProfesional(), fecha, hora, "cancelada");
         for (Cita ocupada : ocupadas) {
@@ -155,7 +142,7 @@ public class PagoService {
         try {
             sesion = pagoStripe.crearSesion(parametrosDePago(pago));
         } catch (StripeException e) {
-            // Al lanzar la excepción se deshace todo lo guardado (la cita y el pago)
+            // La excepción deshace la cita y el pago
             throw new IllegalStateException("No se ha podido conectar con Stripe. Inténtalo de nuevo en unos minutos.");
         }
 
@@ -165,7 +152,7 @@ public class PagoService {
         return datos;
     }
 
-    // Lo que se le manda a Stripe para crear la página de pago
+    // Datos para la página de pago
     SessionCreateParams parametrosDePago(Pago pago) {
         Cita cita = pago.getCita();
         Profesional profesional = pago.getProfesional();
@@ -205,9 +192,9 @@ public class PagoService {
                 .build();
     }
 
-    // ---------- 2. Confirmar el pago ----------
+    // 2. Confirmar el pago
 
-    // Al volver de Stripe, pago-exitoso.html pregunta cómo ha ido el pago
+    // Llamado desde pago-exitoso.html
     @Transactional
     public Map<String, Object> confirmarPago(String token, String idSesion) {
         Paciente paciente = obtenerPacienteAutenticado(token);
@@ -230,7 +217,7 @@ public class PagoService {
         return resumir(pago);
     }
 
-    // Avisos que manda Stripe a /api/pagos/webhook
+    // Webhook de Stripe
     @Transactional
     public void procesarAvisoStripe(String cuerpo, String firma) {
         Event evento;
@@ -246,7 +233,7 @@ public class PagoService {
         boolean fallido = tipo.equals("checkout.session.expired")
                 || tipo.equals("checkout.session.async_payment_failed");
         if (!pagado && !fallido) {
-            return; // El resto de avisos no nos interesan
+            return;
         }
 
         Session sesionDelAviso = leerSesionDelEvento(evento);
@@ -254,7 +241,7 @@ public class PagoService {
             return;
         }
         try {
-            // Se vuelve a pedir la sesión a Stripe para trabajar con su estado más reciente
+            // Pedir la sesión actualizada
             Session sesion = pagoStripe.obtenerSesion(sesionDelAviso.getId());
             Pago pago = buscarPagoDeLaSesion(sesion);
             if (pagado) {
@@ -263,7 +250,7 @@ public class PagoService {
                 anular(pago);
             }
         } catch (StripeException e) {
-            // Si Stripe no responde, se devuelve error y Stripe vuelve a mandar el aviso más tarde
+            // Con error Stripe reintenta más tarde
             throw new IllegalStateException("No se ha podido consultar el pago en Stripe.");
         }
     }
@@ -277,20 +264,19 @@ public class PagoService {
         }
     }
 
-    // Pasa la cita a confirmada y el pago a pagado. Si ya lo estaban, no hace nada.
+    // Confirmar cita y pago (si ya lo estaban no hace nada)
     void completarPago(Session sesion, Pago pago) {
         if (!"pendiente".equals(pago.getEstado()) && !"fallido".equals(pago.getEstado())) {
             return;
         }
         String estadoStripe = sesion.getPaymentStatus();
         if (!"paid".equals(estadoStripe) && !"no_payment_required".equals(estadoStripe)) {
-            return; // Todavía no está pagado
+            return; // No pagado
         }
 
         Cita cita = pago.getCita();
         if ("cancelada".equals(cita.getEstado())) {
-            // Se canceló (o caducó) pero al final pagó: si la hora sigue libre se recupera la cita,
-            // y si ya la ha cogido otro paciente se le devuelve el dinero.
+            // Pagó tarde: se recupera la cita o, si la hora está cogida, se devuelve el dinero
             boolean ocupada = citaRepository.existsByProfesionalIdProfesionalAndFechaAndHoraAndEstadoNot(
                     cita.getProfesional().getIdProfesional(), cita.getFecha(), cita.getHora(), "cancelada");
             if (ocupada) {
@@ -317,9 +303,9 @@ public class PagoService {
         pagoRepository.save(pago);
     }
 
-    // ---------- 3. Cancelar ----------
+    // 3. Cancelar
 
-    // Cuando el paciente pulsa "volver" en la página de Stripe
+    // Botón "volver" de Stripe
     @Transactional
     public Map<String, Object> cancelarPago(String token, Integer idPago) {
         Paciente paciente = obtenerPacienteAutenticado(token);
@@ -329,7 +315,7 @@ public class PagoService {
         return resumir(pago);
     }
 
-    // Solo se anulan los pagos que siguen pendientes
+    // Solo pendientes
     void anular(Pago pago) {
         if (!"pendiente".equals(pago.getEstado())) {
             return;
@@ -345,7 +331,7 @@ public class PagoService {
         }
     }
 
-    // ---------- Auxiliares ----------
+    // Auxiliares
 
     private Pago buscarPagoDeLaSesion(Session sesion) {
         String idPago = sesion.getMetadata() != null ? sesion.getMetadata().get("idPago") : null;

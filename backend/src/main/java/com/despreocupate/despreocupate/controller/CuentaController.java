@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
-// Opciones de "Mi perfil" comunes a pacientes y profesionales, y las fotos de perfil
+// Mi perfil (paciente y profesional) y fotos de perfil
 @RestController
 public class CuentaController {
 
@@ -42,7 +42,7 @@ public class CuentaController {
         }
     }
 
-    // Cuerpo: {"imagen": "data:image/jpeg;base64,..."} (el navegador la reduce antes de enviarla)
+    // Cuerpo: {"imagen": "data:image/jpeg;base64,..."}
     @PutMapping("/api/cuenta/foto")
     public ResponseEntity<?> guardarFoto(
             @RequestHeader(value = "Authorization", required = false) String authHeader,
@@ -76,7 +76,7 @@ public class CuentaController {
         }
     }
 
-    // La foto de un usuario como imagen, para usarla directamente en el CSS o en un <img>
+    // Foto de perfil como imagen
     @GetMapping("/api/fotos/{idUsuario}")
     public ResponseEntity<?> verFoto(@PathVariable Integer idUsuario) {
         try {

@@ -1,7 +1,6 @@
-// Asistente de la zona del paciente.
-// Añade un botón flotante en la pantalla y, al pulsarlo, abre un panel tipo chat.
-// Las preguntas se envían al backend (POST /api/chatbot) y se pinta la respuesta.
-// La conversación se guarda en sessionStorage para no perderla al cambiar de pantalla.
+// Asistente del paciente (botón flotante y panel de chat)
+// Las preguntas van a POST /api/chatbot
+// La conversación se guarda en sessionStorage
 
 (function () {
     var URL_API = "/api/chatbot";
@@ -21,7 +20,7 @@
     var botonAbrir, panel, lista, zonaSugerencias, formulario, campo;
     var esperando = false;
 
-    // ---------- Guardar y recuperar la conversación ----------
+    // Guardar y recuperar la conversación
 
     function leerConversacion() {
         try {
@@ -34,16 +33,16 @@
 
     function guardarConversacion(mensajes) {
         try {
-            // Solo guardamos los últimos 40 mensajes
+            // Solo los últimos 40 mensajes
             sessionStorage.setItem(CLAVE, JSON.stringify(mensajes.slice(-40)));
         } catch (e) {
-            // Si el navegador no deja guardar, la conversación vive solo en esta pantalla
+            // Si no deja guardar, solo se queda en esta pantalla
         }
     }
 
     var conversacion = leerConversacion();
 
-    // ---------- Crear el HTML del asistente ----------
+    // HTML del asistente
 
     function icono(ruta) {
         return '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" ' +
@@ -108,11 +107,9 @@
         });
     }
 
-    // ---------- Colocar el botón y el panel ----------
+    // Posición del botón y el panel
 
-    // En el móvil la app ocupa toda la pantalla, pero en el ordenador es una caja de 400px
-    // centrada que no llega al borde de abajo. Por eso calculamos la posición a partir del
-    // contenedor y del menú: el botón queda siempre encima del menú y dentro de la caja.
+    // Se coloca según el contenedor para que quede encima del menú
     function colocar() {
         var contenedor = document.querySelector(".contenedor-app");
         var menu = document.querySelector(".menu-inferior");
@@ -131,14 +128,14 @@
         panel.style.height = Math.min(600, limiteAbajo - Math.max(caja.top, 0)) + "px";
     }
 
-    // ---------- Abrir y cerrar ----------
+    // Abrir y cerrar
 
     function abrir() {
         panel.hidden = false;
         botonAbrir.hidden = true;
         botonAbrir.setAttribute("aria-expanded", "true");
 
-        // La primera vez saludamos
+        // Saludo la primera vez
         if (conversacion.length === 0) {
             anadirMensaje({ autor: "asistente", texto: SALUDO, urgente: false });
             pintarSugerencias(SUGERENCIAS_INICIALES);
@@ -155,7 +152,7 @@
         botonAbrir.focus();
     }
 
-    // ---------- Pintar mensajes ----------
+    // Pintar mensajes
 
     function pintarBurbuja(mensaje) {
         var burbuja = document.createElement("div");
@@ -167,7 +164,7 @@
             burbuja.classList.add("urgente");
         }
         var parrafo = document.createElement("p");
-        // textContent para que nunca se interprete HTML escrito por el usuario
+        // textContent para no interpretar HTML del usuario
         parrafo.textContent = mensaje.texto;
         burbuja.appendChild(parrafo);
         lista.appendChild(burbuja);
@@ -199,7 +196,7 @@
         lista.scrollTop = lista.scrollHeight;
     }
 
-    // ---------- Enviar la pregunta al backend ----------
+    // Enviar la pregunta
 
     function enviar(texto) {
         texto = texto.trim();
@@ -233,7 +230,7 @@
                 pintarSugerencias(datos.sugerencias);
             })
             .catch(function () {
-                // Por ejemplo, si se abre el HTML sin arrancar el backend
+                // Backend sin arrancar
                 escribiendo.remove();
                 anadirMensaje({
                     autor: "asistente",
@@ -247,14 +244,14 @@
             });
     }
 
-    // ---------- Arranque ----------
+    // Arranque
 
     document.addEventListener("DOMContentLoaded", function () {
         crearAsistente();
         colocar();
         window.addEventListener("resize", colocar);
         window.addEventListener("scroll", colocar);
-        // Si ya había conversación en esta sesión, la volvemos a pintar
+        // Pintar la conversación guardada
         conversacion.forEach(pintarBurbuja);
     });
 })();

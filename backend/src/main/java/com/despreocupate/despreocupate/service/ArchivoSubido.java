@@ -3,11 +3,7 @@ package com.despreocupate.despreocupate.service;
 import java.util.Base64;
 import java.util.List;
 
-/**
- * Archivo que llega desde el navegador como "data URL"
- * (por ejemplo "data:image/jpeg;base64,/9j/4AAQ..."), que es lo que devuelve FileReader.
- * Comprueba el tipo y el tamaño y lo pasa a bytes para guardarlo en la base de datos.
- */
+// Archivo en formato data URL (el que da FileReader), pasado a bytes
 public record ArchivoSubido(String tipo, byte[] contenido) {
 
     public static ArchivoSubido desdeDataUrl(String dataUrl, List<String> tiposPermitidos, int maximoBytes) {

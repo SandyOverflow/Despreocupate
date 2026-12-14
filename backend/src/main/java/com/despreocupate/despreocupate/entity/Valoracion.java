@@ -3,8 +3,7 @@ package com.despreocupate.despreocupate.entity;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
-// Valoración que deja un paciente a un profesional (de 1 a 5 estrellas y un comentario).
-// Cada paciente tiene como mucho una valoración por profesional: si vuelve a valorar se actualiza.
+// De 1 a 5 estrellas, una por paciente y profesional (si vuelve a valorar se actualiza)
 @Entity
 @Table(name = "valoracion")
 public class Valoracion {

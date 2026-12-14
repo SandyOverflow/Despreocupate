@@ -1,5 +1,5 @@
-// Panel de administración: lista los profesionales y permite verificarlos o cancelar su cuenta.
-// Usa las funciones de sesion.js (exigirRol, apiFetch, cerrarSesion).
+// Panel de administración: verificar y cancelar profesionales
+// Usa exigirRol, apiFetch y cerrarSesion de sesion.js
 
 (function () {
     var aviso, listaPendientes, listaVerificados, listaCancelados;
@@ -9,7 +9,7 @@
         return (valor === null || valor === undefined || valor === "") ? porDefecto : String(valor);
     }
 
-    // Una línea "Etiqueta: valor" dentro de la tarjeta
+    // Línea "Etiqueta: valor" de la tarjeta
     function anadirDato(lista, etiqueta, valor) {
         var termino = document.createElement("dt");
         termino.textContent = etiqueta;
@@ -57,7 +57,7 @@
         anadirDato(datos, "Correo", texto(profesional.email, ""));
         tarjeta.appendChild(datos);
 
-        // El documento se pide con el token y se abre en otra pestaña para revisarlo
+        // Abrir el documento en otra pestaña
         if (profesional.tieneDocumento) {
             var verDocumento = document.createElement("button");
             verDocumento.type = "button";
@@ -87,7 +87,7 @@
         return boton;
     }
 
-    // Pendientes y verificados: verificar (o quitar la verificación) y cancelar la cuenta
+    // Pendientes y verificados
     function anadirBotones(tarjeta, profesional) {
         var botones = document.createElement("div");
         botones.className = "botones-admin";
@@ -112,7 +112,7 @@
         tarjeta.appendChild(formulario);
     }
 
-    // Caja para escribir el motivo. Está oculta hasta que se pulsa "Cancelar cuenta".
+    // Caja del motivo, oculta hasta pulsar "Cancelar cuenta"
     function crearFormularioCancelar(profesional, botones) {
         var idCampo = "motivo-" + profesional.idProfesional;
 
@@ -173,7 +173,7 @@
         return formulario;
     }
 
-    // Cancelados: el motivo, la fecha y la opción de reactivar la cuenta
+    // Cancelados
     function anadirZonaCancelado(tarjeta, profesional) {
         var nota = document.createElement("p");
         nota.className = "motivo-cancelacion";
@@ -188,7 +188,7 @@
         }));
     }
 
-    // "2026-12-13" -> "13/12/2026"
+    // Fecha en formato dd/mm/aaaa
     function formatearFecha(fecha) {
         var partes = String(fecha).split("-");
         return partes.length === 3 ? partes[2] + "/" + partes[1] + "/" + partes[0] : String(fecha);
@@ -212,7 +212,7 @@
             .then(function (archivo) {
                 var url = URL.createObjectURL(archivo);
                 if (ventana) { ventana.location.href = url; } else { window.location.href = url; }
-                // Se libera la memoria pasado un rato, cuando ya se ha abierto
+                // Liberar la memoria cuando ya se ha abierto
                 setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
             })
             .catch(function (error) {
@@ -314,7 +314,7 @@
     }
 
     document.addEventListener("DOMContentLoaded", function () {
-        // Si no hay sesión o no es administrador, exigirRol lo manda al inicio de sesión
+        // exigirRol redirige al login si no es administrador
         var usuario = exigirRol("admin");
         if (!usuario) {
             return;
@@ -327,9 +327,9 @@
 
         document.getElementById("nombre-admin").textContent = usuario.nombre || "administrador";
         document.getElementById("cerrar-sesion-admin").addEventListener("click", function () {
-            // Avisamos al servidor para que borre la sesión y luego limpiamos el navegador
+            // Cerrar sesión en el servidor y en el navegador
             apiFetch("/api/auth/logout", { method: "POST" })
-                .catch(function () { /* aunque falle, cerramos la sesión en el navegador */ })
+                .catch(function () { /* aunque falle, se cierra igual */ })
                 .finally(function () { cerrarSesion(); });
         });
 

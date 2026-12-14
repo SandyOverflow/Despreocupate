@@ -13,17 +13,17 @@ public interface CitaRepository extends JpaRepository<Cita, Integer> {
     List<Cita> findByProfesionalIdProfesionalOrderByFechaAscHoraAsc(Integer idProfesional);
     Optional<Cita> findByIdCitaAndProfesionalIdProfesional(Integer idCita, Integer idProfesional);
 
-    // Para saber si un paciente es "de" un profesional (tiene o ha tenido alguna cita con él)
+    // Si el paciente ha tenido alguna cita con el profesional
     boolean existsByPacienteIdPacienteAndProfesionalIdProfesional(Integer idPaciente, Integer idProfesional);
 
-    // Para no reservar dos veces la misma hora con el mismo profesional (estado = "cancelada" para excluirlas)
+    // Hora ya reservada (estado = "cancelada" para no contarlas)
     boolean existsByProfesionalIdProfesionalAndFechaAndHoraAndEstadoNot(
             Integer idProfesional, LocalDate fecha, LocalTime hora, String estado);
 
-    // Citas que ya ocupan una hora concreta (para ver si es un pago a medias del mismo paciente)
+    // Para ver si es un pago a medias del mismo paciente
     List<Cita> findByProfesionalIdProfesionalAndFechaAndHoraAndEstadoNot(
             Integer idProfesional, LocalDate fecha, LocalTime hora, String estado);
 
-    // Citas de un profesional en un día (para saber qué horas están ocupadas)
+    // Horas ocupadas de un día
     List<Cita> findByProfesionalIdProfesionalAndFechaAndEstadoNot(Integer idProfesional, LocalDate fecha, String estado);
 }
