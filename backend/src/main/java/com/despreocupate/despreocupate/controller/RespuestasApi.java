@@ -24,12 +24,14 @@ final class RespuestasApi {
 
     static ResponseEntity<?> error(IllegalArgumentException e) {
         String msg = e.getMessage() != null ? e.getMessage() : "Solicitud no válida.";
-        if (msg.contains("Token") || msg.contains("Sesión") || msg.contains("sesión")) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", msg));
-        }
+        // Primero lo prohibido (403): "Solo puedes valorar … después de tener una sesión con él"
+        // habla de una sesión con el profesional, no de la sesión iniciada, y no debe dar 401.
         if (msg.contains("rol de") || msg.contains("No tienes acceso") || msg.contains("No puedes")
                 || msg.contains("Solo puedes") || msg.contains("solo para")) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", msg));
+        }
+        if (msg.contains("Token") || msg.contains("Sesión") || msg.contains("sesión")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", msg));
         }
         if (msg.contains("no encontrad") || msg.contains("no tiene foto")) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", msg));

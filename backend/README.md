@@ -96,6 +96,12 @@ Al iniciar sesión (`POST /api/auth/login`) el servidor devuelve un token que `j
 - **Paciente y profesional**: mensajes (`/api/mensajes`), cuenta (`/api/cuenta`) y videollamada (`/api/videollamada`). Las valoraciones (`/api/valoraciones`) las escribe el paciente y las lee el profesional.
 - **Fotos** (`GET /api/fotos/{idUsuario}`): la foto de perfil que haya subido cada usuario. Es pública, como la foto de un perfil en cualquier web.
 
+Como los permisos se comprueban a mano en cada servicio, `src/test/.../seguridad/PermisosApiTest.java` los prueba todos haciendo peticiones HTTP de verdad (con los repositorios simulados, sin base de datos): sin token o con la sesión caducada no se entra en ninguna ruta, cada rol solo usa su zona y nadie puede ver ni cambiar datos de otro usuario cambiando el id en la URL. **Si añades una ruta nueva que pida sesión, añádela a `rutasProtegidas()` en esa prueba.**
+
+```bash
+mvnw.cmd test -Dtest=PermisosApiTest*
+```
+
 ## Asistente de la zona del paciente
 
 En las pantallas del paciente hay un botón flotante que abre un asistente de dudas frecuentes (citas, pagos, profesionales, historial, cuenta...). No usa ningún servicio externo: responde por palabras clave.
