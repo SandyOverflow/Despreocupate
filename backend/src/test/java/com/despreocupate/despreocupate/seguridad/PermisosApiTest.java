@@ -291,12 +291,11 @@ class PermisosApiTest {
     @Nested
     class ZonaPaciente {
 
-        // Nota: hoy estas rutas responden 401 cuando el rol no es el correcto (PacienteController
-        // trata "rol" como falta de sesión). Lo correcto sería 403; ver el resumen de la prueba.
-        @ParameterizedTest(name = "profesional: GET {0} → rechazado")
+        // Ha iniciado sesión (no es 401) pero no tiene el rol adecuado: 403
+        @ParameterizedTest(name = "profesional: GET {0} → 403")
         @ValueSource(strings = {"/api/paciente/perfil", "/api/paciente/citas", "/api/paciente/historial"})
         void unProfesionalNoEntraEnLaZonaDelPaciente(String ruta) throws Exception {
-            llamar("GET", ruta, TOKEN_ALEJANDRO).andExpect(status().isUnauthorized());
+            llamar("GET", ruta, TOKEN_ALEJANDRO).andExpect(status().isForbidden());
         }
 
         @Test
@@ -340,11 +339,11 @@ class PermisosApiTest {
     @Nested
     class ZonaProfesional {
 
-        // Misma nota que en la zona del paciente: hoy responde 401 en vez de 403
-        @ParameterizedTest(name = "paciente: GET {0} → rechazado")
+        // Ha iniciado sesión (no es 401) pero no tiene el rol adecuado: 403
+        @ParameterizedTest(name = "paciente: GET {0} → 403")
         @ValueSource(strings = {"/api/profesional/perfil", "/api/profesional/agenda", "/api/profesional/pacientes"})
         void unPacienteNoEntraEnLaZonaDelProfesional(String ruta) throws Exception {
-            llamar("GET", ruta, TOKEN_LAURA).andExpect(status().isUnauthorized());
+            llamar("GET", ruta, TOKEN_LAURA).andExpect(status().isForbidden());
         }
 
         @Test

@@ -132,11 +132,11 @@ public class ProfesionalController {
 
     private ResponseEntity<?> responderError(IllegalArgumentException e) {
         String msg = e.getMessage() != null ? e.getMessage() : "Solicitud no válida.";
-        // Historial de un paciente que no es suyo: 403 (prohibido)
-        if (msg.startsWith("No tienes acceso")) {
+        // Historial de un paciente que no es suyo, o ha iniciado sesión pero no es profesional: 403 (prohibido)
+        if (msg.startsWith("No tienes acceso") || msg.contains("rol de")) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", msg));
         }
-        if (msg.contains("Token") || msg.contains("Sesión") || msg.contains("sesión") || msg.contains("rol")) {
+        if (msg.contains("Token") || msg.contains("Sesión") || msg.contains("sesión")) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", msg));
         }
         return ResponseEntity.badRequest().body(Map.of("error", msg));
