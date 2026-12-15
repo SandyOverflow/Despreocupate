@@ -423,3 +423,37 @@ form[hidden] {
     background-repeat: no-repeat;
     color: transparent;
 }
+
+/* Asterisco con aviso al pasar el ratón (colegiado en el registro) */
+.asterisco-ayuda {
+    position: relative;
+    margin-left: 2px;
+    color: #c0392b;
+    cursor: help;
+    outline: none;
+}
+
+.asterisco-ayuda::after {
+    content: attr(data-ayuda);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background-color: var(--texto);
+    color: #fff;
+    font-size: var(--texto-xs);
+    font-weight: normal;
+    white-space: nowrap;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.asterisco-ayuda:hover::after,
+.asterisco-ayuda:focus::after {
+    visibility: visible;
+    opacity: 1;
+}
