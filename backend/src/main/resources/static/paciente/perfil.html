@@ -39,6 +39,7 @@
                     <dt>Fecha de nacimiento</dt><dd id="dato-nacimiento">—</dd>
                     <dt>Tarjeta sanitaria</dt><dd id="dato-tarjeta">—</dd>
                     <dt>Código postal</dt><dd id="dato-cp">—</dd>
+                    <dt>Ciudad</dt><dd id="dato-ciudad">—</dd>
                 </dl>
             </details>
 
@@ -62,6 +63,8 @@
                             <input type="text" id="editar-tarjeta" maxlength="30">
                             <label for="editar-cp">Código postal</label>
                             <input type="text" id="editar-cp" maxlength="5" inputmode="numeric" autocomplete="postal-code">
+                            <label for="editar-ciudad">Ciudad</label>
+                            <input type="text" id="editar-ciudad" maxlength="100" autocomplete="address-level2">
                             <button type="submit" class="boton-guardar-ajuste">Guardar datos</button>
                             <p class="aviso-ajuste" id="aviso-datos-personales" role="status"></p>
                         </form>

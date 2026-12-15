@@ -47,7 +47,8 @@ public class PacienteController {
                     req.genero(),
                     req.objetivosBienestar(),
                     req.tarjetaSanitaria(),
-                    req.codigoPostal()
+                    req.codigoPostal(),
+                    req.ciudad()
             );
             return ResponseEntity.ok(actualizado);
         } catch (IllegalArgumentException e) {
@@ -157,7 +158,8 @@ public class PacienteController {
             String genero,
             String objetivosBienestar,
             String tarjetaSanitaria,
-            String codigoPostal
+            String codigoPostal,
+            String ciudad
     ) {}
 
     public record CrearCitaRequest(

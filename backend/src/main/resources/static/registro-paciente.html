@@ -38,6 +38,20 @@
                     </div>
                 </div>
                 <div class="grupo-formulario">
+                    <label for="contrasena">Contraseña</label>
+                    <div class="contenedor-input input-con-icono">
+                        <input type="password" id="contrasena" minlength="6" autocomplete="new-password" required>
+                        <span class="icono-toggle" onclick="togglePassword('contrasena', this)"></span>
+                    </div>
+                </div>
+                <div class="grupo-formulario">
+                    <label for="confirmar-contrasena">Confirmar<br>contraseña</label>
+                    <div class="contenedor-input input-con-icono">
+                        <input type="password" id="confirmar-contrasena" minlength="6" autocomplete="new-password" required>
+                        <span class="icono-toggle" onclick="togglePassword('confirmar-contrasena', this)"></span>
+                    </div>
+                </div>
+                <div class="grupo-formulario">
                     <label for="telefono">Teléfono</label>
                     <div class="contenedor-input">
                         <input type="tel" id="telefono" maxlength="20">
@@ -61,20 +75,6 @@
                     </div>
                 </div>
                 <div class="grupo-formulario">
-                    <label for="contrasena">Contraseña</label>
-                    <div class="contenedor-input input-con-icono">
-                        <input type="password" id="contrasena" minlength="6" autocomplete="new-password" required>
-                        <span class="icono-toggle" onclick="togglePassword('contrasena', this)"></span>
-                    </div>
-                </div>
-                <div class="grupo-formulario">
-                    <label for="confirmar-contrasena">Confirmar<br>contraseña</label>
-                    <div class="contenedor-input input-con-icono">
-                        <input type="password" id="confirmar-contrasena" minlength="6" autocomplete="new-password" required>
-                        <span class="icono-toggle" onclick="togglePassword('confirmar-contrasena', this)"></span>
-                    </div>
-                </div>
-                <div class="grupo-formulario">
                     <label for="tarjeta">Número<br>tarjeta sanitaria</label>
                     <div class="contenedor-input">
                         <input type="text" id="tarjeta" maxlength="30">
@@ -84,6 +84,12 @@
                     <label for="codigo-postal">Código<br>postal</label>
                     <div class="contenedor-input">
                         <input type="text" id="codigo-postal" maxlength="5" inputmode="numeric" pattern="[0-9]{5}" title="5 números">
+                    </div>
+                </div>
+                <div class="grupo-formulario">
+                    <label for="ciudad">Ciudad</label>
+                    <div class="contenedor-input">
+                        <input type="text" id="ciudad" maxlength="100" autocomplete="address-level2" required>
                     </div>
                 </div>
                 <div class="grupo-formulario">

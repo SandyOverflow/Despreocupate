@@ -58,8 +58,10 @@ public class AuthService {
             String genero,
             String objetivosBienestar,
             String tarjetaSanitaria,
-            String codigoPostal
+            String codigoPostal,
+            String ciudad
     ) {
+        comprobarLongitud(ciudad, 100, "La ciudad");
         Usuario usuario = crearUsuarioBase(nombre, apellidos, email, contrasenyaPlana, telefono, "paciente");
 
         Paciente paciente = new Paciente();
@@ -69,6 +71,7 @@ public class AuthService {
         paciente.setObjetivosBienestar(objetivosBienestar);
         paciente.setTarjetaSanitaria(tarjetaSanitaria);
         paciente.setCodigoPostal(codigoPostal);
+        paciente.setCiudad(ciudad != null ? ciudad.trim() : null);
         pacienteRepository.save(paciente);
 
         return usuario;

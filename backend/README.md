@@ -140,7 +140,7 @@ Todo va contra la base de datos y comprueba el token igual que el resto de la AP
 | `GET /api/admin/profesionales/{id}/documento` | El documento acreditativo que subió el profesional al registrarse. |
 | `POST /api/admin/profesionales/{id}/cancelacion` | Cancelar la cuenta del profesional `{"motivo": "..."}` (obligatorio, máximo 1000 caracteres). Pierde la verificación, se cierran sus sesiones y, al intentar entrar, el login le muestra el motivo. |
 | `DELETE /api/admin/profesionales/{id}/cancelacion` | Reactivar una cuenta cancelada: vuelve a pendiente de verificar. |
-| `PUT /api/paciente/perfil` | El paciente cambia sus datos: nombre, apellidos, correo, teléfono, fecha de nacimiento, tarjeta sanitaria y código postal. |
+| `PUT /api/paciente/perfil` | El paciente cambia sus datos: nombre, apellidos, correo, teléfono, fecha de nacimiento, tarjeta sanitaria, código postal y ciudad. |
 | `PUT /api/profesional/perfil` | El profesional cambia sus datos personales: nombre, apellidos, correo, teléfono y ciudad. |
 | `POST /api/profesional/perfil/cambio` / `DELETE` | Pedir un cambio de datos profesionales `{"especialidad", "titulacion", "numeroColegiado", "anyosExperiencia"}`, o retirarlo. No se aplica hasta que lo apruebe el admin. |
 | `POST /api/admin/profesionales/{id}/cambio/aprobar` | Aprobar el cambio: los datos nuevos pasan a ser los del profesional. |

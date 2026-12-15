@@ -63,7 +63,8 @@ public class PacienteService {
             String genero,
             String objetivosBienestar,
             String tarjetaSanitaria,
-            String codigoPostal
+            String codigoPostal,
+            String ciudad
     ) {
         Paciente paciente = obtenerPacienteAutenticado(token);
         Usuario usuario = paciente.getUsuario();
@@ -76,6 +77,7 @@ public class PacienteService {
         AuthService.comprobarLongitud(telefono, 20, "El teléfono");
         AuthService.comprobarLongitud(tarjetaSanitaria, 30, "La tarjeta sanitaria");
         AuthService.comprobarLongitud(codigoPostal, 5, "El código postal");
+        AuthService.comprobarLongitud(ciudad, 100, "La ciudad");
 
         if (nombre != null && !nombre.isBlank()) {
             usuario.setNombre(nombre.trim());
@@ -105,6 +107,9 @@ public class PacienteService {
         }
         if (codigoPostal != null) {
             paciente.setCodigoPostal(codigoPostal.trim());
+        }
+        if (ciudad != null) {
+            paciente.setCiudad(ciudad.trim());
         }
 
         pacienteRepository.save(paciente);
@@ -239,6 +244,7 @@ public class PacienteService {
         datos.put("objetivosBienestar", paciente.getObjetivosBienestar());
         datos.put("tarjetaSanitaria", paciente.getTarjetaSanitaria());
         datos.put("codigoPostal", paciente.getCodigoPostal());
+        datos.put("ciudad", paciente.getCiudad());
         return datos;
     }
 

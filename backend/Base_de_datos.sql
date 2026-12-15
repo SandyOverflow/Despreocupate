@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS paciente (
     objetivos_bienestar  TEXT,
     tarjeta_sanitaria    VARCHAR(30),
     codigo_postal        VARCHAR(5),
+    ciudad               VARCHAR(100),
     FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

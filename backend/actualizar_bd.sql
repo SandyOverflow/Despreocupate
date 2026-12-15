@@ -20,6 +20,12 @@ SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
              WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'codigo_postal');
 PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
 
+SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
+                      CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN ciudad VARCHAR(100) NULL'))
+              FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'ciudad');
+PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
+
 
 -- PROFESIONAL
 SET @tabla = (SELECT table_name FROM information_schema.tables

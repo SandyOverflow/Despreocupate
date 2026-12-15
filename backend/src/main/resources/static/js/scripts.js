@@ -107,7 +107,8 @@ async function registrarPaciente(evento) {
                 genero: valorCampo("genero"),
                 objetivosBienestar: valorCampo("objetivos"),
                 tarjetaSanitaria: valorCampo("tarjeta"),
-                codigoPostal: valorCampo("codigo-postal")
+                codigoPostal: valorCampo("codigo-postal"),
+                ciudad: valorCampo("ciudad")
             })
         });
         mostrarMensaje("mensaje-registro", (datos && datos.mensaje ? datos.mensaje : "Cuenta creada") + ". Ya puedes iniciar sesión.");

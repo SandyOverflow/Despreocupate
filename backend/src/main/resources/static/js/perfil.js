@@ -277,6 +277,7 @@
                 datos.fechaNacimiento = valorDe("editar-nacimiento") || null;
                 datos.tarjetaSanitaria = valorDe("editar-tarjeta");
                 datos.codigoPostal = valorDe("editar-cp");
+                datos.ciudad = valorDe("editar-ciudad");
                 if (datos.codigoPostal && !/^\d{5}$/.test(datos.codigoPostal)) {
                     aviso.textContent = "El código postal tiene que tener 5 números.";
                     return;

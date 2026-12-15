@@ -31,6 +31,9 @@ public class Paciente {
     @Column(name = "codigo_postal", length = 5)
     private String codigoPostal;
 
+    @Column(length = 100)
+    private String ciudad;
+
     public Integer getIdPaciente() { return idPaciente; }
     public void setIdPaciente(Integer idPaciente) { this.idPaciente = idPaciente; }
 
@@ -51,4 +54,7 @@ public class Paciente {
 
     public String getCodigoPostal() { return codigoPostal; }
     public void setCodigoPostal(String codigoPostal) { this.codigoPostal = codigoPostal; }
+
+    public String getCiudad() { return ciudad; }
+    public void setCiudad(String ciudad) { this.ciudad = ciudad; }
 }

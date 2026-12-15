@@ -36,7 +36,8 @@ public class AuthController {
                     req.genero(),
                     req.objetivosBienestar(),
                     req.tarjetaSanitaria(),
-                    req.codigoPostal()
+                    req.codigoPostal(),
+                    req.ciudad()
             );
 
             return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
@@ -149,7 +150,8 @@ public class AuthController {
             String genero,
             String objetivosBienestar,
             String tarjetaSanitaria,
-            String codigoPostal
+            String codigoPostal,
+            String ciudad
     ) {}
 
     public record RegistroProfesionalRequest(
