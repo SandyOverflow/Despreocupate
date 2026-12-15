@@ -433,7 +433,8 @@
     font-weight: bold;
 }
 
-.ajustes .panel-ajuste input {
+.ajustes .panel-ajuste input,
+.ajustes .panel-ajuste select {
     width: 100%;
     padding: 9px 12px;
     border: 1px solid var(--borde);
@@ -532,4 +533,47 @@
     font-size: var(--texto-sm);
     text-decoration: underline;
     cursor: pointer;
+}
+
+/* Retirar la solicitud de cambio, sin la flecha */
+.ajustes .boton-retirar-cambio {
+    display: block;
+    width: auto;
+    align-self: flex-start;
+    padding: 4px 0;
+    color: var(--rojo);
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.ajustes .boton-retirar-cambio::after {
+    content: none;
+}
+
+.ajustes .boton-retirar-cambio[hidden] {
+    display: none;
+}
+
+/* Aviso de cambio de datos profesionales */
+.estado-cambio {
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: var(--texto-sm);
+    line-height: 1.4;
+}
+
+.estado-cambio strong {
+    display: block;
+    margin-bottom: 2px;
+}
+
+.estado-cambio.pendiente {
+    background-color: #fdf3dc;
+    color: #6b4a00;
+}
+
+.estado-cambio.rechazado {
+    background-color: #fbe3e1;
+    color: #8a2a20;
 }

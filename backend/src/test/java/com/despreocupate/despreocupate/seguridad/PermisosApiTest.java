@@ -149,6 +149,8 @@ class PermisosApiTest {
                 Arguments.of("PATCH", "/api/admin/profesionales/201/verificacion"),
                 Arguments.of("POST", "/api/admin/profesionales/201/cancelacion"),
                 Arguments.of("DELETE", "/api/admin/profesionales/201/cancelacion"),
+                Arguments.of("POST", "/api/admin/profesionales/201/cambio/aprobar"),
+                Arguments.of("POST", "/api/admin/profesionales/201/cambio/rechazar"),
                 Arguments.of("GET", "/api/admin/profesionales/201/documento"),
                 Arguments.of("GET", "/api/paciente/perfil"),
                 Arguments.of("PUT", "/api/paciente/perfil"),
@@ -159,6 +161,8 @@ class PermisosApiTest {
                 Arguments.of("PUT", "/api/paciente/historial"),
                 Arguments.of("GET", "/api/profesional/perfil"),
                 Arguments.of("PUT", "/api/profesional/perfil"),
+                Arguments.of("POST", "/api/profesional/perfil/cambio"),
+                Arguments.of("DELETE", "/api/profesional/perfil/cambio"),
                 Arguments.of("GET", "/api/profesional/agenda"),
                 Arguments.of("PATCH", "/api/profesional/citas/5/estado"),
                 Arguments.of("GET", "/api/profesional/pacientes"),
@@ -237,6 +241,8 @@ class PermisosApiTest {
                     Arguments.of("PATCH", "/api/admin/profesionales/201/verificacion"),
                     Arguments.of("POST", "/api/admin/profesionales/201/cancelacion"),
                     Arguments.of("DELETE", "/api/admin/profesionales/201/cancelacion"),
+                    Arguments.of("POST", "/api/admin/profesionales/201/cambio/aprobar"),
+                    Arguments.of("POST", "/api/admin/profesionales/201/cambio/rechazar"),
                     Arguments.of("GET", "/api/admin/profesionales/201/documento")
             );
         }
@@ -325,6 +331,22 @@ class PermisosApiTest {
         @ValueSource(strings = {"/api/profesional/perfil", "/api/profesional/agenda", "/api/profesional/pacientes"})
         void unPacienteNoEntraEnLaZonaDelProfesional(String ruta) throws Exception {
             llamar("GET", ruta, TOKEN_LAURA).andExpect(status().isForbidden());
+        }
+
+        @Test
+        void unPacienteNoPuedePedirCambiosDeDatosProfesionales() throws Exception {
+            mvc.perform(json(HttpMethod.POST, "/api/profesional/perfil/cambio", TOKEN_LAURA,
+                            "{\"especialidad\":\"Psicología\",\"titulacion\":\"Grado\",\"anyosExperiencia\":3}"))
+                    .andExpect(status().isForbidden());
+        }
+
+        // Los datos profesionales no se cambian por la ruta de los datos personales
+        @Test
+        void laEspecialidadNoSeCambiaDesdeLosDatosPersonales() throws Exception {
+            mvc.perform(json(HttpMethod.PUT, "/api/profesional/perfil", TOKEN_ALEJANDRO,
+                            "{\"nombre\":\"Alejandro\",\"especialidad\":\"Nutrición\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.especialidad").value("Psicología"));
         }
 
         @Test

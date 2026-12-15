@@ -39,10 +39,42 @@ public class ProfesionalController {
                     extraerToken(authHeader),
                     req.nombre(),
                     req.apellidos(),
+                    req.email(),
                     req.telefono(),
-                    req.especialidad()
+                    req.ciudad()
             );
             return ResponseEntity.ok(actualizado);
+        } catch (IllegalArgumentException e) {
+            return responderError(e);
+        }
+    }
+
+    // Especialidad, titulación, colegiado y experiencia: quedan pendientes hasta que el admin los apruebe
+    @PostMapping("/perfil/cambio")
+    public ResponseEntity<?> solicitarCambio(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestBody SolicitarCambioRequest req
+    ) {
+        try {
+            return ResponseEntity.ok(profesionalService.solicitarCambio(
+                    extraerToken(authHeader),
+                    req.especialidad(),
+                    req.titulacion(),
+                    req.numeroColegiado(),
+                    req.anyosExperiencia()
+            ));
+        } catch (IllegalArgumentException e) {
+            return responderError(e);
+        }
+    }
+
+    // Retirar la solicitud antes de que el admin la revise
+    @DeleteMapping("/perfil/cambio")
+    public ResponseEntity<?> retirarCambio(
+            @RequestHeader(value = "Authorization", required = false) String authHeader
+    ) {
+        try {
+            return ResponseEntity.ok(profesionalService.retirarCambio(extraerToken(authHeader)));
         } catch (IllegalArgumentException e) {
             return responderError(e);
         }
@@ -145,8 +177,16 @@ public class ProfesionalController {
     public record ActualizarPerfilProfesionalRequest(
             String nombre,
             String apellidos,
+            String email,
             String telefono,
-            String especialidad
+            String ciudad
+    ) {}
+
+    public record SolicitarCambioRequest(
+            String especialidad,
+            String titulacion,
+            String numeroColegiado,
+            Integer anyosExperiencia
     ) {}
 
     public record CambiarEstadoCitaRequest(

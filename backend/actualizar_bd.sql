@@ -68,6 +68,49 @@ SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
              WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'fecha_cancelacion');
 PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
 
+-- Cambios de datos profesionales pendientes de aprobar por el admin
+SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
+                      CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN cambio_pendiente BOOLEAN NOT NULL DEFAULT FALSE'))
+              FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'cambio_pendiente');
+PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
+
+SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
+                      CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN especialidad_nueva VARCHAR(100) NULL'))
+              FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'especialidad_nueva');
+PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
+
+SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
+                      CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN titulacion_nueva VARCHAR(100) NULL'))
+              FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'titulacion_nueva');
+PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
+
+SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
+                      CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN numero_colegiado_nuevo VARCHAR(100) NULL'))
+              FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'numero_colegiado_nuevo');
+PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
+
+SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
+                      CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN anyos_experiencia_nuevo INT NULL'))
+              FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'anyos_experiencia_nuevo');
+PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
+
+SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
+                      CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN fecha_solicitud_cambio DATE NULL'))
+              FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'fecha_solicitud_cambio');
+PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
+
+SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
+                      CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN motivo_rechazo_cambio TEXT NULL'))
+              FROM information_schema.columns
+             WHERE table_schema = DATABASE() AND table_name = @tabla AND LOWER(column_name) = 'motivo_rechazo_cambio');
+PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
+
 
 -- CITA: modalidad
 SET @tabla = (SELECT table_name FROM information_schema.tables

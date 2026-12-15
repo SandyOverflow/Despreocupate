@@ -37,15 +37,64 @@
                     <dt>Nombre</dt><dd id="dato-nombre">—</dd>
                     <dt>Correo</dt><dd id="dato-correo">—</dd>
                     <dt>Teléfono</dt><dd id="dato-telefono">—</dd>
-                    <dt>Especialidad</dt><dd id="dato-especialidad">—</dd>
-                    <dt>Nº de colegiado</dt><dd id="dato-colegiado">—</dd>
                     <dt>Ciudad</dt><dd id="dato-ciudad">—</dd>
                 </dl>
+            </details>
+
+            <details class="bloque-perfil" open>
+                <summary>Datos profesionales</summary>
+                <dl>
+                    <dt>Especialidad</dt><dd id="dato-especialidad">—</dd>
+                    <dt>Titulación</dt><dd id="dato-titulacion">—</dd>
+                    <dt>Nº de colegiado</dt><dd id="dato-colegiado">—</dd>
+                    <dt>Experiencia</dt><dd id="dato-experiencia">—</dd>
+                </dl>
+                <p class="estado-cambio" id="estado-cambio" hidden></p>
             </details>
 
             <details class="bloque-perfil">
                 <summary>Ajustes de cuenta</summary>
                 <ul class="ajustes">
+                    <li>
+                        <button type="button" class="opcion-ajuste" id="btn-datos-personales" aria-expanded="false" aria-controls="panel-datos-personales">Editar datos personales</button>
+                        <form class="panel-ajuste" id="panel-datos-personales" hidden novalidate>
+                            <label for="editar-nombre">Nombre</label>
+                            <input type="text" id="editar-nombre" maxlength="100" autocomplete="given-name" required>
+                            <label for="editar-apellidos">Apellidos</label>
+                            <input type="text" id="editar-apellidos" maxlength="150" autocomplete="family-name" required>
+                            <label for="editar-correo">Correo electrónico</label>
+                            <input type="email" id="editar-correo" maxlength="150" autocomplete="email" required>
+                            <label for="editar-telefono">Teléfono</label>
+                            <input type="tel" id="editar-telefono" maxlength="20" autocomplete="tel">
+                            <label for="editar-ciudad">Ciudad</label>
+                            <input type="text" id="editar-ciudad" maxlength="100" autocomplete="address-level2">
+                            <button type="submit" class="boton-guardar-ajuste">Guardar datos</button>
+                            <p class="aviso-ajuste" id="aviso-datos-personales" role="status"></p>
+                        </form>
+                    </li>
+                    <li>
+                        <button type="button" class="opcion-ajuste" id="btn-datos-profesionales" aria-expanded="false" aria-controls="panel-datos-profesionales">Cambiar datos profesionales</button>
+                        <form class="panel-ajuste" id="panel-datos-profesionales" hidden novalidate>
+                            <p class="nota-ajuste">El administrador tiene que revisar estos cambios antes de aplicarlos. Mientras tanto seguirán saliendo tus datos actuales.</p>
+                            <label for="editar-especialidad">Especialidad</label>
+                            <select id="editar-especialidad" required>
+                                <option value="">Selecciona</option>
+                                <option value="Psicología">Psicología</option>
+                                <option value="Fisioterapia">Fisioterapia</option>
+                                <option value="Nutrición">Nutrición</option>
+                                <option value="Entrenamiento">Entrenamiento</option>
+                            </select>
+                            <label for="editar-titulacion">Titulación</label>
+                            <input type="text" id="editar-titulacion" maxlength="100" required>
+                            <label for="editar-colegiado">Nº de colegiado (en caso de tenerlo)</label>
+                            <input type="text" id="editar-colegiado" maxlength="100">
+                            <label for="editar-experiencia">Años de experiencia</label>
+                            <input type="number" id="editar-experiencia" min="0" max="60" required>
+                            <button type="submit" class="boton-guardar-ajuste">Enviar a revisión</button>
+                            <button type="button" class="boton-retirar-cambio" id="retirar-cambio" hidden>Retirar la solicitud</button>
+                            <p class="aviso-ajuste" id="aviso-datos-profesionales" role="status"></p>
+                        </form>
+                    </li>
                     <li>
                         <button type="button" class="opcion-ajuste" id="btn-cambiar-contrasena" aria-expanded="false" aria-controls="panel-contrasena">Cambiar contraseña</button>
                         <form class="panel-ajuste" id="panel-contrasena" hidden novalidate>

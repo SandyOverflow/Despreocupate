@@ -186,6 +186,29 @@ public class AuthService {
         return sesion.getUsuario();
     }
 
+    // Cambio de correo desde el perfil, sin repetir el de otra cuenta
+    public void cambiarEmail(Usuario usuario, String email) {
+        String emailNormalizado = email != null ? email.trim().toLowerCase() : "";
+        if (emailNormalizado.equals(usuario.getEmail())) {
+            return;
+        }
+        if (!emailNormalizado.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+            throw new IllegalArgumentException("Escribe un correo electrónico válido.");
+        }
+        comprobarLongitud(emailNormalizado, 150, "El correo");
+        if (usuarioRepository.existsByEmail(emailNormalizado)) {
+            throw new IllegalArgumentException("Ya existe una cuenta con ese correo electrónico.");
+        }
+        usuario.setEmail(emailNormalizado);
+    }
+
+    // Mismo tamaño que la columna de la base de datos
+    public static void comprobarLongitud(String valor, int maximo, String campo) {
+        if (valor != null && valor.trim().length() > maximo) {
+            throw new IllegalArgumentException(campo + " no puede tener más de " + maximo + " caracteres.");
+        }
+    }
+
     private Usuario crearUsuarioBase(
             String nombre,
             String apellidos,

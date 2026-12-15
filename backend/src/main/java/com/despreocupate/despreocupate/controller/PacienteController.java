@@ -41,6 +41,7 @@ public class PacienteController {
                     extraerToken(authHeader),
                     req.nombre(),
                     req.apellidos(),
+                    req.email(),
                     req.telefono(),
                     req.fechaNacimiento(),
                     req.genero(),
@@ -150,6 +151,7 @@ public class PacienteController {
     public record ActualizarPerfilRequest(
             String nombre,
             String apellidos,
+            String email,
             String telefono,
             LocalDate fechaNacimiento,
             String genero,

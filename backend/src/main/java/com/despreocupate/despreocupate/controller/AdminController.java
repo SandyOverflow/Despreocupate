@@ -54,7 +54,7 @@ public class AdminController {
     public ResponseEntity<?> cancelarCuenta(
             @RequestHeader(value = "Authorization", required = false) String authHeader,
             @PathVariable Integer idProfesional,
-            @RequestBody CancelarCuentaRequest req
+            @RequestBody MotivoRequest req
     ) {
         try {
             return ResponseEntity.ok(adminService.cancelarCuenta(
@@ -72,6 +72,33 @@ public class AdminController {
     ) {
         try {
             return ResponseEntity.ok(adminService.reactivarCuenta(extraerToken(authHeader), idProfesional));
+        } catch (IllegalArgumentException e) {
+            return responderError(e);
+        }
+    }
+
+    // Cambio de datos profesionales que ha pedido el profesional
+    @PostMapping("/profesionales/{idProfesional}/cambio/aprobar")
+    public ResponseEntity<?> aprobarCambio(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @PathVariable Integer idProfesional
+    ) {
+        try {
+            return ResponseEntity.ok(adminService.aprobarCambio(extraerToken(authHeader), idProfesional));
+        } catch (IllegalArgumentException e) {
+            return responderError(e);
+        }
+    }
+
+    // Cuerpo: {"motivo": "..."}, el motivo es obligatorio
+    @PostMapping("/profesionales/{idProfesional}/cambio/rechazar")
+    public ResponseEntity<?> rechazarCambio(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @PathVariable Integer idProfesional,
+            @RequestBody MotivoRequest req
+    ) {
+        try {
+            return ResponseEntity.ok(adminService.rechazarCambio(extraerToken(authHeader), idProfesional, req.motivo()));
         } catch (IllegalArgumentException e) {
             return responderError(e);
         }
@@ -121,5 +148,6 @@ public class AdminController {
 
     public record CambiarVerificacionRequest(Boolean verificado) {}
 
-    public record CancelarCuentaRequest(String motivo) {}
+    // Para cancelar una cuenta o rechazar un cambio
+    public record MotivoRequest(String motivo) {}
 }

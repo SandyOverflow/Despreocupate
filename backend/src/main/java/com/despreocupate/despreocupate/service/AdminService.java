@@ -103,6 +103,45 @@ public class AdminService {
         return mapearProfesional(profesionalRepository.save(profesional));
     }
 
+    // Aprobar: los datos nuevos pasan a ser los del profesional
+    @Transactional
+    public Map<String, Object> aprobarCambio(String token, Integer idProfesional) {
+        comprobarAdmin(token);
+        Profesional profesional = buscarConCambioPendiente(idProfesional);
+        profesional.setEspecialidad(profesional.getEspecialidadNueva());
+        profesional.setTitulacion(profesional.getTitulacionNueva());
+        profesional.setNumeroColegiado(profesional.getNumeroColegiadoNuevo());
+        profesional.setAnyosExperiencia(profesional.getAnyosExperienciaNuevo());
+        profesional.setMotivoRechazoCambio(null);
+        ProfesionalService.borrarCambioPendiente(profesional);
+        return mapearProfesional(profesionalRepository.save(profesional));
+    }
+
+    // Rechazar: se quedan los datos de antes y el profesional ve el motivo en su perfil
+    @Transactional
+    public Map<String, Object> rechazarCambio(String token, Integer idProfesional, String motivo) {
+        comprobarAdmin(token);
+        String motivoLimpio = motivo == null ? "" : motivo.trim();
+        if (motivoLimpio.isEmpty()) {
+            throw new IllegalArgumentException("Escribe el motivo del rechazo.");
+        }
+        if (motivoLimpio.length() > MAXIMO_MOTIVO) {
+            throw new IllegalArgumentException("El motivo no puede tener más de " + MAXIMO_MOTIVO + " caracteres.");
+        }
+        Profesional profesional = buscarConCambioPendiente(idProfesional);
+        profesional.setMotivoRechazoCambio(motivoLimpio);
+        ProfesionalService.borrarCambioPendiente(profesional);
+        return mapearProfesional(profesionalRepository.save(profesional));
+    }
+
+    private Profesional buscarConCambioPendiente(Integer idProfesional) {
+        Profesional profesional = buscarProfesional(idProfesional);
+        if (!Boolean.TRUE.equals(profesional.getCambioPendiente())) {
+            throw new IllegalArgumentException("Este profesional no tiene ningún cambio pendiente de revisar.");
+        }
+        return profesional;
+    }
+
     private Profesional buscarProfesional(Integer idProfesional) {
         return profesionalRepository.findById(idProfesional)
                 .orElseThrow(() -> new IllegalArgumentException("Profesional no encontrado."));
@@ -144,6 +183,7 @@ public class AdminService {
         datos.put("cancelado", Boolean.TRUE.equals(profesional.getCancelado()));
         datos.put("motivoCancelacion", profesional.getMotivoCancelacion());
         datos.put("fechaCancelacion", profesional.getFechaCancelacion());
+        datos.put("cambioPendiente", ProfesionalService.mapearCambioPendiente(profesional));
         return datos;
     }
 }

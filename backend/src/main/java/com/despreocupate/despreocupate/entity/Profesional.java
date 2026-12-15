@@ -54,6 +54,29 @@ public class Profesional {
     @Column(name = "fecha_cancelacion")
     private LocalDate fechaCancelacion;
 
+    // Cambio de datos profesionales que espera a que el admin lo apruebe
+    @Column(name = "cambio_pendiente", nullable = false)
+    private Boolean cambioPendiente = false;
+
+    @Column(name = "especialidad_nueva", length = 100)
+    private String especialidadNueva;
+
+    @Column(name = "titulacion_nueva", length = 100)
+    private String titulacionNueva;
+
+    @Column(name = "numero_colegiado_nuevo", length = 100)
+    private String numeroColegiadoNuevo;
+
+    @Column(name = "anyos_experiencia_nuevo")
+    private Integer anyosExperienciaNuevo;
+
+    @Column(name = "fecha_solicitud_cambio")
+    private LocalDate fechaSolicitudCambio;
+
+    // Si el admin lo rechaza, el profesional ve el motivo en su perfil
+    @Column(name = "motivo_rechazo_cambio", columnDefinition = "TEXT")
+    private String motivoRechazoCambio;
+
     @PrePersist
     protected void onCreate() {
         if (this.verificado == null) {
@@ -61,6 +84,9 @@ public class Profesional {
         }
         if (this.cancelado == null) {
             this.cancelado = false;
+        }
+        if (this.cambioPendiente == null) {
+            this.cambioPendiente = false;
         }
         if (this.anyosExperiencia == null) {
             this.anyosExperiencia = 0;
@@ -111,4 +137,25 @@ public class Profesional {
 
     public LocalDate getFechaCancelacion() { return fechaCancelacion; }
     public void setFechaCancelacion(LocalDate fechaCancelacion) { this.fechaCancelacion = fechaCancelacion; }
+
+    public Boolean getCambioPendiente() { return cambioPendiente; }
+    public void setCambioPendiente(Boolean cambioPendiente) { this.cambioPendiente = cambioPendiente; }
+
+    public String getEspecialidadNueva() { return especialidadNueva; }
+    public void setEspecialidadNueva(String especialidadNueva) { this.especialidadNueva = especialidadNueva; }
+
+    public String getTitulacionNueva() { return titulacionNueva; }
+    public void setTitulacionNueva(String titulacionNueva) { this.titulacionNueva = titulacionNueva; }
+
+    public String getNumeroColegiadoNuevo() { return numeroColegiadoNuevo; }
+    public void setNumeroColegiadoNuevo(String numeroColegiadoNuevo) { this.numeroColegiadoNuevo = numeroColegiadoNuevo; }
+
+    public Integer getAnyosExperienciaNuevo() { return anyosExperienciaNuevo; }
+    public void setAnyosExperienciaNuevo(Integer anyosExperienciaNuevo) { this.anyosExperienciaNuevo = anyosExperienciaNuevo; }
+
+    public LocalDate getFechaSolicitudCambio() { return fechaSolicitudCambio; }
+    public void setFechaSolicitudCambio(LocalDate fechaSolicitudCambio) { this.fechaSolicitudCambio = fechaSolicitudCambio; }
+
+    public String getMotivoRechazoCambio() { return motivoRechazoCambio; }
+    public void setMotivoRechazoCambio(String motivoRechazoCambio) { this.motivoRechazoCambio = motivoRechazoCambio; }
 }

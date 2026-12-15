@@ -57,6 +57,7 @@ public class PacienteService {
             String token,
             String nombre,
             String apellidos,
+            String email,
             String telefono,
             LocalDate fechaNacimiento,
             String genero,
@@ -67,11 +68,23 @@ public class PacienteService {
         Paciente paciente = obtenerPacienteAutenticado(token);
         Usuario usuario = paciente.getUsuario();
 
+        if (fechaNacimiento != null && fechaNacimiento.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("La fecha de nacimiento no puede ser posterior a hoy.");
+        }
+        AuthService.comprobarLongitud(nombre, 100, "El nombre");
+        AuthService.comprobarLongitud(apellidos, 150, "Los apellidos");
+        AuthService.comprobarLongitud(telefono, 20, "El teléfono");
+        AuthService.comprobarLongitud(tarjetaSanitaria, 30, "La tarjeta sanitaria");
+        AuthService.comprobarLongitud(codigoPostal, 5, "El código postal");
+
         if (nombre != null && !nombre.isBlank()) {
             usuario.setNombre(nombre.trim());
         }
         if (apellidos != null && !apellidos.isBlank()) {
             usuario.setApellidos(apellidos.trim());
+        }
+        if (email != null) {
+            authService.cambiarEmail(usuario, email);
         }
         if (telefono != null) {
             usuario.setTelefono(telefono.trim());

@@ -46,6 +46,27 @@
                 <summary>Ajustes de cuenta</summary>
                 <ul class="ajustes">
                     <li>
+                        <button type="button" class="opcion-ajuste" id="btn-datos-personales" aria-expanded="false" aria-controls="panel-datos-personales">Editar mis datos</button>
+                        <form class="panel-ajuste" id="panel-datos-personales" hidden novalidate>
+                            <label for="editar-nombre">Nombre</label>
+                            <input type="text" id="editar-nombre" maxlength="100" autocomplete="given-name" required>
+                            <label for="editar-apellidos">Apellidos</label>
+                            <input type="text" id="editar-apellidos" maxlength="150" autocomplete="family-name" required>
+                            <label for="editar-correo">Correo electrónico</label>
+                            <input type="email" id="editar-correo" maxlength="150" autocomplete="email" required>
+                            <label for="editar-telefono">Teléfono</label>
+                            <input type="tel" id="editar-telefono" maxlength="20" autocomplete="tel">
+                            <label for="editar-nacimiento">Fecha de nacimiento</label>
+                            <input type="date" id="editar-nacimiento">
+                            <label for="editar-tarjeta">Tarjeta sanitaria</label>
+                            <input type="text" id="editar-tarjeta" maxlength="30">
+                            <label for="editar-cp">Código postal</label>
+                            <input type="text" id="editar-cp" maxlength="5" inputmode="numeric" autocomplete="postal-code">
+                            <button type="submit" class="boton-guardar-ajuste">Guardar datos</button>
+                            <p class="aviso-ajuste" id="aviso-datos-personales" role="status"></p>
+                        </form>
+                    </li>
+                    <li>
                         <button type="button" class="opcion-ajuste" id="btn-cambiar-contrasena" aria-expanded="false" aria-controls="panel-contrasena">Cambiar contraseña</button>
                         <form class="panel-ajuste" id="panel-contrasena" hidden novalidate>
                             <label for="contrasena-actual">Contraseña actual</label>

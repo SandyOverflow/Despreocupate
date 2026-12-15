@@ -208,6 +208,182 @@
         });
     }
 
+    // Editar datos personales
+    function valorDe(id) {
+        var campo = document.getElementById(id);
+        return campo ? campo.value.trim() : "";
+    }
+
+    function ponerValor(id, valor) {
+        var campo = document.getElementById(id);
+        if (campo) { campo.value = (valor === null || valor === undefined) ? "" : String(valor); }
+    }
+
+    // Formularios con lo que hay guardado
+    function rellenarFormularios(perfil) {
+        ponerValor("editar-nombre", perfil.nombre);
+        ponerValor("editar-apellidos", perfil.apellidos);
+        ponerValor("editar-correo", perfil.email);
+        ponerValor("editar-telefono", perfil.telefono);
+        ponerValor("editar-nacimiento", perfil.fechaNacimiento);
+        ponerValor("editar-tarjeta", perfil.tarjetaSanitaria);
+        ponerValor("editar-cp", perfil.codigoPostal);
+        ponerValor("editar-ciudad", perfil.ciudad);
+
+        // Si hay un cambio pendiente se ve lo que se ha enviado
+        var datosProfesionales = perfil.cambioPendiente || perfil;
+        ponerValor("editar-especialidad", datosProfesionales.especialidad);
+        ponerValor("editar-titulacion", datosProfesionales.titulacion);
+        ponerValor("editar-colegiado", datosProfesionales.numeroColegiado);
+        ponerValor("editar-experiencia", datosProfesionales.anyosExperiencia);
+    }
+
+    // El nombre del usuario guardado en el navegador también se actualiza
+    function actualizarUsuarioGuardado(perfil) {
+        try {
+            var usuario = JSON.parse(localStorage.getItem("despreocupate_usuario") || "null");
+            if (!usuario) { return; }
+            usuario.nombre = perfil.nombre;
+            usuario.apellidos = perfil.apellidos;
+            usuario.email = perfil.email;
+            localStorage.setItem("despreocupate_usuario", JSON.stringify(usuario));
+        } catch (e) { /* no pasa nada si no se puede */ }
+    }
+
+    function prepararDatosPersonales() {
+        var formulario = document.getElementById("panel-datos-personales");
+        if (!formulario) { return; }
+        var aviso = document.getElementById("aviso-datos-personales");
+
+        formulario.addEventListener("submit", function (evento) {
+            evento.preventDefault();
+            var datos = {
+                nombre: valorDe("editar-nombre"),
+                apellidos: valorDe("editar-apellidos"),
+                email: valorDe("editar-correo"),
+                telefono: valorDe("editar-telefono")
+            };
+
+            if (!datos.nombre || !datos.apellidos || !datos.email) {
+                aviso.textContent = "El nombre, los apellidos y el correo son obligatorios.";
+                return;
+            }
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(datos.email)) {
+                aviso.textContent = "Escribe un correo electrónico válido.";
+                return;
+            }
+
+            if (rol === "paciente") {
+                datos.fechaNacimiento = valorDe("editar-nacimiento") || null;
+                datos.tarjetaSanitaria = valorDe("editar-tarjeta");
+                datos.codigoPostal = valorDe("editar-cp");
+                if (datos.codigoPostal && !/^\d{5}$/.test(datos.codigoPostal)) {
+                    aviso.textContent = "El código postal tiene que tener 5 números.";
+                    return;
+                }
+            } else {
+                datos.ciudad = valorDe("editar-ciudad");
+            }
+
+            var boton = formulario.querySelector("button[type=submit]");
+            boton.disabled = true;
+            peticionApi("/api/" + rol + "/perfil", { method: "PUT", body: datos })
+                .then(function (perfil) {
+                    aplicarDatosPerfil(perfil);
+                    actualizarUsuarioGuardado(perfil);
+                    aviso.textContent = "Datos guardados.";
+                })
+                .catch(function (error) {
+                    aviso.textContent = error.message || "No se han podido guardar los datos.";
+                })
+                .finally(function () { boton.disabled = false; });
+        });
+    }
+
+    // Cambiar datos profesionales: se envían al admin para que los revise
+    function prepararDatosProfesionales() {
+        var formulario = document.getElementById("panel-datos-profesionales");
+        if (!formulario) { return; }
+        var aviso = document.getElementById("aviso-datos-profesionales");
+        var retirar = document.getElementById("retirar-cambio");
+
+        formulario.addEventListener("submit", function (evento) {
+            evento.preventDefault();
+            var experiencia = valorDe("editar-experiencia");
+            var datos = {
+                especialidad: valorDe("editar-especialidad"),
+                titulacion: valorDe("editar-titulacion"),
+                numeroColegiado: valorDe("editar-colegiado"),
+                anyosExperiencia: experiencia === "" ? null : Number(experiencia)
+            };
+
+            if (!datos.especialidad || !datos.titulacion || datos.anyosExperiencia === null) {
+                aviso.textContent = "La especialidad, la titulación y los años de experiencia son obligatorios.";
+                return;
+            }
+            if (!Number.isInteger(datos.anyosExperiencia) || datos.anyosExperiencia < 0 || datos.anyosExperiencia > 60) {
+                aviso.textContent = "Los años de experiencia deben estar entre 0 y 60.";
+                return;
+            }
+
+            var boton = formulario.querySelector("button[type=submit]");
+            boton.disabled = true;
+            peticionApi("/api/profesional/perfil/cambio", { method: "POST", body: datos })
+                .then(function (perfil) {
+                    aplicarDatosPerfil(perfil);
+                    aviso.textContent = "Cambio enviado. Cuando el administrador lo revise verás el resultado aquí.";
+                })
+                .catch(function (error) {
+                    aviso.textContent = error.message || "No se ha podido enviar el cambio.";
+                })
+                .finally(function () { boton.disabled = false; });
+        });
+
+        if (retirar) {
+            retirar.addEventListener("click", function () {
+                retirar.disabled = true;
+                peticionApi("/api/profesional/perfil/cambio", { method: "DELETE" })
+                    .then(function (perfil) {
+                        aplicarDatosPerfil(perfil);
+                        aviso.textContent = "Solicitud retirada. Siguen tus datos de antes.";
+                    })
+                    .catch(function (error) {
+                        aviso.textContent = error.message || "No se ha podido retirar la solicitud.";
+                    })
+                    .finally(function () { retirar.disabled = false; });
+            });
+        }
+    }
+
+    // Aviso bajo los datos profesionales: pendiente de revisar o rechazado
+    function pintarEstadoCambio(perfil) {
+        var estado = document.getElementById("estado-cambio");
+        var retirar = document.getElementById("retirar-cambio");
+        if (!estado) { return; }
+        var cambio = perfil.cambioPendiente;
+        estado.textContent = "";
+        estado.className = "estado-cambio";
+
+        if (cambio) {
+            estado.classList.add("pendiente");
+            estado.appendChild(crearElemento("strong", "", "Cambio pendiente de revisar" +
+                (cambio.fechaSolicitud ? " (enviado el " + formatearFecha(cambio.fechaSolicitud) + ")" : "")));
+            estado.appendChild(document.createTextNode(
+                cambio.especialidad + " · " + cambio.titulacion +
+                " · Colegiado: " + (cambio.numeroColegiado || "sin indicar") +
+                " · " + cambio.anyosExperiencia + " años de experiencia"));
+            estado.hidden = false;
+        } else if (perfil.motivoRechazoCambio) {
+            estado.classList.add("rechazado");
+            estado.appendChild(crearElemento("strong", "", "El administrador rechazó tu último cambio"));
+            estado.appendChild(document.createTextNode(perfil.motivoRechazoCambio));
+            estado.hidden = false;
+        } else {
+            estado.hidden = true;
+        }
+        if (retirar) { retirar.hidden = !cambio; }
+    }
+
     // Pagos (paciente) o cobros (profesional)
     function cargarPagos() {
         var lista = document.getElementById("lista-pagos");
@@ -339,7 +515,12 @@
         ponerDato("dato-especialidad", perfil.especialidad);
         ponerDato("dato-colegiado", perfil.colegiado || perfil.numeroColegiado);
         ponerDato("dato-ciudad", perfil.ciudad);
+        ponerDato("dato-titulacion", perfil.titulacion);
+        ponerDato("dato-experiencia", perfil.anyosExperiencia === undefined || perfil.anyosExperiencia === null
+            ? "" : perfil.anyosExperiencia + (perfil.anyosExperiencia === 1 ? " año" : " años"));
 
+        rellenarFormularios(perfil);
+        if (rol === "profesional") { pintarEstadoCambio(perfil); }
     }
 
     document.addEventListener("DOMContentLoaded", function () {
@@ -371,6 +552,10 @@
         }
 
         // Ajustes de cuenta
+        prepararPanel("btn-datos-personales");
+        prepararDatosPersonales();
+        prepararPanel("btn-datos-profesionales");
+        prepararDatosProfesionales();
         prepararPanel("btn-cambiar-contrasena");
         prepararContrasena();
         prepararPanel("btn-pagos", cargarPagos);

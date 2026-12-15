@@ -42,6 +42,13 @@ CREATE TABLE IF NOT EXISTS profesional (
     cancelado                BOOLEAN NOT NULL DEFAULT FALSE,   -- cuenta cancelada por el administrador
     motivo_cancelacion       TEXT,
     fecha_cancelacion        DATE,
+    cambio_pendiente         BOOLEAN NOT NULL DEFAULT FALSE,   -- cambio de datos profesionales esperando al admin
+    especialidad_nueva       VARCHAR(100),
+    titulacion_nueva         VARCHAR(100),
+    numero_colegiado_nuevo   VARCHAR(100),
+    anyos_experiencia_nuevo  INT,
+    fecha_solicitud_cambio   DATE,
+    motivo_rechazo_cambio    TEXT,
     FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

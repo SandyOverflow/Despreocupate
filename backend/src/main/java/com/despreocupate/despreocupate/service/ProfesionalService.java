@@ -14,15 +14,20 @@ import com.despreocupate.despreocupate.repository.UsuarioRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 @Service
 public class ProfesionalService {
+
+    // Las mismas que el desplegable del registro
+    static final List<String> ESPECIALIDADES = List.of("Psicología", "Fisioterapia", "Nutrición", "Entrenamiento");
 
     private final AuthService authService;
     private final UsuarioRepository usuarioRepository;
@@ -61,11 +66,17 @@ public class ProfesionalService {
             String token,
             String nombre,
             String apellidos,
+            String email,
             String telefono,
-            String especialidad
+            String ciudad
     ) {
         Profesional profesional = obtenerProfesionalAutenticado(token);
         Usuario usuario = profesional.getUsuario();
+
+        AuthService.comprobarLongitud(nombre, 100, "El nombre");
+        AuthService.comprobarLongitud(apellidos, 150, "Los apellidos");
+        AuthService.comprobarLongitud(telefono, 20, "El teléfono");
+        AuthService.comprobarLongitud(ciudad, 100, "La ciudad");
 
         if (nombre != null && !nombre.isBlank()) {
             usuario.setNombre(nombre.trim());
@@ -73,17 +84,93 @@ public class ProfesionalService {
         if (apellidos != null && !apellidos.isBlank()) {
             usuario.setApellidos(apellidos.trim());
         }
+        if (email != null) {
+            authService.cambiarEmail(usuario, email);
+        }
         if (telefono != null) {
             usuario.setTelefono(telefono.trim());
         }
         usuarioRepository.save(usuario);
 
-        if (especialidad != null && !especialidad.isBlank()) {
-            profesional.setEspecialidad(especialidad.trim());
+        if (ciudad != null) {
+            profesional.setCiudad(ciudad.trim());
         }
 
         profesionalRepository.save(profesional);
         return mapearPerfil(profesional);
+    }
+
+    // Los datos profesionales no se cambian directamente: se guardan aparte hasta que el admin los apruebe
+    @Transactional
+    public Map<String, Object> solicitarCambio(
+            String token,
+            String especialidad,
+            String titulacion,
+            String numeroColegiado,
+            Integer anyosExperiencia
+    ) {
+        Profesional profesional = obtenerProfesionalAutenticado(token);
+
+        String especialidadLimpia = limpiar(especialidad);
+        if (especialidadLimpia == null || !ESPECIALIDADES.contains(especialidadLimpia)) {
+            throw new IllegalArgumentException("Elige una especialidad: " + String.join(", ", ESPECIALIDADES) + ".");
+        }
+        String titulacionLimpia = limpiar(titulacion);
+        if (titulacionLimpia == null) {
+            throw new IllegalArgumentException("La titulación es obligatoria.");
+        }
+        String colegiadoLimpio = limpiar(numeroColegiado);
+        if (titulacionLimpia.length() > 100 || (colegiadoLimpio != null && colegiadoLimpio.length() > 100)) {
+            throw new IllegalArgumentException("La titulación y el número de colegiado no pueden tener más de 100 caracteres.");
+        }
+        if (anyosExperiencia == null || anyosExperiencia < 0 || anyosExperiencia > 60) {
+            throw new IllegalArgumentException("Los años de experiencia deben estar entre 0 y 60.");
+        }
+
+        boolean igual = especialidadLimpia.equals(limpiar(profesional.getEspecialidad()))
+                && titulacionLimpia.equals(limpiar(profesional.getTitulacion()))
+                && Objects.equals(colegiadoLimpio, limpiar(profesional.getNumeroColegiado()))
+                && anyosExperiencia.equals(profesional.getAnyosExperiencia());
+        if (igual) {
+            throw new IllegalArgumentException("No has cambiado ningún dato profesional.");
+        }
+
+        profesional.setCambioPendiente(true);
+        profesional.setEspecialidadNueva(especialidadLimpia);
+        profesional.setTitulacionNueva(titulacionLimpia);
+        profesional.setNumeroColegiadoNuevo(colegiadoLimpio);
+        profesional.setAnyosExperienciaNuevo(anyosExperiencia);
+        profesional.setFechaSolicitudCambio(LocalDate.now());
+        profesional.setMotivoRechazoCambio(null);
+        return mapearPerfil(profesionalRepository.save(profesional));
+    }
+
+    @Transactional
+    public Map<String, Object> retirarCambio(String token) {
+        Profesional profesional = obtenerProfesionalAutenticado(token);
+        if (!Boolean.TRUE.equals(profesional.getCambioPendiente())) {
+            throw new IllegalArgumentException("No tienes ningún cambio pendiente de revisar.");
+        }
+        borrarCambioPendiente(profesional);
+        return mapearPerfil(profesionalRepository.save(profesional));
+    }
+
+    // También lo usa AdminService al aprobar o rechazar
+    static void borrarCambioPendiente(Profesional profesional) {
+        profesional.setCambioPendiente(false);
+        profesional.setEspecialidadNueva(null);
+        profesional.setTitulacionNueva(null);
+        profesional.setNumeroColegiadoNuevo(null);
+        profesional.setAnyosExperienciaNuevo(null);
+        profesional.setFechaSolicitudCambio(null);
+    }
+
+    // Texto sin espacios de más, o null si está vacío
+    private static String limpiar(String texto) {
+        if (texto == null || texto.isBlank()) {
+            return null;
+        }
+        return texto.trim();
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -223,8 +310,26 @@ public class ProfesionalService {
         datos.put("rol", usuario.getRol());
         datos.put("especialidad", profesional.getEspecialidad());
         datos.put("numeroColegiado", profesional.getNumeroColegiado());
+        datos.put("titulacion", profesional.getTitulacion());
+        datos.put("anyosExperiencia", profesional.getAnyosExperiencia());
         datos.put("ciudad", profesional.getCiudad());
+        datos.put("cambioPendiente", mapearCambioPendiente(profesional));
+        datos.put("motivoRechazoCambio", profesional.getMotivoRechazoCambio());
         return datos;
+    }
+
+    // null si no hay nada pendiente
+    static Map<String, Object> mapearCambioPendiente(Profesional profesional) {
+        if (!Boolean.TRUE.equals(profesional.getCambioPendiente())) {
+            return null;
+        }
+        Map<String, Object> cambio = new LinkedHashMap<>();
+        cambio.put("especialidad", profesional.getEspecialidadNueva());
+        cambio.put("titulacion", profesional.getTitulacionNueva());
+        cambio.put("numeroColegiado", profesional.getNumeroColegiadoNuevo());
+        cambio.put("anyosExperiencia", profesional.getAnyosExperienciaNuevo());
+        cambio.put("fechaSolicitud", profesional.getFechaSolicitudCambio());
+        return cambio;
     }
 
     private Map<String, Object> mapearCita(Cita cita) {

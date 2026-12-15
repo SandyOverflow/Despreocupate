@@ -1,8 +1,8 @@
-// Panel de administración: verificar y cancelar profesionales
+// Panel de administración: verificar, cancelar y revisar cambios de profesionales
 // Usa exigirRol, apiFetch y cerrarSesion de sesion.js
 
 (function () {
-    var aviso, listaPendientes, listaVerificados, listaCancelados;
+    var aviso, listaCambios, listaPendientes, listaVerificados, listaCancelados;
     var MAXIMO_MOTIVO = 1000; // igual que en AdminService
 
     function texto(valor, porDefecto) {
@@ -114,7 +114,24 @@
 
     // Caja del motivo, oculta hasta pulsar "Cancelar cuenta"
     function crearFormularioCancelar(profesional, botones) {
-        var idCampo = "motivo-" + profesional.idProfesional;
+        return crearFormularioMotivo({
+            idCampo: "motivo-" + profesional.idProfesional,
+            etiqueta: "Motivo de la cancelación",
+            ejemplo: "Por ejemplo: el número de colegiado no coincide con el del colegio profesional…",
+            ayuda: "El profesional verá este motivo al intentar iniciar sesión.",
+            vacio: "Escribe el motivo de la cancelación.",
+            textoConfirmar: "Confirmar cancelación",
+            botones: botones,
+            alConfirmar: function (motivo, boton, error) {
+                cancelarCuenta(profesional, motivo, boton, error);
+            }
+        });
+    }
+
+    // Caja de motivo para cancelar una cuenta o rechazar un cambio
+    function crearFormularioMotivo(opciones) {
+        var idCampo = opciones.idCampo;
+        var botones = opciones.botones;
 
         var formulario = document.createElement("form");
         formulario.className = "formulario-cancelar";
@@ -123,18 +140,18 @@
 
         var etiqueta = document.createElement("label");
         etiqueta.htmlFor = idCampo;
-        etiqueta.textContent = "Motivo de la cancelación";
+        etiqueta.textContent = opciones.etiqueta;
 
         var campo = document.createElement("textarea");
         campo.id = idCampo;
         campo.name = "motivo";
         campo.maxLength = MAXIMO_MOTIVO;
         campo.required = true;
-        campo.placeholder = "Por ejemplo: el número de colegiado no coincide con el del colegio profesional…";
+        campo.placeholder = opciones.ejemplo;
 
         var ayuda = document.createElement("p");
         ayuda.className = "ayuda-cancelar";
-        ayuda.textContent = "El profesional verá este motivo al intentar iniciar sesión.";
+        ayuda.textContent = opciones.ayuda;
 
         var error = document.createElement("p");
         error.className = "error-cancelar";
@@ -150,19 +167,19 @@
         var confirmar = document.createElement("button");
         confirmar.type = "submit";
         confirmar.className = "boton-cancelar-admin confirmar";
-        confirmar.textContent = "Confirmar cancelación";
+        confirmar.textContent = opciones.textoConfirmar;
         acciones.appendChild(confirmar);
 
         formulario.addEventListener("submit", function (evento) {
             evento.preventDefault();
             var motivo = campo.value.trim();
             if (!motivo) {
-                error.textContent = "Escribe el motivo de la cancelación.";
+                error.textContent = opciones.vacio;
                 campo.focus();
                 return;
             }
             error.textContent = "";
-            cancelarCuenta(profesional, motivo, confirmar, error);
+            opciones.alConfirmar(motivo, confirmar, error);
         });
 
         formulario.appendChild(etiqueta);
@@ -171,6 +188,88 @@
         formulario.appendChild(error);
         formulario.appendChild(acciones);
         return formulario;
+    }
+
+    // Cambio de datos profesionales: lo de ahora y lo que pide
+    function crearTarjetaCambio(profesional) {
+        var cambio = profesional.cambioPendiente;
+        var tarjeta = document.createElement("article");
+        tarjeta.className = "tarjeta-blanca tarjeta-admin";
+
+        var cabecera = document.createElement("div");
+        cabecera.className = "cabecera-tarjeta-admin";
+        var persona = document.createElement("div");
+        persona.className = "persona-admin";
+        var foto = document.createElement("div");
+        foto.className = "foto-admin";
+        foto.setAttribute("aria-hidden", "true");
+        ponerFotoPersona(foto, nombreCompleto(profesional), profesional);
+        var nombre = document.createElement("h3");
+        nombre.textContent = nombreCompleto(profesional);
+        persona.appendChild(foto);
+        persona.appendChild(nombre);
+        var estado = document.createElement("span");
+        estado.className = "estado-admin pendiente";
+        estado.textContent = "Cambio";
+        cabecera.appendChild(persona);
+        cabecera.appendChild(estado);
+        tarjeta.appendChild(cabecera);
+
+        if (cambio.fechaSolicitud) {
+            var fecha = document.createElement("p");
+            fecha.className = "fecha-cambio";
+            fecha.textContent = "Enviado el " + formatearFecha(cambio.fechaSolicitud);
+            tarjeta.appendChild(fecha);
+        }
+
+        // Solo las filas que cambian
+        var datos = document.createElement("dl");
+        datos.className = "datos-cambio";
+        var campos = [
+            ["Especialidad", profesional.especialidad, cambio.especialidad, ""],
+            ["Titulación", profesional.titulacion, cambio.titulacion, ""],
+            ["Colegiado", profesional.numeroColegiado, cambio.numeroColegiado, ""],
+            ["Experiencia", profesional.anyosExperiencia, cambio.anyosExperiencia, " años"]
+        ];
+        campos.forEach(function (c) {
+            var antes = texto(c[1], "Sin indicar");
+            var despues = texto(c[2], "Sin indicar");
+            if (antes === despues) { return; }
+            anadirDato(datos, c[0], antes + c[3] + "  →  " + despues + c[3]);
+        });
+        tarjeta.appendChild(datos);
+
+        if (profesional.tieneDocumento) {
+            tarjeta.appendChild(crearBoton("boton-documento-admin", "Ver documento", function () {
+                abrirDocumento(profesional);
+            }));
+        }
+
+        var botones = document.createElement("div");
+        botones.className = "botones-admin";
+        botones.appendChild(crearBoton("boton-verificar", "Aprobar cambio", function (boton) {
+            aprobarCambio(profesional, boton);
+        }));
+        var formulario = crearFormularioMotivo({
+            idCampo: "rechazo-" + profesional.idProfesional,
+            etiqueta: "Motivo del rechazo",
+            ejemplo: "Por ejemplo: la titulación nueva no aparece en el documento que subiste…",
+            ayuda: "El profesional verá este motivo en su perfil. Se quedan sus datos de antes.",
+            vacio: "Escribe el motivo del rechazo.",
+            textoConfirmar: "Confirmar rechazo",
+            botones: botones,
+            alConfirmar: function (motivo, boton, error) {
+                rechazarCambio(profesional, motivo, boton, error);
+            }
+        });
+        botones.appendChild(crearBoton("boton-cancelar-admin", "Rechazar", function () {
+            botones.hidden = true;
+            formulario.hidden = false;
+            formulario.querySelector("textarea").focus();
+        }));
+        tarjeta.appendChild(botones);
+        tarjeta.appendChild(formulario);
+        return tarjeta;
     }
 
     // Cancelados
@@ -222,14 +321,20 @@
     }
 
     function pintar(profesionales) {
+        listaCambios.innerHTML = "";
         listaPendientes.innerHTML = "";
         listaVerificados.innerHTML = "";
         listaCancelados.innerHTML = "";
+        var cambios = 0;
         var pendientes = 0;
         var verificados = 0;
         var cancelados = 0;
 
         profesionales.forEach(function (profesional) {
+            if (profesional.cambioPendiente && !profesional.cancelado) {
+                listaCambios.appendChild(crearTarjetaCambio(profesional));
+                cambios++;
+            }
             if (profesional.cancelado) {
                 listaCancelados.appendChild(crearTarjeta(profesional));
                 cancelados++;
@@ -242,10 +347,14 @@
             }
         });
 
+        document.getElementById("contador-cambios").textContent = cambios;
         document.getElementById("contador-pendientes").textContent = pendientes;
         document.getElementById("contador-verificados").textContent = verificados;
         document.getElementById("contador-cancelados").textContent = cancelados;
 
+        if (cambios === 0) {
+            listaCambios.innerHTML = '<p class="vacio-admin">No hay cambios de datos por revisar.</p>';
+        }
         if (pendientes === 0) {
             listaPendientes.innerHTML = '<p class="vacio-admin">No hay profesionales pendientes.</p>';
         }
@@ -300,6 +409,35 @@
             });
     }
 
+    function aprobarCambio(profesional, boton) {
+        boton.disabled = true;
+        apiFetch("/api/admin/profesionales/" + profesional.idProfesional + "/cambio/aprobar", { method: "POST" })
+            .then(function () {
+                aviso.textContent = "Se han actualizado los datos profesionales de " + nombreCompleto(profesional) + ".";
+                cargar();
+            })
+            .catch(function (fallo) {
+                aviso.textContent = "No se ha podido aprobar el cambio: " + fallo.message;
+                boton.disabled = false;
+            });
+    }
+
+    function rechazarCambio(profesional, motivo, boton, error) {
+        boton.disabled = true;
+        apiFetch("/api/admin/profesionales/" + profesional.idProfesional + "/cambio/rechazar", {
+            method: "POST",
+            body: JSON.stringify({ motivo: motivo })
+        })
+            .then(function () {
+                aviso.textContent = "Se ha rechazado el cambio de " + nombreCompleto(profesional) + ".";
+                cargar();
+            })
+            .catch(function (fallo) {
+                error.textContent = "No se ha podido rechazar el cambio: " + fallo.message;
+                boton.disabled = false;
+            });
+    }
+
     function reactivarCuenta(profesional, boton) {
         boton.disabled = true;
         apiFetch("/api/admin/profesionales/" + profesional.idProfesional + "/cancelacion", { method: "DELETE" })
@@ -321,6 +459,7 @@
         }
 
         aviso = document.getElementById("aviso-admin");
+        listaCambios = document.getElementById("lista-cambios");
         listaPendientes = document.getElementById("lista-pendientes");
         listaVerificados = document.getElementById("lista-verificados");
         listaCancelados = document.getElementById("lista-cancelados");

@@ -305,3 +305,14 @@
     text-decoration: underline;
     cursor: pointer;
 }
+
+/* Cambios de datos por revisar */
+.fecha-cambio {
+    margin: 0;
+    font-size: var(--texto-xs);
+    color: var(--texto-suave);
+}
+
+.datos-cambio dd {
+    white-space: pre-wrap;
+}
