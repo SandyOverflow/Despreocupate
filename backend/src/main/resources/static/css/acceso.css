@@ -45,8 +45,10 @@
     box-shadow: 0 0 0 2px rgba(47, 111, 159, 0.25);
 }
 
+/* Mismo hueco a los dos lados para que el texto quede centrado */
 .grupo-columna .input-con-icono input {
     padding-left: 38px;
+    padding-right: 38px;
 }
 
 .icono-usuario {
