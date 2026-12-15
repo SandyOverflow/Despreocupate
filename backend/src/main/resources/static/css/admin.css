@@ -12,10 +12,58 @@
     font-size: var(--texto-lg);
 }
 
-.intro-admin {
-    margin: 0;
-    font-size: var(--texto-sm);
+/* Interrogante de ayuda, el texto sale al pasar el ratón o al pulsarlo */
+.ayuda-admin {
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 4px;
+}
+
+.boton-ayuda {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid var(--texto-suave);
+    border-radius: 50%;
+    background-color: #fff;
     color: var(--texto-suave);
+    font-size: var(--texto-xs);
+    font-weight: bold;
+    line-height: 1;
+    cursor: help;
+}
+
+.boton-ayuda:hover,
+.boton-ayuda:focus-visible {
+    border-color: var(--azul-oscuro);
+    color: var(--azul-oscuro);
+}
+
+.texto-ayuda {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    width: 260px;
+    max-width: 80vw;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background-color: var(--texto);
+    color: #fff;
+    font-size: var(--texto-sm);
+    font-weight: normal;
+    line-height: 1.4;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.ayuda-admin:hover .texto-ayuda,
+.ayuda-admin:focus-within .texto-ayuda {
+    visibility: visible;
+    opacity: 1;
 }
 
 .aviso-admin {

@@ -19,11 +19,14 @@
 
         <main class="contenido-panel">
             <div class="saludo-admin">
-                <p>Hola, <strong id="nombre-admin">administrador</strong></p>
+                <p>Hola, <strong id="nombre-admin">administrador</strong>
+                    <span class="ayuda-admin">
+                        <button type="button" class="boton-ayuda" aria-label="Ayuda" aria-describedby="texto-ayuda-admin">?</button>
+                        <span id="texto-ayuda-admin" class="texto-ayuda" role="tooltip">Revisa la titulación y el número de colegiado de cada profesional antes de verificarlo. Solo los profesionales verificados deberían ofrecer sus servicios en la aplicación. Si una cuenta no cumple los requisitos, cancélala indicando el motivo: el profesional lo verá al intentar iniciar sesión.</span>
+                    </span>
+                </p>
                 <button type="button" id="cerrar-sesion-admin" class="boton-secundario-admin">Cerrar sesión</button>
             </div>
-
-            <p class="intro-admin">Revisa la titulación y el número de colegiado de cada profesional antes de verificarlo. Solo los profesionales verificados deberían ofrecer sus servicios en la aplicación. Si una cuenta no cumple los requisitos, cancélala indicando el motivo: el profesional lo verá al intentar iniciar sesión.</p>
 
             <p id="aviso-admin" class="aviso-admin" role="status"></p>
 

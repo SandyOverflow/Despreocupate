@@ -66,7 +66,7 @@ async function iniciarSesion(evento) {
 
         const rol = (datos.usuario && datos.usuario.rol ? datos.usuario.rol : "").toLowerCase();
         if (rol === "profesional") {
-            window.location.href = "/profesional/agenda.html";
+            window.location.href = "/profesional/inicio.html";
         } else if (rol === "admin") {
             window.location.href = "/admin/inicio.html";
         } else {
