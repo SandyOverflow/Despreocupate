@@ -847,3 +847,24 @@ button.videollamada:disabled {
 .boton-ancho[hidden] {
     display: none;
 }
+
+/* Accesos que aún no funcionan */
+.acceso.proximamente {
+    position: relative;
+    color: var(--texto-suave);
+    cursor: default;
+}
+
+.acceso.proximamente svg {
+    color: var(--texto-suave);
+    opacity: 0.6;
+}
+
+.etiqueta-proximamente {
+    padding: 1px 6px;
+    border-radius: 8px;
+    background-color: #fdeccd;
+    color: #8a5a00;
+    font-size: 0.625rem;
+    font-weight: bold;
+}
