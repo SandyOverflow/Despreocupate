@@ -173,6 +173,50 @@ public class PacienteService {
         return mapearCita(citaRepository.save(cita));
     }
 
+    // Cambia el día, la hora o la modalidad de una cita sin volver a pagarla.
+    // El profesional es siempre el mismo.
+    @Transactional
+    public Map<String, Object> reagendarCita(String token, Integer idCita, LocalDate fecha, LocalTime hora, String tipo) {
+        Paciente paciente = obtenerPacienteAutenticado(token);
+        Cita cita = citaRepository.findByIdCitaAndPacienteIdPaciente(idCita, paciente.getIdPaciente())
+                .orElseThrow(() -> new IllegalArgumentException("Cita no encontrada para este paciente."));
+
+        if ("cancelada".equals(cita.getEstado()) || "finalizada".equals(cita.getEstado())) {
+            throw new IllegalArgumentException("Esta cita ya no se puede cambiar.");
+        }
+        LocalDate hoy = LocalDate.now();
+        if (cita.getFecha().isBefore(hoy)) {
+            throw new IllegalArgumentException("Una cita pasada no se puede reagendar.");
+        }
+        if (fecha == null || hora == null) {
+            throw new IllegalArgumentException("Debes indicar el nuevo día y la nueva hora.");
+        }
+        if (!fecha.isAfter(hoy)) {
+            throw new IllegalArgumentException("Solo se pueden reservar citas a partir de mañana.");
+        }
+
+        String tipoNuevo = (tipo == null || tipo.isBlank()) ? cita.getTipo() : tipo.trim().toLowerCase();
+        if (!tipoNuevo.equals("online") && !tipoNuevo.equals("presencial")) {
+            throw new IllegalArgumentException("La modalidad debe ser online o presencial.");
+        }
+        if (fecha.equals(cita.getFecha()) && hora.equals(cita.getHora()) && tipoNuevo.equals(cita.getTipo())) {
+            throw new IllegalArgumentException("No has cambiado ni el día, ni la hora, ni la modalidad.");
+        }
+
+        // La hora tiene que estar libre (sin contar esta misma cita)
+        Integer idProfesional = cita.getProfesional().getIdProfesional();
+        for (Cita otra : citaRepository.findByProfesionalIdProfesionalAndFechaAndHoraAndEstadoNot(idProfesional, fecha, hora, "cancelada")) {
+            if (!otra.getIdCita().equals(cita.getIdCita())) {
+                throw new IllegalArgumentException("Esa hora ya está reservada. Elige otra, por favor.");
+            }
+        }
+
+        cita.setFecha(fecha);
+        cita.setHora(hora);
+        cita.setTipo(tipoNuevo);
+        return mapearCita(citaRepository.save(cita));
+    }
+
     @Transactional(readOnly = true)
     public Map<String, Object> obtenerHistorial(String token) {
         Paciente paciente = obtenerPacienteAutenticado(token);

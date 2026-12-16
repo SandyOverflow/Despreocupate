@@ -99,6 +99,20 @@ public class PacienteController {
         }
     }
 
+    @PatchMapping("/citas/{idCita}/reagendar")
+    public ResponseEntity<?> reagendarCita(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @PathVariable Integer idCita,
+            @RequestBody ReagendarCitaRequest req
+    ) {
+        try {
+            return ResponseEntity.ok(pacienteService.reagendarCita(
+                    extraerToken(authHeader), idCita, req.fecha(), req.hora(), req.tipo()));
+        } catch (IllegalArgumentException e) {
+            return responderError(e);
+        }
+    }
+
     @GetMapping("/historial")
     public ResponseEntity<?> obtenerHistorial(
             @RequestHeader(value = "Authorization", required = false) String authHeader
@@ -168,6 +182,12 @@ public class PacienteController {
             LocalTime hora,
             String tipo,
             String observaciones
+    ) {}
+
+    public record ReagendarCitaRequest(
+            LocalDate fecha,
+            LocalTime hora,
+            String tipo
     ) {}
 
     public record GuardarHistorialRequest(

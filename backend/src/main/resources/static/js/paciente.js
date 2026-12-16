@@ -269,6 +269,18 @@ function paginaInicio() {
 // Horas de consulta de cada día
 var HORAS_CONSULTA = ["09:00", "10:00", "11:30", "13:00", "16:00", "17:30", "19:00"];
 
+// "Psicología" -> "psicologos" (clave de CATEGORIAS)
+function categoriaDeEspecialidad(especialidad) {
+    var texto = String(especialidad || "").toLowerCase();
+    for (var clave in CATEGORIAS) {
+        if (CATEGORIAS[clave].especialidadApi.toLowerCase() === texto
+                || CATEGORIAS[clave].especialidad.toLowerCase() === texto) {
+            return clave;
+        }
+    }
+    return null;
+}
+
 function paginaReserva() {
     var clave = new URLSearchParams(window.location.search).get("categoria");
     var categoria = CATEGORIAS[clave];
@@ -277,27 +289,60 @@ function paginaReserva() {
         return;
     }
 
-    document.title = categoria.titulo;
-    ponerTexto("titulo-pagina", categoria.titulo);
+    // Reagendar: se viene desde el detalle de una cita (?reagendar=idCita)
+    var idReagendar = new URLSearchParams(window.location.search).get("reagendar");
+    var citaGuardada = leer(localStorage, "despreocupate_cita");
+    var citaOriginal = (idReagendar && citaGuardada && String(citaGuardada.idCita) === idReagendar) ? citaGuardada : null;
+    var reagendando = citaOriginal !== null;
+
+    var titulo = reagendando ? "Reagendar cita" : categoria.titulo;
+    document.title = titulo;
+    ponerTexto("titulo-pagina", titulo);
 
     var elegido = { profesional: null, fecha: null, hora: null, tipo: "online" };
     var modoReal = false;   // true si vienen de la base de datos
     var aviso = document.getElementById("aviso");
 
+    if (reagendando) {
+        var nota = crear("p", "nota-reagendar");
+        nota.appendChild(document.createTextNode("Tu cita actual es el "
+            + fechaLarga(citaOriginal.anio, citaOriginal.mes, citaOriginal.dia)
+            + " a las " + citaOriginal.hora + " (" + String(citaOriginal.tipo).toLowerCase() + "). "
+            + "Elige el nuevo día y la nueva hora: no se te volverá a cobrar."));
+        var primerTitulo = document.querySelector(".contenido-panel .titulo-seccion");
+        primerTitulo.parentNode.insertBefore(nota, primerTitulo);
+        primerTitulo.textContent = "1. Profesional";
+    }
+
     // 1. Profesionales
     var rejilla = document.getElementById("lista-profesionales");
 
+    function elegirProfesional(tarjeta, p) {
+        rejilla.querySelectorAll(".profesional").forEach(function (t) { t.classList.remove("seleccionado"); });
+        tarjeta.classList.add("seleccionado");
+        elegido.profesional = p;
+        cargarHorasOcupadas();
+    }
+
     function pintarProfesionales(lista) {
         rejilla.textContent = "";
+        // Al reagendar solo sale el profesional de la cita, ya elegido
+        if (reagendando) {
+            var mismo = lista.filter(function (p) { return String(p.idProfesional) === String(citaOriginal.idProfesional); });
+            lista = mismo.length > 0 ? mismo : [{
+                idProfesional: citaOriginal.idProfesional,
+                idUsuario: citaOriginal.idUsuario,
+                conFoto: citaOriginal.conFoto,
+                nombre: citaOriginal.nombre,
+                detalle: citaOriginal.especialidad,
+                precio: citaOriginal.precio
+            }];
+        }
         lista.forEach(function (p) {
             var tarjeta = tarjetaProfesional(p, true);
-            tarjeta.addEventListener("click", function () {
-                rejilla.querySelectorAll(".profesional").forEach(function (t) { t.classList.remove("seleccionado"); });
-                tarjeta.classList.add("seleccionado");
-                elegido.profesional = p;
-                cargarHorasOcupadas();
-            });
+            tarjeta.addEventListener("click", function () { elegirProfesional(tarjeta, p); });
             rejilla.appendChild(tarjeta);
+            if (reagendando) { elegirProfesional(tarjeta, p); }
         });
     }
 
@@ -308,7 +353,7 @@ function paginaReserva() {
         })
         .then(function (lista) {
             modoReal = true;
-            if (lista.length === 0) {
+            if (lista.length === 0 && !reagendando) {
                 rejilla.appendChild(crear("p", "texto-vacio",
                     "Todavía no hay profesionales verificados en esta especialidad."));
                 return;
@@ -387,7 +432,13 @@ function paginaReserva() {
         var fechaISO = fechaAFormatoISO(elegido.fecha.getFullYear(), elegido.fecha.getMonth(), elegido.fecha.getDate());
         fetch("/api/profesionales/" + elegido.profesional.idProfesional + "/horas-ocupadas?fecha=" + fechaISO)
             .then(function (respuesta) { return respuesta.ok ? respuesta.json() : []; })
-            .then(pintarHoras)
+            .then(function (ocupadas) {
+                // La hora de la propia cita que se está cambiando no cuenta como ocupada
+                if (reagendando && fechaISO === fechaAFormatoISO(citaOriginal.anio, citaOriginal.mes, citaOriginal.dia)) {
+                    ocupadas = ocupadas.filter(function (h) { return h !== citaOriginal.hora; });
+                }
+                pintarHoras(ocupadas);
+            })
             .catch(function () { pintarHoras([]); });
     }
 
@@ -403,15 +454,56 @@ function paginaReserva() {
                 elegido.tipo = boton.getAttribute("data-tipo");
             });
         });
+        // Al reagendar se parte de la modalidad que ya tenía la cita
+        if (reagendando) {
+            elegido.tipo = String(citaOriginal.tipo || "online").toLowerCase();
+            listaModalidad.querySelectorAll(".hora").forEach(function (boton) {
+                boton.classList.toggle("seleccionado", boton.getAttribute("data-tipo") === elegido.tipo);
+            });
+        }
+    }
+
+    var botonContinuar = document.getElementById("continuar");
+    if (reagendando) {
+        botonContinuar.textContent = "Confirmar nuevo horario";
     }
 
     // Continuar
-    document.getElementById("continuar").addEventListener("click", function () {
+    botonContinuar.addEventListener("click", function () {
         if (!elegido.profesional || !elegido.fecha || !elegido.hora) {
-            aviso.textContent = "Selecciona un profesional, un día y una hora.";
+            aviso.textContent = reagendando ? "Selecciona el nuevo día y la nueva hora." : "Selecciona un profesional, un día y una hora.";
             return;
         }
         aviso.textContent = "";
+
+        // Reagendar: se cambia la cita que ya existe, sin pasar otra vez por el pago
+        if (reagendando) {
+            var nuevaFecha = elegido.fecha;
+            botonContinuar.disabled = true;
+            apiFetch("/api/paciente/citas/" + encodeURIComponent(citaOriginal.idCita) + "/reagendar", {
+                method: "PATCH",
+                body: JSON.stringify({
+                    fecha: fechaAFormatoISO(nuevaFecha.getFullYear(), nuevaFecha.getMonth(), nuevaFecha.getDate()),
+                    hora: elegido.hora + ":00",
+                    tipo: elegido.tipo
+                })
+            }).then(function (respuesta) {
+                var cambiada = normalizarCitaBackend(respuesta);
+                citaOriginal.anio = cambiada.anio;
+                citaOriginal.mes = cambiada.mes;
+                citaOriginal.dia = cambiada.dia;
+                citaOriginal.hora = cambiada.hora;
+                citaOriginal.tipo = cambiada.tipo;
+                citaOriginal.estado = cambiada.estado;
+                guardar(localStorage, "despreocupate_cita", citaOriginal);
+                window.location.href = "detalles-cita.html";
+            }).catch(function (error) {
+                botonContinuar.disabled = false;
+                aviso.textContent = error.message || "No se ha podido cambiar la cita.";
+                cargarHorasOcupadas();
+            });
+            return;
+        }
         var f = elegido.fecha;
         guardar(sessionStorage, "despreocupate_reserva", {
             modoReal: modoReal,
@@ -716,6 +808,13 @@ function paginaDetalles() {
     if (yaPasada) {
         document.getElementById("cancelar").hidden = true;
         document.getElementById("reagendar").hidden = true;
+    }
+
+    // Reagendar: misma especialidad y mismo profesional, solo cambia el día y la hora
+    var claveCategoria = categoriaDeEspecialidad(cita.especialidad);
+    if (cita.idCita && claveCategoria) {
+        document.getElementById("reagendar").href = "reserva.html?categoria=" + encodeURIComponent(claveCategoria)
+            + "&reagendar=" + encodeURIComponent(cita.idCita);
     }
 
     // Videollamada (solo citas online confirmadas y futuras)

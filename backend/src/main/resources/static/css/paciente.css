@@ -870,3 +870,15 @@ button.videollamada:disabled {
     font-size: 0.625rem;
     font-weight: bold;
 }
+
+/* Reagendar: aviso con la cita actual encima de la reserva */
+.nota-reagendar {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    background-color: var(--turquesa-suave);
+    border: 1px solid var(--turquesa-claro);
+    border-radius: 14px;
+    color: var(--azul-oscuro);
+    font-size: var(--texto-sm);
+    line-height: 1.4;
+}

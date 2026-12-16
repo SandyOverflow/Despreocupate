@@ -157,6 +157,7 @@ class PermisosApiTest {
                 Arguments.of("GET", "/api/paciente/citas"),
                 Arguments.of("POST", "/api/paciente/citas"),
                 Arguments.of("PATCH", "/api/paciente/citas/5/cancelar"),
+                Arguments.of("PATCH", "/api/paciente/citas/5/reagendar"),
                 Arguments.of("GET", "/api/paciente/historial"),
                 Arguments.of("PUT", "/api/paciente/historial"),
                 Arguments.of("GET", "/api/profesional/perfil"),
@@ -302,6 +303,57 @@ class PermisosApiTest {
 
             llamar("PATCH", "/api/paciente/citas/5/cancelar", TOKEN_LAURA).andExpect(status().isOk());
             verify(citaRepository).save(citaLauraAlejandro);
+        }
+
+        @Test
+        void unPacienteNoPuedeReagendarLaCitaDeOtro() throws Exception {
+            mvc.perform(json(HttpMethod.PATCH, "/api/paciente/citas/6/reagendar", TOKEN_LAURA, cuerpoReagendar(5, "11:30")))
+                    .andExpect(status().isBadRequest());
+
+            verify(citaRepository).findByIdCitaAndPacienteIdPaciente(6, 100);
+            verify(citaRepository, never()).save(any());
+        }
+
+        @Test
+        void reagendarCambiaLaMismaCitaSinVolverAPagar() throws Exception {
+            when(citaRepository.findByIdCitaAndPacienteIdPaciente(5, 100)).thenReturn(Optional.of(citaLauraAlejandro));
+
+            mvc.perform(json(HttpMethod.PATCH, "/api/paciente/citas/5/reagendar", TOKEN_LAURA, cuerpoReagendar(5, "11:30")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.idCita").value(5))
+                    .andExpect(jsonPath("$.idProfesional").value(200))
+                    .andExpect(jsonPath("$.estado").value("confirmada"));
+
+            verify(citaRepository).save(citaLauraAlejandro);
+            org.junit.jupiter.api.Assertions.assertEquals(LocalDate.now().plusDays(5), citaLauraAlejandro.getFecha());
+            org.junit.jupiter.api.Assertions.assertEquals(LocalTime.of(11, 30), citaLauraAlejandro.getHora());
+            verify(pagoRepository, never()).save(any());
+        }
+
+        @Test
+        void noSePuedeReagendarAUnaHoraYaReservada() throws Exception {
+            when(citaRepository.findByIdCitaAndPacienteIdPaciente(5, 100)).thenReturn(Optional.of(citaLauraAlejandro));
+            when(citaRepository.findByProfesionalIdProfesionalAndFechaAndHoraAndEstadoNot(
+                    200, LocalDate.now().plusDays(5), LocalTime.of(11, 30), "cancelada"))
+                    .thenReturn(List.of(cita(9, bruno, alejandro)));
+
+            mvc.perform(json(HttpMethod.PATCH, "/api/paciente/citas/5/reagendar", TOKEN_LAURA, cuerpoReagendar(5, "11:30")))
+                    .andExpect(status().isBadRequest());
+            verify(citaRepository, never()).save(any());
+        }
+
+        @Test
+        void noSePuedeReagendarUnaCitaCancelada() throws Exception {
+            citaLauraAlejandro.setEstado("cancelada");
+            when(citaRepository.findByIdCitaAndPacienteIdPaciente(5, 100)).thenReturn(Optional.of(citaLauraAlejandro));
+
+            mvc.perform(json(HttpMethod.PATCH, "/api/paciente/citas/5/reagendar", TOKEN_LAURA, cuerpoReagendar(5, "11:30")))
+                    .andExpect(status().isBadRequest());
+            verify(citaRepository, never()).save(any());
+        }
+
+        private String cuerpoReagendar(int diasDesdeHoy, String hora) {
+            return "{\"fecha\":\"" + LocalDate.now().plusDays(diasDesdeHoy) + "\",\"hora\":\"" + hora + "\",\"tipo\":\"online\"}";
         }
 
         @Test
