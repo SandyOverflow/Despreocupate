@@ -10,11 +10,17 @@ Aplicación Spring Boot que sirve la API y el frontend estático de Despreocúpa
 
 ## Configuración
 
-La conexión a la base de datos está en `src/main/resources/application.properties`. La contraseña se lee de la variable de entorno `DB_PASSWORD`, que no debe subirse al repositorio.
+La conexión a la base de datos se lee de variables de entorno (ver `src/main/resources/application.properties`):
+
+- `DB_URL`: dirección JDBC del servidor MySQL, por ejemplo `jdbc:mysql://servidor:3306/basededatos?sslMode=REQUIRED`. Si no se define, se usa la de Aiven.
+- `DB_USERNAME`: usuario. Si no se define, `avnadmin`.
+- `DB_PASSWORD`: contraseña. No debe subirse al repositorio.
 
 Para desarrollo local, crea un archivo `.env` en la raíz del repositorio (está excluido en `.gitignore`):
 
 ```
+DB_URL=jdbc:mysql://servidor:3306/basededatos?sslMode=REQUIRED
+DB_USERNAME=tu_usuario
 DB_PASSWORD=tu_contraseña
 ```
 
@@ -186,7 +192,7 @@ Configuración del servicio (*Create new → Service → Combined service*, cone
 | Dockerfile location | `/backend/Dockerfile` |
 | Build context | `/backend` |
 | Puerto | `8080`, HTTP, público |
-| Variables de entorno | `DB_PASSWORD` = contraseña de Aiven, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` y `APP_URL` (ver *Reserva y pago*) |
+| Variables de entorno | `DB_URL`, `DB_USERNAME` y `DB_PASSWORD` (conexión a MySQL), `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` y `APP_URL` (ver *Reserva y pago*) |
 | Recursos | un plan gratuito con al menos 512 MB de memoria |
 
 Cada vez que se hace push a `main`, Northflank vuelve a compilar y publicar la aplicación.
