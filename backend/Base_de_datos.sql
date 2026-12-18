@@ -1,5 +1,5 @@
 -- Base de datos de DesPreocúpate+ (MySQL 8)
--- Crea las 12 tablas desde cero en defaultdb (Aiven).
+-- Crea las 12 tablas desde cero en la base de datos despreocupate (TiDB Cloud).
 -- Si ya hay datos no usar este script, usar actualizar_bd.sql.
 
 -- 1. USUARIO (base para pacientes y profesionales)

@@ -1,12 +1,12 @@
 -- Actualiza la base de datos sin borrar datos (solo añade lo que falta).
--- Ejecutar entero conectado a defaultdb (Aiven). En DBeaver: Alt + X.
+-- Ejecutar entero conectado a la base de datos despreocupate (TiDB Cloud). En DBeaver: Alt + X.
 -- Se puede ejecutar varias veces.
--- Vale con tablas en mayúsculas o en minúsculas.
+-- Los nombres de tabla van escritos tal cual (en minúsculas): TiDB tiene un fallo que estropea
+-- las variables si se leen de information_schema y luego se reutilizan con PREPARE.
 
 
 -- PACIENTE
-SET @tabla = (SELECT table_name FROM information_schema.tables
-               WHERE table_schema = DATABASE() AND LOWER(table_name) = 'paciente');
+SET @tabla = 'paciente';
 
 SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
                       CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN tarjeta_sanitaria VARCHAR(30) NULL'))
@@ -28,8 +28,7 @@ PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
 
 
 -- PROFESIONAL
-SET @tabla = (SELECT table_name FROM information_schema.tables
-               WHERE table_schema = DATABASE() AND LOWER(table_name) = 'profesional');
+SET @tabla = 'profesional';
 
 SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
                       CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN anyos_experiencia INT DEFAULT 0'))
@@ -119,8 +118,7 @@ PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
 
 
 -- CITA: modalidad
-SET @tabla = (SELECT table_name FROM information_schema.tables
-               WHERE table_schema = DATABASE() AND LOWER(table_name) = 'cita');
+SET @tabla = 'cita';
 
 SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
                       CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN tipo ENUM(''online'', ''presencial'') NOT NULL DEFAULT ''online'''))
@@ -130,8 +128,7 @@ PREPARE sentencia FROM @sql; EXECUTE sentencia; DEALLOCATE PREPARE sentencia;
 
 
 -- MENSAJE: emisor
-SET @tabla = (SELECT table_name FROM information_schema.tables
-               WHERE table_schema = DATABASE() AND LOWER(table_name) = 'mensaje');
+SET @tabla = 'mensaje';
 
 SET @sql = (SELECT IF(COUNT(*) > 0, 'SELECT 1',
                       CONCAT('ALTER TABLE `', @tabla, '` ADD COLUMN emisor ENUM(''paciente'', ''profesional'') NOT NULL DEFAULT ''paciente'''))

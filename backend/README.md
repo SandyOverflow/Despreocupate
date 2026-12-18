@@ -6,14 +6,14 @@ Aplicación Spring Boot que sirve la API y el frontend estático de Despreocúpa
 
 - Java 25
 - Maven (o el wrapper incluido: `mvnw` / `mvnw.cmd`)
-- Acceso a la base de datos MySQL (Aiven)
+- Acceso a la base de datos MySQL (TiDB Cloud, plan gratuito Starter, compatible con MySQL)
 
 ## Configuración
 
 La conexión a la base de datos se lee de variables de entorno (ver `src/main/resources/application.properties`):
 
-- `DB_URL`: dirección JDBC del servidor MySQL, por ejemplo `jdbc:mysql://servidor:3306/basededatos?sslMode=REQUIRED`. Si no se define, se usa la de Aiven.
-- `DB_USERNAME`: usuario. Si no se define, `avnadmin`.
+- `DB_URL`: dirección JDBC del servidor MySQL, por ejemplo `jdbc:mysql://servidor:3306/basededatos?sslMode=REQUIRED`. Si no se define, se usa la de TiDB Cloud.
+- `DB_USERNAME`: usuario. Si no se define, el de TiDB Cloud.
 - `DB_PASSWORD`: contraseña. No debe subirse al repositorio.
 
 Para desarrollo local, crea un archivo `.env` en la raíz del repositorio (está excluido en `.gitignore`):
@@ -28,7 +28,7 @@ La configuración de lanzamiento de VS Code (`.vscode/launch.json`) carga ese ar
 
 El esquema de la base de datos está en `Base_de_datos.sql` (para crear las tablas desde cero). Para actualizar una base de datos que ya tiene datos, usa `actualizar_bd.sql`: solo añade las columnas y tablas que falten y se puede ejecutar varias veces.
 
-> **Importante:** JPA está en modo `validate`, así que antes de desplegar una versión con tablas nuevas hay que ejecutar `actualizar_bd.sql` en Aiven. Si falta una tabla (por ejemplo `foto_usuario` o `documento_profesional`) la aplicación no arranca.
+> **Importante:** JPA está en modo `validate`, así que antes de desplegar una versión con tablas nuevas hay que ejecutar `actualizar_bd.sql` en la base de datos (TiDB Cloud). Si falta una tabla (por ejemplo `foto_usuario` o `documento_profesional`) la aplicación no arranca.
 
 ## Seguridad
 
